@@ -84,7 +84,7 @@
         </details>
     @endif
 
-    <p class="route-credit">{{ $mode === 'car' ? 'Route and traffic' : 'Route' }} from TomTom. Check road signs as you go.</p>
+    {{-- TomTom is credited in the map's corner while its route is drawn (directions.js) --}}
 @elseif ($route['reason'] === 'no_route')
     <p class="route-message">
         <x-icon name="alert" size="18" />

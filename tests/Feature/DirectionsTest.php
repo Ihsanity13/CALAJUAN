@@ -132,7 +132,6 @@ class DirectionsTest extends TestCase
         $this->assertStringContainsString('Step-by-step directions', $html);
         $this->assertStringContainsString('Turn left onto National Road', $html);
         $this->assertStringContainsString('350 m', $html);   // from the start to the left turn
-        $this->assertStringContainsString('TomTom', $html);  // credit for the route data
     }
 
     public function test_light_traffic_says_so(): void

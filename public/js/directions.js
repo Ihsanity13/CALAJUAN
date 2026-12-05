@@ -52,8 +52,14 @@
         result.replaceChildren(p);
     }
 
+    // TomTom's credit sits in the map's corner (next to OpenStreetMap's) while its route is shown
+    var CREDIT = 'Route &copy; TomTom';
+
     function clearLine() {
         if (drawn) {
+            if (mapEl.calajuanMap) {
+                mapEl.calajuanMap.attributionControl.removeAttribution(CREDIT);
+            }
             drawn.remove();
             drawn = null;
         }
@@ -86,6 +92,7 @@
                 radius: 7, weight: 3, color: '#fff', fillColor: '#e8841a', fillOpacity: 1, interactive: false
             })
         ]).addTo(map);
+        map.attributionControl.addAttribution(CREDIT);
 
         map.fitBounds(L.latLngBounds(points), { padding: [28, 28] });
     }
