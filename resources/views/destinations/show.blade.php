@@ -316,11 +316,12 @@
             {{-- Today's weather in Calauan. Hides itself if the weather service is down. --}}
             <x-weather-card />
 
-            <section class="card location-card">
+            <section class="card location-card" aria-labelledby="location-heading">
                 <h2 id="location-heading">Location</h2>
 
-                {{-- Small read-only map with the pin (public/js/map-view.js).
-                     Decoration for sighted users; the address and Directions link carry the info. --}}
+                {{-- Small read-only map with the pin (public/js/map-view.js); the route is
+                     drawn on it too. Decoration for sighted users: the address, the written
+                     steps and the Google Maps link carry the info. --}}
                 <div class="map-view" data-map-view
                      data-lat="{{ $destination->latitude }}" data-lng="{{ $destination->longitude }}"
                      role="img" aria-label="Map showing where {{ $destination->name }} is"></div>
@@ -330,11 +331,41 @@
                     {{ $destination->address ?? 'Calauan, Laguna' }}
                 </p>
 
-                {{-- Turn-by-turn directions happen in Google Maps (new tab).
-                     A route preview inside our own map may be added later. --}}
-                <a class="btn btn-block" href="{{ $directionsUrl }}" target="_blank" rel="noopener">
+                {{-- DIRECTIONS inside the app (public/js/directions.js + RouteController):
+                     the route from the visitor's location by car or on foot, with the time,
+                     traffic and written steps. Only when a TomTom key is set up, and hidden
+                     until the script runs (it needs the browser's location). --}}
+                @if ($directionsEnabled)
+                    <div class="directions" data-directions hidden
+                         data-url="{{ route('destinations.route', $destination) }}">
+                        <h3 class="directions-title">Directions</h3>
+
+                        <fieldset class="mode-toggle">
+                            <legend class="sr-only">How are you getting there?</legend>
+                            <label>
+                                <input type="radio" name="route-mode" value="car" class="sr-only" checked>
+                                <span><x-icon name="car" size="18" /> Car</span>
+                            </label>
+                            <label>
+                                <input type="radio" name="route-mode" value="walk" class="sr-only">
+                                <span><x-icon name="walk" size="18" /> Walk</span>
+                            </label>
+                        </fieldset>
+
+                        <button type="button" class="btn btn-block" data-directions-go>
+                            <x-icon name="locate" size="18" />
+                            <span data-directions-label>Show route from my location</span>
+                        </button>
+
+                        {{-- The summary and steps arrive here; screen readers hear the summary --}}
+                        <div class="route-result" data-directions-result aria-live="polite"></div>
+                    </div>
+                @endif
+
+                {{-- Live voice turn-by-turn navigation stays in Google Maps (new tab) --}}
+                <a class="btn btn-block {{ $directionsEnabled ? 'btn-outline' : '' }}" href="{{ $directionsUrl }}" target="_blank" rel="noopener">
                     <x-icon name="map-pin" size="18" />
-                    Open in Google Maps
+                    {{ $directionsEnabled ? 'Navigate in Google Maps' : 'Open in Google Maps' }}
                     <span class="sr-only">(opens in a new tab)</span>
                 </a>
             </section>
@@ -353,4 +384,7 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
             integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     <script src="{{ asset('js/map-view.js') }}"></script>
+    @if ($directionsEnabled)
+        <script src="{{ asset('js/directions.js') }}"></script>
+    @endif
 @endpush

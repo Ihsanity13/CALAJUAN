@@ -2522,6 +2522,241 @@ a.page-step:hover {
     background: var(--surface-alt);
 }
 
+/* ---- Directions (place page, inside the Location card) ----
+   Car / Walk toggle, the route button, then the result: travel time,
+   traffic, arrival, and the written steps folded in a <details>. */
+.map-view.has-route {
+    height: 300px;
+}
+
+.directions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--line);
+}
+
+.directions[hidden] {
+    display: none;
+}
+
+.directions-title {
+    margin: 0;
+    font-size: var(--text-lg);
+}
+
+/* Two-option segmented control, built from radio buttons */
+.mode-toggle {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-1);
+    margin: 0;
+    padding: var(--space-1);
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: var(--surface-alt);
+}
+
+.mode-toggle label {
+    margin: 0;
+}
+
+.mode-toggle span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    min-height: 40px;
+    border-radius: var(--radius-pill);
+    color: var(--muted);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color var(--fast) var(--ease), color var(--fast) var(--ease);
+}
+
+.mode-toggle span:hover {
+    color: var(--ink);
+}
+
+.mode-toggle input:checked + span {
+    background: var(--surface);
+    color: var(--leaf-900);
+    box-shadow: var(--shadow-1), inset 0 0 0 1.5px var(--leaf-500);
+}
+
+.mode-toggle input:focus-visible + span {
+    outline: 3px solid var(--leaf-500);
+    outline-offset: 2px;
+}
+
+.route-result:empty {
+    display: none;
+}
+
+.route-result {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+
+.route-summary {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+}
+
+.route-summary p {
+    margin: 0;
+}
+
+.route-time {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--space-2);
+}
+
+.route-time strong {
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    font-weight: 400;
+    line-height: 1.1;
+    color: var(--leaf-900);
+}
+
+.route-time span {
+    color: var(--muted);
+    font-size: var(--text-sm);
+}
+
+.route-note {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+    color: var(--leaf-700);
+    font-size: var(--text-sm);
+    font-weight: 600;
+}
+
+.route-note .icon {
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+/* Traffic or a long walk: deep orange text on white (the words carry the meaning) */
+.route-note-slow {
+    color: var(--skin-text);
+}
+
+.route-arrive {
+    color: var(--muted);
+    font-size: var(--text-sm);
+}
+
+.route-message {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+    margin: 0;
+    padding: var(--space-3);
+    border-radius: var(--radius-md);
+    background: var(--surface-alt);
+    font-size: var(--text-sm);
+}
+
+.route-message .icon {
+    flex-shrink: 0;
+    margin-top: 1px;
+    color: var(--skin);
+}
+
+.route-steps {
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+}
+
+.route-steps summary {
+    display: flex;
+    list-style: none;
+    align-items: center;
+    min-height: var(--touch);
+    padding: 0 var(--space-3);
+    color: var(--leaf-700);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.route-steps summary::-webkit-details-marker {
+    display: none;
+}
+
+/* the chevron points down when closed, up when open */
+.route-steps summary::after {
+    content: "";
+    width: 8px;
+    height: 8px;
+    margin: -4px 4px 0 auto;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg);
+    transition: transform var(--fast) var(--ease);
+}
+
+.route-steps[open] summary::after {
+    margin-top: 4px;
+    transform: rotate(-135deg);
+}
+
+.route-step-count {
+    margin-left: var(--space-1);
+    color: var(--muted);
+    font-weight: 500;
+}
+
+.route-steps ol {
+    margin: 0;
+    padding: 0 var(--space-3) var(--space-2);
+    list-style: none;
+}
+
+.route-steps li {
+    display: flex;
+    gap: var(--space-3);
+    padding: var(--space-2) 0;
+    border-top: 1px solid var(--line);
+    font-size: var(--text-sm);
+}
+
+.route-step-icon {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--leaf-050);
+    color: var(--leaf-700);
+}
+
+.route-step-text {
+    padding-top: 5px;
+}
+
+.route-step-distance {
+    display: block;
+    color: var(--muted);
+    font-size: var(--text-xs);
+}
+
+.route-credit {
+    margin: 0;
+    color: var(--muted);
+    font-size: var(--text-xs);
+}
+
 @media (min-width: 900px) {
     .detail-grid {
         grid-template-columns: minmax(0, 1fr) 340px;
@@ -2532,6 +2767,12 @@ a.page-step:hover {
     .detail-aside {
         position: sticky;
         top: var(--space-5);
+    }
+
+    /* ...but not with the step list open: it can be taller than the screen,
+       and a sticky panel taller than the screen hides its own bottom */
+    .detail-aside:has(.route-steps[open]) {
+        position: static;
     }
 }
 

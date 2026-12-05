@@ -18,6 +18,7 @@ use App\Http\Controllers\Owner\VerificationController;
 use App\Http\Controllers\PreferenceController;
 use App\Http\Controllers\RecommendationController;
 use App\Http\Controllers\ReviewController;
+use App\Http\Controllers\RouteController;
 use App\Http\Controllers\SavedPlaceController;
 use Illuminate\Support\Facades\Route;
 
@@ -39,6 +40,13 @@ Route::get('/places', [PublicDestinationController::class, 'index'])->name('plac
 Route::get('/destinations/{destination}', [PublicDestinationController::class, 'show'])
     ->middleware('auth')
     ->name('destinations.show');
+
+// DIRECTIONS: the place page's script asks for a route from the visitor's location
+// (car or walking) and gets back the summary and steps to show, plus the line to draw.
+// Each request may call TomTom, which has a monthly limit, so it's rate limited.
+Route::get('/destinations/{destination}/route', [RouteController::class, 'show'])
+    ->middleware(['auth', 'throttle:20,1'])
+    ->name('destinations.route');
 
 // GUEST ONLY: the 'guest' middleware blocks people who are already
 // logged in. Registering or logging in twice makes no sense.

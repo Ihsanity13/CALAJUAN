@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\Destination;
 use App\Models\Interest;
+use App\Services\RouteService;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -190,6 +191,9 @@ class DestinationController extends Controller
             'isSaved' => auth()->user()?->role === 'user'
                 ? auth()->user()->favorites()->whereKey($destination->id)->exists()
                 : null,
+            // In-app directions need a TomTom key (.env TOMTOM_API_KEY); without one,
+            // the page keeps just the Google Maps button
+            'directionsEnabled' => app(RouteService::class)->isConfigured(),
         ]);
     }
 }
