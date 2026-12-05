@@ -1,0 +1,144 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+
+import '../api/api_client.dart';
+import '../api/models.dart';
+
+// WHO IS LOGGED IN, and the lists every form needs (types, interests, choices).
+// The token is kept in the phone's secure storage (Android Keystore / iOS Keychain),
+// so the visitor stays logged in between app launches.
+class AppState extends ChangeNotifier {
+  AppState({ApiClient? api, FlutterSecureStorage? storage}) : api = api ?? ApiClient(), _storage = storage ?? const FlutterSecureStorage() {
+    this.api.onUnauthorized = _forget;
+  }
+
+  final ApiClient api;
+  final FlutterSecureStorage _storage;
+  static const _tokenKey = 'calajuan_token';
+
+  User? user;
+  bool starting = true; // reading the saved token on launch
+
+  Options? options;
+  List<PlaceType> categories = [];
+  List<Interest> interests = [];
+
+  bool get loggedIn => user != null;
+
+  // Just signed up on this phone: visitors are offered the preferences setup once
+  bool justRegistered = false;
+
+  // CHANGE COUNTERS: screens showing saved places, preferences, reviews or an owner's
+  // places watch these and reload when another screen changes something.
+  int savedVersion = 0;
+  int preferencesVersion = 0;
+  int placesVersion = 0; // places, reviews, approvals (owners and admins)
+
+  void savedChanged() {
+    savedVersion++;
+    notifyListeners();
+  }
+
+  void preferencesChanged() {
+    preferencesVersion++;
+    notifyListeners();
+  }
+
+  void placesChanged() {
+    placesVersion++;
+    notifyListeners();
+  }
+
+  // ---- Start-up ----
+
+  Future<void> start() async {
+    try {
+      final token = await _storage.read(key: _tokenKey);
+      if (token != null) {
+        api.token = token;
+        await refreshUser();
+      }
+    } on ApiException catch (e) {
+      // Offline: stay logged in on the saved token. Revoked: log out.
+      if (e.isUnauthorized) await _forget();
+    } catch (_) {
+      // Unreadable secure storage (rare, e.g. after restoring a backup): start fresh
+      await _forget();
+    }
+    starting = false;
+    notifyListeners();
+    // The lists aren't needed to show the first screen; load them in the background
+    loadCatalog();
+  }
+
+  Future<void> loadCatalog({bool force = false}) async {
+    if (options != null && !force) return;
+    try {
+      final results = await Future.wait([api.get('/options'), api.get('/categories'), api.get('/interests')]);
+      options = Options.fromJson(Json.from(results[0]['data']));
+      categories = (results[1]['data'] as List).map((e) => PlaceType.fromJson(Json.from(e))).toList();
+      interests = (results[2]['data'] as List).map((e) => Interest.fromJson(Json.from(e))).toList();
+      notifyListeners();
+    } on ApiException {
+      // Screens that need them ask again (ensureCatalog)
+    }
+  }
+
+  // For screens that can't work without the lists: throws if they can't be loaded
+  Future<void> ensureCatalog() async {
+    if (options == null) await loadCatalog(force: true);
+    if (options == null) throw ApiException('Can\'t reach Calajuan. Check your internet connection.');
+  }
+
+  Future<void> refreshUser() async {
+    final body = await api.get('/me');
+    user = User.fromJson(Json.from(body['data']));
+    notifyListeners();
+  }
+
+  // ---- Logging in and out ----
+
+  Future<void> login(String email, String password) async {
+    final body = await api.post('/auth/login', {'email': email, 'password': password, 'device_name': _deviceName});
+    await _remember(body);
+  }
+
+  // fields: name, email, password, password_confirmation, account_type (+ business basics)
+  Future<void> register(Map<String, dynamic> fields) async {
+    final body = await api.post('/auth/register', {...fields, 'device_name': _deviceName});
+    justRegistered = true;
+    await _remember(body);
+  }
+
+  Future<void> logout() async {
+    try {
+      await api.post('/auth/logout');
+    } catch (_) {
+      // Offline: forget the token on this phone anyway
+    }
+    await _forget();
+  }
+
+  Future<void> _remember(Json body) async {
+    api.token = body['token'] as String;
+    await _storage.write(key: _tokenKey, value: api.token);
+    user = User.fromJson(Json.from(body['user']));
+    notifyListeners();
+  }
+
+  Future<void> _forget() async {
+    api.token = null;
+    user = null;
+    justRegistered = false;
+    await _storage.delete(key: _tokenKey);
+    notifyListeners();
+  }
+
+  // Shown in the server's token list ("Calajuan on Android")
+  String get _deviceName => 'Calajuan on ${defaultTargetPlatform.name}';
+
+  // ---- Small helpers for screens ----
+
+  Interest? interestById(int id) => interests.where((i) => i.id == id).firstOrNull;
+  PlaceType? categoryById(int id) => categories.where((c) => c.id == id).firstOrNull;
+}
