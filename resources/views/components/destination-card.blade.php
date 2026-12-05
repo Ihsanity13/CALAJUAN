@@ -1,5 +1,6 @@
-{{-- DESTINATION CARD: used on the home page now, and later on Explore and Saved.
+{{-- DESTINATION CARD: used on the home page, /places and Saved.
      Usage: <x-destination-card :destination="$destination" />
+     or with extra lines at the bottom: <x-destination-card :destination="$d">...</x-destination-card>
      Expects the destination loaded with: category, primaryImage, interests,
      withAvg('reviews', 'rating'), withCount('reviews'). --}}
 @props(['destination'])
@@ -76,6 +77,12 @@
 
         @if ($destination->description)
             <p class="dest-desc">{{ \Illuminate\Support\Str::limit($destination->description, 110) }}</p>
+        @endif
+
+        {{-- EXTRA LINES at the bottom of the card, from the page using it
+             (the recommendations put "why this place" here). Nothing by default. --}}
+        @if ($slot->isNotEmpty())
+            <div class="dest-extra">{{ $slot }}</div>
         @endif
     </div>
 </article>

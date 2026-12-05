@@ -149,10 +149,56 @@
                     @endif
                 </h2>
 
-                {{-- The review form comes with the Reviews feature (Day 6) --}}
-                @if ($reviewCount > 0)
+                {{-- WRITE A REVIEW (visitors who haven't reviewed this place yet) --}}
+                @if ($canReview && ! $myReview)
+                    <div class="review-card" id="write-review">
+                        <h3>Been here? Rate it</h3>
+                        @include('destinations._review-form', ['review' => null])
+                    </div>
+                @endif
+
+                {{-- YOUR REVIEW, with Edit (a panel that opens the form) and Delete.
+                     The panel opens by itself when the edit came back with an error. --}}
+                @if ($myReview)
+                    <div class="review-card review-mine" id="write-review">
+                        <div class="review-head">
+                            <div>
+                                <h3 class="review-mine-title">Your review</h3>
+                                <p class="review-date">
+                                    <time datetime="{{ $myReview->created_at->toDateString() }}">{{ $myReview->created_at->format('M j, Y') }}</time>
+                                    @if ($myReview->updated_at->gt($myReview->created_at))
+                                        · Edited
+                                    @endif
+                                </p>
+                            </div>
+                            <x-stars :rating="$myReview->rating" class="review-stars" />
+                        </div>
+                        @if ($myReview->comment)
+                            <p class="review-comment">{!! nl2br(e($myReview->comment)) !!}</p>
+                        @endif
+
+                        <details class="review-edit" @if ($errors->any()) open @endif>
+                            <summary class="btn btn-outline btn-sm">
+                                <x-icon name="pencil" size="16" /> Edit
+                            </summary>
+                            @include('destinations._review-form', ['review' => $myReview])
+                        </details>
+
+                        <form method="POST" action="{{ route('reviews.destroy', $destination) }}" class="review-delete"
+                              onsubmit="return confirm('Delete your review of this place? This cannot be undone.')">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="btn btn-ghost btn-danger btn-sm">
+                                <x-icon name="trash" size="16" /> Delete
+                            </button>
+                        </form>
+                    </div>
+                @endif
+
+                {{-- EVERYONE ELSE'S REVIEWS, newest first --}}
+                @if ($otherReviews->isNotEmpty())
                     <ul class="review-list" role="list">
-                        @foreach ($destination->reviews as $review)
+                        @foreach ($otherReviews as $review)
                             <li class="review">
                                 <div class="review-head">
                                     <span class="review-avatar" aria-hidden="true">
@@ -167,16 +213,28 @@
                                     <x-stars :rating="$review->rating" class="review-stars" />
                                 </div>
                                 @if ($review->comment)
-                                    <p class="review-comment">{{ $review->comment }}</p>
+                                    <p class="review-comment">{!! nl2br(e($review->comment)) !!}</p>
+                                @endif
+
+                                {{-- ADMINS: take down spam or insults --}}
+                                @if (auth()->user()?->isAdmin())
+                                    <form method="POST" action="{{ route('admin.reviews.destroy', $review) }}" class="review-remove"
+                                          onsubmit="return confirm(@js('Remove the review by ' . $review->user->name . '? This cannot be undone.'))">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-ghost btn-danger btn-sm">
+                                            <x-icon name="trash" size="16" /> Remove review
+                                        </button>
+                                    </form>
                                 @endif
                             </li>
                         @endforeach
                     </ul>
-                @else
+                @elseif (! $myReview)
                     <div class="empty-state">
                         <x-icon name="star" size="32" />
                         <h3>No reviews yet</h3>
-                        <p>Been here? Reviews from visitors will show up here.</p>
+                        <p>{{ $canReview ? 'Be the first to share what it was like.' : 'Been here? Reviews from visitors will show up here.' }}</p>
                     </div>
                 @endif
             </section>
@@ -258,11 +316,12 @@
             {{-- Today's weather in Calauan. Hides itself if the weather service is down. --}}
             <x-weather-card />
 
-            <section class="card location-card">
+            <section class="card location-card" aria-labelledby="location-heading">
                 <h2 id="location-heading">Location</h2>
 
-                {{-- Small read-only map with the pin (public/js/map-view.js).
-                     Decoration for sighted users; the address and Directions link carry the info. --}}
+                {{-- Small read-only map with the pin (public/js/map-view.js); the route is
+                     drawn on it too. Decoration for sighted users: the address, the written
+                     steps and the Google Maps link carry the info. --}}
                 <div class="map-view" data-map-view
                      data-lat="{{ $destination->latitude }}" data-lng="{{ $destination->longitude }}"
                      role="img" aria-label="Map showing where {{ $destination->name }} is"></div>
@@ -272,11 +331,41 @@
                     {{ $destination->address ?? 'Calauan, Laguna' }}
                 </p>
 
-                {{-- Turn-by-turn directions happen in Google Maps (new tab).
-                     A route preview inside our own map may be added later. --}}
-                <a class="btn btn-block" href="{{ $directionsUrl }}" target="_blank" rel="noopener">
+                {{-- DIRECTIONS inside the app (public/js/directions.js + RouteController):
+                     the route from the visitor's location by car or on foot, with the time,
+                     traffic and written steps. Only when a TomTom key is set up, and hidden
+                     until the script runs (it needs the browser's location). --}}
+                @if ($directionsEnabled)
+                    <div class="directions" data-directions hidden
+                         data-url="{{ route('destinations.route', $destination) }}">
+                        <h3 class="directions-title">Directions</h3>
+
+                        <fieldset class="mode-toggle">
+                            <legend class="sr-only">How are you getting there?</legend>
+                            <label>
+                                <input type="radio" name="route-mode" value="car" class="sr-only" checked>
+                                <span><x-icon name="car" size="18" /> Car</span>
+                            </label>
+                            <label>
+                                <input type="radio" name="route-mode" value="walk" class="sr-only">
+                                <span><x-icon name="walk" size="18" /> Walk</span>
+                            </label>
+                        </fieldset>
+
+                        <button type="button" class="btn btn-block" data-directions-go>
+                            <x-icon name="locate" size="18" />
+                            <span data-directions-label>Show route from my location</span>
+                        </button>
+
+                        {{-- The summary and steps arrive here; screen readers hear the summary --}}
+                        <div class="route-result" data-directions-result aria-live="polite"></div>
+                    </div>
+                @endif
+
+                {{-- Live voice turn-by-turn navigation stays in Google Maps (new tab) --}}
+                <a class="btn btn-block {{ $directionsEnabled ? 'btn-outline' : '' }}" href="{{ $directionsUrl }}" target="_blank" rel="noopener">
                     <x-icon name="map-pin" size="18" />
-                    Open in Google Maps
+                    {{ $directionsEnabled ? 'Navigate in Google Maps' : 'Open in Google Maps' }}
                     <span class="sr-only">(opens in a new tab)</span>
                 </a>
             </section>
@@ -295,4 +384,7 @@
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
             integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
     <script src="{{ asset('js/map-view.js') }}"></script>
+    @if ($directionsEnabled)
+        <script src="{{ asset('js/directions.js') }}"></script>
+    @endif
 @endpush

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -14,6 +15,9 @@ use Illuminate\Support\Facades\Storage;
 
 class Destination extends Model
 {
+    // HasFactory: lets tests create fake rows (Destination::factory()->create())
+    use HasFactory;
+
     // APPROVAL STATUS: owners' new places start as pending; only approved ones are public
     public const STATUS_PENDING = 'pending';
 
@@ -31,6 +35,15 @@ class Destination extends Model
         1 => ['symbol' => '₱', 'label' => 'Budget-friendly'],
         2 => ['symbol' => '₱₱', 'label' => 'Mid-range'],
         3 => ['symbol' => '₱₱₱', 'label' => 'Premium'],
+    ];
+
+    // BUDGET CHOICES: a ceiling on the price levels above, used by the /places
+    // filter and the visitors' preferences. [short label, the words under it]
+    // "Any price" (no ceiling) is the default, so it isn't listed here.
+    public const BUDGET_CHOICES = [
+        0 => ['Free only', 'No fee to visit'],
+        1 => ['Up to ₱', 'Budget-friendly'],
+        2 => ['Up to ₱₱', 'Budget-friendly or mid-range'],
     ];
 
     // MASS ASSIGNMENT: the columns that can be filled in bulk
@@ -110,6 +123,90 @@ class Destination extends Model
     public function scopeFeatured(Builder $query): Builder
     {
         return $query->where('is_featured', true);
+    }
+
+    // ---------------------------------------------------------------
+    // DIRECTORY FILTERS (the /places page; the recommendations will reuse them)
+    // Each one does nothing when its value is empty, so they can be chained freely:
+    // Destination::approved()->search($q)->ofType($type)->withinBudget($budget)
+    // ---------------------------------------------------------------
+
+    // KEYWORD SEARCH: the words can be in the name, description or address,
+    // or be the name of the place's type ("café") or one of its interests ("nature").
+    // ILIKE ignores upper/lower case, and unaccent() (a PostgreSQL extension, see the
+    // 2026_12_05 migration) ignores accents, so "cafe" finds "Café".
+    // The OR's are wrapped in one where(...) so they stay in brackets:
+    // ... AND (name ILIKE ... OR description ILIKE ... OR ...)
+    public function scopeSearch(Builder $query, ?string $keyword): Builder
+    {
+        $keyword = trim((string) $keyword);
+
+        if ($keyword === '') {
+            return $query;
+        }
+
+        // % and _ are wildcards in LIKE; escape them so they're searched as plain text.
+        // The ? placeholder sends the words separately from the SQL (no SQL injection).
+        $pattern = '%' . addcslashes($keyword, '%_\\') . '%';
+        $matches = fn (string $column) => ["unaccent({$column}) ILIKE unaccent(?)", [$pattern]];
+
+        return $query->where(function (Builder $query) use ($matches) {
+            $query->whereRaw(...$matches('destinations.name'))
+                ->orWhereRaw(...$matches('destinations.description'))
+                ->orWhereRaw(...$matches('destinations.address'))
+                ->orWhereHas('category', fn (Builder $q) => $q->whereRaw(...$matches('categories.name')))
+                ->orWhereHas('interests', fn (Builder $q) => $q->whereRaw(...$matches('interests.name')));
+        });
+    }
+
+    // PLACE TYPE: only places of this category (null = all types)
+    public function scopeOfType(Builder $query, ?int $categoryId): Builder
+    {
+        return $categoryId ? $query->where('category_id', $categoryId) : $query;
+    }
+
+    // INTERESTS: places that match AT LEAST ONE of the given interests
+    // (picking Nature + Food shows places with either)
+    public function scopeWithAnyInterest(Builder $query, array $interestIds): Builder
+    {
+        if ($interestIds === []) {
+            return $query;
+        }
+
+        return $query->whereHas('interests', fn (Builder $q) => $q->whereIn('interests.id', $interestIds));
+    }
+
+    // BUDGET: a ceiling. Budget 2 (₱₱) shows Free, ₱ and ₱₱ places.
+    // Places with no price listed are left out, since we can't promise they fit,
+    // unless $includeUnpriced is true (the recommendations keep them, ranked lower).
+    public function scopeWithinBudget(Builder $query, ?int $maxPriceLevel, bool $includeUnpriced = false): Builder
+    {
+        if ($maxPriceLevel === null) {
+            return $query;
+        }
+
+        return $query->where(function (Builder $query) use ($maxPriceLevel, $includeUnpriced) {
+            $query->where('price_level', '<=', $maxPriceLevel)
+                ->when($includeUnpriced, fn (Builder $q) => $q->orWhereNull('price_level'));
+        });
+    }
+
+    // DIRECTORY SORTING (the /places page and the mobile API).
+    // 'rating': best average first; places without reviews go last (NULLS LAST);
+    // ties: more reviews first. Then the name, always.
+    // Needs withAvg('reviews', 'rating') and withCount('reviews') on the query.
+    public const SORTS = [
+        'name' => 'Name (A to Z)',
+        'rating' => 'Highest rated',
+    ];
+
+    public function scopeDirectorySort(Builder $query, string $sort): Builder
+    {
+        if ($sort === 'rating') {
+            $query->orderByRaw('reviews_avg_rating DESC NULLS LAST')->orderByDesc('reviews_count');
+        }
+
+        return $query->orderBy('name');
     }
 
     // RELATIONSHIP: each destination belongs to one category.

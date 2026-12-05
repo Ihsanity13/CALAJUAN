@@ -11,10 +11,12 @@ use Illuminate\View\View;
 // Stored in the favorites pivot table (User::favorites()).
 class SavedPlaceController extends Controller
 {
-    // The profile page, with the saved places (newest saved first)
+    // The profile page: the visitor's preferences, then their saved places (newest saved first)
     public function index(Request $request): View
     {
-        $saved = $request->user()->favorites()
+        $user = $request->user()->load(['preference', 'preferredInterests', 'preferredCategories']);
+
+        $saved = $user->favorites()
             ->approved()   // a place taken offline later simply drops out of the list
             ->with(['category', 'primaryImage', 'interests'])
             ->withAvg('reviews', 'rating')
@@ -22,7 +24,7 @@ class SavedPlaceController extends Controller
             ->orderByPivot('created_at', 'desc')
             ->get();
 
-        return view('user.profile', compact('saved'));
+        return view('user.profile', ['saved' => $saved, 'user' => $user]);
     }
 
     // Save the place, or un-save it if it's already saved (one button does both)

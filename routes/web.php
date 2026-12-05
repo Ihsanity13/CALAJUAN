@@ -15,6 +15,10 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Owner\PlaceController;
 use App\Http\Controllers\Owner\PlaceImageController;
 use App\Http\Controllers\Owner\VerificationController;
+use App\Http\Controllers\PreferenceController;
+use App\Http\Controllers\RecommendationController;
+use App\Http\Controllers\ReviewController;
+use App\Http\Controllers\RouteController;
 use App\Http\Controllers\SavedPlaceController;
 use Illuminate\Support\Facades\Route;
 
@@ -24,6 +28,10 @@ use Illuminate\Support\Facades\Route;
 // route('home') instead of hard-coding the URL "/".
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
+// PUBLIC: the directory of every approved place, with search and filters.
+// Anyone can browse it; opening one place still needs an account (below).
+Route::get('/places', [PublicDestinationController::class, 'index'])->name('places.index');
+
 // LOGGED-IN ONLY: one destination's page. Guests can only see the home page;
 // clicking a place sends them to log in ('auth' middleware), and after logging in
 // they land back on that place (Laravel remembers it as the "intended" page).
@@ -32,6 +40,13 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/destinations/{destination}', [PublicDestinationController::class, 'show'])
     ->middleware('auth')
     ->name('destinations.show');
+
+// DIRECTIONS: the place page's script asks for a route from the visitor's location
+// (car or walking) and gets back the summary and steps to show, plus the line to draw.
+// Each request may call TomTom, which has a monthly limit, so it's rate limited.
+Route::get('/destinations/{destination}/route', [RouteController::class, 'show'])
+    ->middleware(['auth', 'throttle:20,1'])
+    ->name('destinations.route');
 
 // GUEST ONLY: the 'guest' middleware blocks people who are already
 // logged in. Registering or logging in twice makes no sense.
@@ -73,6 +88,9 @@ Route::middleware(['auth', 'role:admin'])
         // Interests (Nature, Food, Adventure...) that places can be tagged with
         Route::resource('interests', InterestController::class)
             ->except('show');
+
+        // MODERATION: remove a review (spam, insults). The button is on the place page.
+        Route::delete('reviews/{review}', [ReviewController::class, 'destroyAsAdmin'])->name('reviews.destroy');
 
         // APPROVAL QUEUE: business owners' new places and changes.
         // {change} finds a DestinationChange by id (the type-hint in the controller says which model).
@@ -158,7 +176,23 @@ Route::middleware(['auth', 'role:owner', 'owner.verified'])
 Route::middleware(['auth', 'role:user'])->group(function () {
     Route::get('/profile', [SavedPlaceController::class, 'index'])->name('user.profile');
 
+    // PREFERENCES: what they enjoy, budget and distance (for the recommendations).
+    // New visitors are sent here right after signing up; "Skip for now" uses the skip route.
+    Route::get('/preferences', [PreferenceController::class, 'edit'])->name('preferences.edit');
+    Route::put('/preferences', [PreferenceController::class, 'update'])->name('preferences.update');
+    Route::get('/preferences/skip', [PreferenceController::class, 'skip'])->name('preferences.skip');
+
+    // RECOMMENDATIONS with distance: the home page's script calls this once the
+    // browser shares the visitor's location, and swaps in the returned section
+    Route::get('/recommendations', [RecommendationController::class, 'index'])->name('recommendations');
+
     // One button saves or un-saves (POST, because it changes data)
     Route::post('/destinations/{destination}/save', [SavedPlaceController::class, 'toggle'])
         ->name('destinations.save');
+
+    // REVIEWS: write, edit or delete your own review of a place.
+    // One review per visitor per place, so the place is enough to find it.
+    Route::post('/destinations/{destination}/review', [ReviewController::class, 'store'])->name('reviews.store');
+    Route::put('/destinations/{destination}/review', [ReviewController::class, 'update'])->name('reviews.update');
+    Route::delete('/destinations/{destination}/review', [ReviewController::class, 'destroy'])->name('reviews.destroy');
 });

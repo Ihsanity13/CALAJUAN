@@ -28,17 +28,24 @@ class WeatherService
 
     private const URL = 'https://api.open-meteo.com/v1/forecast';
 
-    // ":v2" because the cached data's shape changed (tips now have icons, plus "updated").
+    // ":v3" because the cached data's shape changed (it now has the 5-day forecast).
     // A new key means old cached weather in the old shape is simply ignored.
-    private const CACHE_KEY = 'weather:calauan:v2';
+    private const CACHE_KEY = 'weather:calauan:v3';
 
     // The last reading that worked, kept for 6 hours as a fallback
-    private const LAST_GOOD_KEY = 'weather:calauan:v2:last-good';
+    private const LAST_GOOD_KEY = 'weather:calauan:v3:last-good';
+
+    // How many days after today the forecast covers
+    public const FORECAST_DAYS = 5;
 
     // Returns the weather as an array, or null if it isn't available right now:
     // ['temperature' => 26, 'condition' => 'Mostly clear', 'icon' => 'moon',
     //  'rain_chance' => 89, 'severe' => false, 'updated' => '8:30 PM',
-    //  'tips' => [['icon' => 'umbrella', 'text' => 'Bring an umbrella']]]
+    //  'tips' => [['icon' => 'umbrella', 'text' => 'Bring an umbrella']],
+    //  'forecast' => [['date' => '2026-12-08', 'condition' => 'Rain', 'icon' => 'rain',
+    //                  'high' => 31, 'low' => 24, 'rain_chance' => 60], ...]]
+    // (WeatherCard turns the dates into "Tomorrow", "Wed"... when the page is drawn,
+    //  because a cached reading may be from before midnight.)
     public function current(): ?array
     {
         // 1. Cached answer (good or failed) from the last 30 / 5 minutes?
@@ -57,9 +64,10 @@ class WeatherService
                     'latitude' => self::LATITUDE,
                     'longitude' => self::LONGITUDE,
                     'current' => 'temperature_2m,weather_code,is_day',
-                    'daily' => 'precipitation_probability_max',
+                    // Daily values: [0] is today, [1] to [5] the next days (same request)
+                    'daily' => 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max',
                     'timezone' => 'Asia/Manila',
-                    'forecast_days' => 1,
+                    'forecast_days' => 1 + self::FORECAST_DAYS,
                 ])
                 ->throw();                          // a 4xx/5xx answer counts as a failure
 
@@ -118,7 +126,41 @@ class WeatherService
             'updated' => $measuredAt ? Carbon::parse($measuredAt, 'Asia/Manila')->format('g:i A') : null,
             'updated_iso' => $measuredAt ? Carbon::parse($measuredAt, 'Asia/Manila')->toIso8601String() : null,
             'tips' => $tips,
+            'forecast' => $this->parseForecast($data),
         ];
+    }
+
+    // THE NEXT DAYS: one entry per day after today. A day with missing values
+    // is left out, so a patchy answer still shows the days it does have.
+    private function parseForecast(array $data): array
+    {
+        $days = [];
+
+        for ($i = 1; $i <= self::FORECAST_DAYS; $i++) {
+            $date = data_get($data, "daily.time.{$i}");
+            $code = data_get($data, "daily.weather_code.{$i}");
+            $high = data_get($data, "daily.temperature_2m_max.{$i}");
+            $low = data_get($data, "daily.temperature_2m_min.{$i}");
+
+            if ($date === null || $code === null || $high === null || $low === null) {
+                continue;
+            }
+
+            // Forecast days always get the daytime icon (sun, not moon)
+            [$condition, $icon] = $this->describe((int) $code, true);
+            $rainChance = data_get($data, "daily.precipitation_probability_max.{$i}");
+
+            $days[] = [
+                'date' => $date,   // "2026-12-08", in Calauan's time
+                'condition' => $condition,
+                'icon' => $icon,
+                'high' => (int) round($high),
+                'low' => (int) round($low),
+                'rain_chance' => $rainChance !== null ? (int) $rainChance : null,
+            ];
+        }
+
+        return $days;
     }
 
     // WMO weather codes (the numbers Open-Meteo uses) -> words + our icon name.

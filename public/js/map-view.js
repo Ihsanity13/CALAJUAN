@@ -46,5 +46,8 @@
         })
     }).addTo(map);
 
+    // directions.js draws the route on this same map
+    el.calajuanMap = map;
+
     window.addEventListener('load', function () { map.invalidateSize(); });
 })();

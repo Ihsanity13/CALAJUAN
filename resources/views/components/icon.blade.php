@@ -111,5 +111,42 @@
         @case('alert')
             <circle cx="12" cy="12" r="9" /><path d="M12 7.5v5.5M12 16.5h.01" />
             @break
+        @case('search')
+            <circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.4-4.4" />
+            @break
+        @case('x')
+            <path d="M6 6l12 12M18 6 6 18" />
+            @break
+        @case('sliders')
+            <path d="M4 7h9M17 7h3M4 17h3M11 17h9" /><circle cx="15" cy="7" r="2" /><circle cx="9" cy="17" r="2" />
+            @break
+        {{-- Directions: ways of getting there, and the turn arrows of the written steps --}}
+        @case('car')
+            <path d="M5 16V12.5l1.8-4.6A2 2 0 0 1 8.7 6.6h6.6a2 2 0 0 1 1.9 1.3l1.8 4.6V16" /><path d="M4 16h16v2.5a1 1 0 0 1-1 1h-1.5a1 1 0 0 1-1-1V18h-9v.5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z" /><path d="M5 12.5h14M7.5 15h.01M16.5 15h.01" />
+            @break
+        @case('walk')
+            <circle cx="13" cy="4.5" r="1.8" /><path d="m9.5 21 2.2-6.2 2.8 2.7V21M8 12.5l1.5-3.8 3.4-1.4 2.2 3.4 2.9 1.3M11.7 14.8l1.2-7.5" />
+            @break
+        @case('locate')
+            <circle cx="12" cy="12" r="7" /><circle cx="12" cy="12" r="2.5" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
+            @break
+        @case('turn-left')
+            <path d="M17 20v-7a4 4 0 0 0-4-4H5" /><path d="m9 5-4 4 4 4" />
+            @break
+        @case('turn-right')
+            <path d="M7 20v-7a4 4 0 0 1 4-4h8" /><path d="m15 5 4 4-4 4" />
+            @break
+        @case('arrow-up')
+            <path d="M12 20V4M6 10l6-6 6 6" />
+            @break
+        @case('u-turn')
+            <path d="M8 20V9a4 4 0 0 1 8 0v4" /><path d="m12 10 4 4 4-4" />
+            @break
+        @case('roundabout')
+            <circle cx="12" cy="10" r="4" /><path d="M12 14v7M15 7l3-3M18 8V4h-4" />
+            @break
+        @case('flag')
+            <path d="M5 21V4M5 4h11l-2 4 2 4H5" />
+            @break
     @endswitch
 </svg>

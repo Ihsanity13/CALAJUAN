@@ -91,11 +91,12 @@
                     <h1>Find where to go in <span class="accent">Calauan</span>.</h1>
                     <p class="hero-lead">Browse places around town, save the ones you like, and get suggestions based on what you enjoy.</p>
                     <div class="hero-actions">
+                        <a class="btn btn-gold" href="{{ route('places.index') }}">Browse places</a>
                         @auth
-                            <a class="btn btn-gold" href="{{ route('user.profile') }}">View my profile</a>
+                            <a class="btn btn-outline" href="{{ route('user.profile') }}">View my profile</a>
                         @else
-                            <a class="btn btn-gold" href="{{ route('register') }}">Create an account</a>
-                            <a class="btn btn-outline" href="{{ route('login') }}">Log in</a>
+                            {{-- "Log in" is already in the header --}}
+                            <a class="btn btn-outline" href="{{ route('register') }}">Create an account</a>
                         @endauth
                     </div>
             @endif
@@ -149,15 +150,37 @@
     </div>
 </section>
 
+{{-- RECOMMENDED FOR YOU: logged-in visitors only ($recs is null for guests).
+     data-recs-url: where the script asks for the section again once it knows the location. --}}
+@if ($recs ?? null)
+<section class="container section recs" aria-labelledby="recs-heading">
+    {{-- For visitors the weather comes first, above their suggestions --}}
+    <x-weather-card class="home-weather" :forecast="true" />
+
+    {{-- Only this part is replaced when the location arrives --}}
+    <div id="for-you" data-recs-url="{{ route('recommendations') }}">
+        @include('partials.recommendations', $recs)
+    </div>
+</section>
+@endif
+
 {{-- Visitors and guests only (see HomeController) --}}
 @if ($showFeatured)
 <section class="container section" id="featured">
-    {{-- Today's weather in Calauan. Hides itself if the weather service is down. --}}
-    <x-weather-card class="home-weather" />
+    {{-- Today's weather in Calauan. Hides itself if the weather service is down.
+         (Logged-in visitors see it above their recommendations instead.) --}}
+    @unless ($recs ?? null)
+        <x-weather-card class="home-weather" :forecast="true" />
+    @endunless
 
-    <div class="section-head">
-        <h2>Featured places</h2>
-        <p class="muted">Places picked by our team.</p>
+    <div class="section-head section-head-row">
+        <div>
+            <h2>Featured places</h2>
+            <p class="muted">Places picked by our team.</p>
+        </div>
+        <a class="see-all" href="{{ route('places.index') }}">
+            See all places <x-icon name="arrow-right" size="18" />
+        </a>
     </div>
 
     {{-- @if / @else instead of @forelse, because the grid wrapper
@@ -178,3 +201,64 @@
 </section>
 @endif
 @endsection
+
+@if ($recs ?? null)
+@push('scripts')
+<script>
+    // DISTANCE FOR THE RECOMMENDATIONS. The server can't know where the visitor is,
+    // so the section first comes without distance. Here we ask the browser for the
+    // location and fetch the section again with it:
+    // - automatically, if the visitor already allowed location for this site;
+    // - otherwise only when they tap "Use my location" (never a surprise prompt).
+    (() => {
+        const section = document.getElementById('for-you');
+        if (!section || !('geolocation' in navigator)) return;
+
+        const messages = {
+            1: 'Location is blocked for this site. Allow it in your browser settings, then try again.',
+            2: "We couldn't find your location. Check that location is on, then try again.",
+            3: 'Finding your location took too long. Please try again.',
+        };
+
+        function showError(text) {
+            const box = section.querySelector('[data-location-error]');
+            const button = section.querySelector('[data-use-location]');
+            if (box) box.textContent = text;
+            if (button) { button.disabled = false; button.textContent = 'Try again'; }
+        }
+
+        function locate() {
+            const button = section.querySelector('[data-use-location]');
+            if (button) { button.disabled = true; button.textContent = 'Finding you…'; }
+
+            navigator.geolocation.getCurrentPosition(async (position) => {
+                const url = new URL(section.dataset.recsUrl);
+                url.searchParams.set('lat', position.coords.latitude.toFixed(6));
+                url.searchParams.set('lng', position.coords.longitude.toFixed(6));
+
+                try {
+                    const response = await fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'text/html' } });
+                    if (!response.ok) throw new Error(response.status);
+                    section.innerHTML = await response.text();
+                } catch {
+                    showError("We couldn't update the suggestions. Please try again.");
+                }
+            }, (error) => showError(messages[error.code] ?? messages[2]), {
+                timeout: 10000,
+                maximumAge: 10 * 60 * 1000,   // a location from the last 10 minutes is fine
+            });
+        }
+
+        // The button is replaced along with the section, so listen on the section itself
+        section.addEventListener('click', (event) => {
+            if (event.target.closest('[data-use-location]')) locate();
+        });
+
+        // Already allowed earlier? Then use it right away.
+        navigator.permissions?.query({ name: 'geolocation' })
+            .then((status) => { if (status.state === 'granted') locate(); })
+            .catch(() => {});
+    })();
+</script>
+@endpush
+@endif

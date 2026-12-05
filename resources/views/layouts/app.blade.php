@@ -49,8 +49,9 @@
             {{-- DESKTOP NAV: hidden on phones, where the bottom tab bar takes over.
                  aria-current="page" marks the link for the page you're on. --}}
             <nav class="top-nav" aria-label="Main">
-                <a class="nav-link" href="{{ route('home') }}"
-                   @if (request()->routeIs('home')) aria-current="page" @endif>Explore</a>
+                {{-- Explore = the places directory (the logo goes to the home page) --}}
+                <a class="nav-link" href="{{ route('places.index') }}"
+                   @if (request()->routeIs('places.index')) aria-current="page" @endif>Explore</a>
 
                 @if ($isAdmin)
                     <a class="nav-link" href="{{ route('admin.dashboard') }}"
@@ -120,8 +121,8 @@
     {{-- PHONE TAB BAR: fixed to the bottom of the screen, hidden on desktop.
          Guests are sent to log in for Saved and Profile. --}}
     <nav class="tab-bar" aria-label="Main">
-        <a class="tab" href="{{ route('home') }}"
-           @if (request()->routeIs('home')) aria-current="page" @endif>
+        <a class="tab" href="{{ route('places.index') }}"
+           @if (request()->routeIs('places.index')) aria-current="page" @endif>
             <x-icon name="compass" />
             <span>Explore</span>
         </a>
