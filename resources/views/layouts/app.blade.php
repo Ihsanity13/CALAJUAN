@@ -92,6 +92,13 @@
                         aria-label="Dark mode" title="Dark mode" data-theme-switch>
                     <span class="theme-switch-night" aria-hidden="true"></span>
                     <span class="theme-switch-moon" aria-hidden="true"></span>
+                    <span class="theme-switch-sun" aria-hidden="true">
+                        <svg viewBox="0 0 18 18" focusable="false">
+                            <circle cx="9" cy="9" r="3.6" fill="currentColor"/>
+                            <path stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                                  d="M9 1.5v1.8M9 14.7v1.8M1.5 9h1.8M14.7 9h1.8M3.7 3.7l1.3 1.3M13 13l1.3 1.3M3.7 14.3L5 13M13 5l1.3-1.3"/>
+                        </svg>
+                    </span>
                     <span class="theme-switch-knob" aria-hidden="true">
                         <svg viewBox="0 0 24 24" focusable="false">
                             <path fill="#4f7d2c" d="M12 1.6c1.3 2.3 1.4 4.8 0 7.4-1.4-2.6-1.3-5.1 0-7.4Z"/>

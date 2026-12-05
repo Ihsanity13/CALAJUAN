@@ -7,8 +7,9 @@ import '../state/theme_controller.dart';
 import '../theme.dart';
 
 // THE PINEAPPLE SWITCH, the same one as in the website's header.
-// Left, on a pale-gold sunny track = light. Right, on a night-green track with
-// stars = dark. The pineapple rolls across.
+// Left, on a pale-gold track = light. Right, on a night-green track = dark.
+// The empty side shows where it goes: a moon by day, a sun by night.
+// The pineapple rolls across.
 class PineappleSwitch extends StatelessWidget {
   const PineappleSwitch({super.key});
 
@@ -119,11 +120,23 @@ class _SwitchPainter extends CustomPainter {
           ..style = PaintingStyle.stroke
           ..color = const Color(0xFFE9CB68).withValues(alpha: 0.4 * p),
       );
-      // Stars on the left, where the knob was
-      final star = Paint()..color = Colors.white.withValues(alpha: p);
-      for (final (x, y, r) in const [(12.0, 10.0, 1.3), (23.0, 22.0, 1.1), (9.0, 23.0, 0.9), (27.0, 9.0, 0.8)]) {
-        canvas.drawCircle(Offset(x, y), r, star);
+      // A sun on the empty left: "slide back here for day". It turns in as it appears.
+      final sun = const Color(0xFFF1CF5A).withValues(alpha: p);
+      final c = Offset(17, size.height / 2);
+      canvas.save();
+      canvas.translate(c.dx, c.dy);
+      canvas.rotate((1 - p) * -math.pi / 4);
+      canvas.drawCircle(Offset.zero, 4, Paint()..color = sun);
+      final ray = Paint()
+        ..color = sun
+        ..strokeWidth = 1.6
+        ..strokeCap = StrokeCap.round;
+      for (var i = 0; i < 8; i++) {
+        final a = i * math.pi / 4;
+        final d = Offset(math.cos(a), math.sin(a));
+        canvas.drawLine(d * 6.2, d * 8.2, ray);
       }
+      canvas.restore();
     } else {
       canvas.drawRRect(
         track.deflate(0.5),
