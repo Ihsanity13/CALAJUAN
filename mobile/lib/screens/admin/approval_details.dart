@@ -205,7 +205,7 @@ class _Facts extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(vertical: Space.s3),
                       decoration: i == lines.length - 1 && action == null
                           ? null
-                          : const BoxDecoration(
+                          : BoxDecoration(
                               border: Border(bottom: BorderSide(color: Palette.line)),
                             ),
                       child: Row(

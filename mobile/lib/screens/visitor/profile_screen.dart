@@ -8,6 +8,7 @@ import '../../widgets/common.dart';
 import '../../widgets/place_bits.dart';
 import '../account_card.dart';
 import 'preferences_screen.dart';
+import '../../widgets/pineapple_switch.dart';
 
 // PROFILE: the visitor's preferences at a glance (with Edit), and their account.
 class ProfileScreen extends StatelessWidget {
@@ -26,6 +27,8 @@ class ProfileScreen extends StatelessWidget {
           Text('Profile', style: theme.textTheme.headlineMedium),
           const SizedBox(height: Space.s4),
           const AccountCard(),
+          const SizedBox(height: Space.s3),
+          const AppearanceRow(),
           const SizedBox(height: Space.s5),
           Loader<Preferences>(
             key: ValueKey(state.preferencesVersion),

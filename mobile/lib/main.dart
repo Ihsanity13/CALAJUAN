@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import 'screens/admin/admin_shell.dart';
@@ -7,15 +6,25 @@ import 'screens/auth/login_screen.dart';
 import 'screens/owner/owner_shell.dart';
 import 'screens/visitor/visitor_shell.dart';
 import 'state/app_state.dart';
+import 'state/theme_controller.dart';
 import 'theme.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  SystemChrome.setSystemUIOverlayStyle(
-    const SystemUiOverlayStyle(statusBarColor: Colors.transparent, statusBarIconBrightness: Brightness.dark),
-  );
 
-  runApp(ChangeNotifierProvider(create: (_) => AppState()..start(), child: const CalajuanApp()));
+  // Light or dark is known before the first frame (no flash of the wrong colors)
+  final look = ThemeController();
+  await look.load();
+
+  runApp(
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => AppState()..start()),
+        ChangeNotifierProvider.value(value: look),
+      ],
+      child: const CalajuanApp(),
+    ),
+  );
 }
 
 class CalajuanApp extends StatelessWidget {
@@ -23,7 +32,15 @@ class CalajuanApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(title: 'Calajuan', debugShowCheckedModeBanner: false, theme: buildTheme(), home: const RootGate());
+    context.watch<ThemeController>(); // a new theme when light/dark changes
+    return MaterialApp(
+      title: 'Calajuan',
+      debugShowCheckedModeBanner: false,
+      theme: buildTheme(),
+      // Switch at once: the colors outside the theme change at once too
+      themeAnimationDuration: Duration.zero,
+      home: const RootGate(),
+    );
   }
 }
 

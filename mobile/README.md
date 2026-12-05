@@ -50,4 +50,6 @@ swaps that for the API's address, so photos show on the phone too.
 - **Plain http** is allowed in debug builds only, for `php artisan serve`. Release builds need https.
 - **Location** is asked for only when a feature needs it: "Use my location", directions, or "Go to my location" when pinning a place.
 - **Directions** use the server's TomTom key; the app never sees it.
+- **Light and dark:** the app follows the phone's setting until the user flips the pineapple switch
+  (Profile or Account tab, and the login screen); then the choice is kept on that phone.
 - **Fonts:** Young Serif and Figtree, bundled (SIL Open Font License, see `assets/fonts`).

@@ -70,7 +70,7 @@ class _AdminShellState extends State<AdminShell> {
                 child: Column(
                   children: [
                     ListTile(
-                      leading: const Icon(Icons.category_outlined, color: Palette.leaf700),
+                      leading: Icon(Icons.category_outlined, color: Palette.leaf700),
                       title: const Text('Place types'),
                       subtitle: Text(_examples(state.categories.map((c) => c.name))),
                       trailing: const Icon(Icons.chevron_right),
@@ -79,7 +79,7 @@ class _AdminShellState extends State<AdminShell> {
                     ),
                     const Divider(height: 1),
                     ListTile(
-                      leading: const Icon(Icons.interests_outlined, color: Palette.leaf700),
+                      leading: Icon(Icons.interests_outlined, color: Palette.leaf700),
                       title: const Text('Interests'),
                       subtitle: Text(_examples(state.interests.map((i) => i.name))),
                       trailing: const Icon(Icons.chevron_right),

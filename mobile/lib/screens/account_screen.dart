@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme.dart';
 import 'account_card.dart';
+import '../widgets/pineapple_switch.dart';
 
 // THE ACCOUNT TAB for owners and admins: who's logged in, plus any links
 // the role needs (the admin's place types and interests).
@@ -20,6 +21,8 @@ class AccountScreen extends StatelessWidget {
           Text('Account', style: theme.textTheme.headlineMedium),
           const SizedBox(height: Space.s4),
           const AccountCard(),
+          const SizedBox(height: Space.s3),
+          const AppearanceRow(),
           ...children,
           const SizedBox(height: Space.s6),
           Center(child: Image.asset('assets/images/logo.png', height: 36, semanticLabel: 'Calajuan')),

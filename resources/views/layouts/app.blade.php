@@ -6,6 +6,18 @@
     {{-- viewport-fit=cover lets the bottom tab bar sit above the iPhone home bar --}}
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#2c4a2a">
+
+    {{-- LIGHT OR DARK, decided before the page paints (so it never flashes white):
+         the visitor's own choice from the pineapple switch, kept in this browser,
+         or else the device's setting. The CSS reads <html data-theme="dark">. --}}
+    <script>
+        (function () {
+            var saved = null;
+            try { saved = localStorage.getItem('theme'); } catch (e) {}
+            var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+            document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        })();
+    </script>
     <title>@yield('title', 'Calajuan') · Calajuan</title>
 
     {{-- TAB ICON: the pineapple "C" from the logo (public/images). apple-touch-icon = phone home screen. --}}
@@ -75,6 +87,30 @@
 
             {{-- ACCOUNT ACTIONS: shown on every screen size --}}
             <div class="header-actions">
+                {{-- THE PINEAPPLE SWITCH: left = light, right = dark (script at the bottom) --}}
+                <button type="button" class="theme-switch" role="switch" aria-checked="false"
+                        aria-label="Dark mode" title="Dark mode" data-theme-switch>
+                    <span class="theme-switch-night" aria-hidden="true"></span>
+                    <span class="theme-switch-moon" aria-hidden="true"></span>
+                    <span class="theme-switch-sun" aria-hidden="true">
+                        <svg viewBox="0 0 18 18" focusable="false">
+                            <circle cx="9" cy="9" r="3.6" fill="currentColor"/>
+                            <path stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                                  d="M9 1.5v1.8M9 14.7v1.8M1.5 9h1.8M14.7 9h1.8M3.7 3.7l1.3 1.3M13 13l1.3 1.3M3.7 14.3L5 13M13 5l1.3-1.3"/>
+                        </svg>
+                    </span>
+                    <span class="theme-switch-knob" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" focusable="false">
+                            <path fill="#4f7d2c" d="M12 1.6c1.3 2.3 1.4 4.8 0 7.4-1.4-2.6-1.3-5.1 0-7.4Z"/>
+                            <path fill="#6c8c40" d="M11.5 9C9.4 8.5 7.6 6.9 6.6 4.6c2.2.5 4 2.1 4.9 4.4Z"/>
+                            <path fill="#6c8c40" d="M12.5 9c2.1-.5 3.9-2.1 4.9-4.4-2.2.5-4 2.1-4.9 4.4Z"/>
+                            <ellipse cx="12" cy="15.4" rx="5.2" ry="6.4" fill="#eaa634"/>
+                            <path fill="none" stroke="#ac671e" stroke-width=".8" stroke-linecap="round" opacity=".75"
+                                  d="M8 11.4l6.6 9M9.6 9.6l7 9.3M7.1 14.6l4.4 6.3M16 11.4l-6.6 9M14.4 9.6l-7 9.3M16.9 14.6l-4.4 6.3"/>
+                        </svg>
+                    </span>
+                </button>
+
                 {{-- @auth = shown only to logged-in users; @else = shown to guests --}}
                 @auth
                     <span class="nav-user">{{ auth()->user()->name }}</span>
@@ -166,6 +202,39 @@
             </a>
         @endif
     </nav>
+
+    {{-- THE PINEAPPLE SWITCH: flips <html data-theme>, remembers the choice in this
+         browser, and keeps following the device setting until someone flips it. --}}
+    <script>
+        (function () {
+            var root = document.documentElement;
+            var button = document.querySelector('[data-theme-switch]');
+            var meta = document.querySelector('meta[name="theme-color"]');
+            var device = window.matchMedia('(prefers-color-scheme: dark)');
+
+            function show(theme) {
+                root.dataset.theme = theme;
+                button.setAttribute('aria-checked', theme === 'dark' ? 'true' : 'false');
+                meta.setAttribute('content', theme === 'dark' ? '#0d120c' : '#2c4a2a');
+            }
+
+            function saved() {
+                try { return localStorage.getItem('theme'); } catch (e) { return null; }
+            }
+
+            show(root.dataset.theme === 'dark' ? 'dark' : 'light');
+
+            button.addEventListener('click', function () {
+                var next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+                try { localStorage.setItem('theme', next); } catch (e) {}
+                show(next);
+            });
+
+            device.addEventListener('change', function (e) {
+                if (!saved()) show(e.matches ? 'dark' : 'light');
+            });
+        })();
+    </script>
 
     {{-- Pages can add their own JavaScript here with @push('scripts') --}}
     @stack('scripts')

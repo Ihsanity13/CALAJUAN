@@ -184,7 +184,7 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
           : SafeArea(
               child: Container(
                 padding: const EdgeInsets.fromLTRB(Space.s5, Space.s3, Space.s5, Space.s3),
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   color: Palette.page,
                   border: Border(top: BorderSide(color: Palette.line)),
                 ),
@@ -216,7 +216,7 @@ class _Heading extends StatelessWidget {
               padding: const EdgeInsets.only(top: 4),
               child: Text(
                 error!,
-                style: const TextStyle(color: Palette.danger, fontWeight: FontWeight.w600),
+                style: TextStyle(color: Palette.danger, fontWeight: FontWeight.w600),
               ),
             ),
         ],

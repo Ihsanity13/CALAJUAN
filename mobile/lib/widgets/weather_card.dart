@@ -83,7 +83,7 @@ class _WeatherCardState extends State<WeatherCard> {
                   Container(
                     width: 52,
                     height: 52,
-                    decoration: const BoxDecoration(color: Palette.fruit100, shape: BoxShape.circle),
+                    decoration: BoxDecoration(color: Palette.fruit100, shape: BoxShape.circle),
                     child: Icon(icon(w.icon), color: Palette.skinText, size: 28),
                   ),
                   const SizedBox(width: Space.s3),
@@ -129,7 +129,7 @@ class _WeatherCardState extends State<WeatherCard> {
                       decoration: BoxDecoration(color: Palette.leaf050, borderRadius: BorderRadius.circular(999)),
                       child: Text(
                         tip,
-                        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Palette.leaf900),
+                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Palette.leaf900),
                       ),
                     ),
                 ],
@@ -167,7 +167,7 @@ class _WeatherCardState extends State<WeatherCard> {
                             if (d.rainChance != null && d.rainChance! >= 30)
                               Text(
                                 '${d.rainChance}%',
-                                style: const TextStyle(fontSize: 11.5, color: Color(0xFF1D4E7A), fontWeight: FontWeight.w600),
+                                style: TextStyle(fontSize: 11.5, color: Palette.rainText, fontWeight: FontWeight.w600),
                               ),
                           ],
                         ),

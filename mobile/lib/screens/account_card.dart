@@ -31,7 +31,7 @@ class AccountCard extends StatelessWidget {
               children: [
                 CircleAvatar(
                   radius: 26,
-                  backgroundColor: Palette.leaf700,
+                  backgroundColor: Palette.primary,
                   child: Text(
                     initials,
                     style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 18),

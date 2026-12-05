@@ -72,8 +72,8 @@ class _Checking extends StatelessWidget {
                   Container(
                     width: 64,
                     height: 64,
-                    decoration: const BoxDecoration(color: Color(0xFFFBF0DC), shape: BoxShape.circle),
-                    child: const Icon(Icons.hourglass_top_rounded, color: Palette.skinText, size: 32),
+                    decoration: BoxDecoration(color: Palette.warn050, shape: BoxShape.circle),
+                    child: Icon(Icons.hourglass_top_rounded, color: Palette.skinText, size: 32),
                   ),
                   const SizedBox(height: Space.s4),
                   Text('We\'re checking your business', style: theme.textTheme.headlineSmall, textAlign: TextAlign.center),
@@ -129,7 +129,7 @@ class _Line extends StatelessWidget {
       padding: const EdgeInsets.symmetric(vertical: Space.s3),
       decoration: last
           ? null
-          : const BoxDecoration(
+          : BoxDecoration(
               border: Border(bottom: BorderSide(color: Palette.line)),
             ),
       child: Row(

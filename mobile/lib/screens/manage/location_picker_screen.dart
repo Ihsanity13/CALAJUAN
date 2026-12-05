@@ -66,7 +66,7 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
             right: Space.s4,
             top: Space.s3,
             child: Material(
-              color: Colors.white,
+              color: Palette.surface,
               elevation: 2,
               borderRadius: BorderRadius.circular(12),
               child: Padding(
@@ -82,7 +82,7 @@ class _LocationPickerScreenState extends State<LocationPickerScreen> {
               heroTag: null,
               tooltip: 'Go to my location',
               onPressed: _locating ? null : _goToMe,
-              backgroundColor: Colors.white,
+              backgroundColor: Palette.surface,
               foregroundColor: Palette.leaf700,
               child: _locating
                   ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))

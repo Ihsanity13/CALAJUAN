@@ -48,6 +48,24 @@
     --danger-dark: #8f1d17;
     --danger-050: #fbeaea;
 
+    /* ---- Roles: what a color is FOR, so dark mode can swap it ---- */
+    --primary: var(--leaf-700);        /* button fill, white text on it */
+    --primary-hover: var(--leaf-900);
+    --deep: var(--leaf-900);           /* header and footer */
+    --on-bright: #1f2a1c;              /* text on leaf-300 / fruit fills, in both modes */
+    --danger-solid: var(--danger);     /* delete button fill */
+    --danger-solid-hover: var(--danger-dark);
+
+    /* ---- Soft tints ---- */
+    --leaf-100: #e2ead0;
+    --leaf-line: #d5e0b8;              /* border of leaf-050 boxes */
+    --danger-line: #f1c6c3;
+    --warn-050: #fdf3d4;               /* pending, warning */
+    --warn-025: #fdf6dc;
+    --row-hover: #f3eed9;
+    --ember-050: #fde4d0;              /* "popular", "waiting" */
+    --ember-text: #9a3412;             /* 6.6:1 on ember-050 */
+
     /* ---- Gradients: ONLY for the hero, the pineapple, gold buttons, image placeholders ---- */
     --grad-crown: linear-gradient(160deg, #97b530 0%, #6c8c40 45%, #3f633b 100%);
     --grad-fruit: linear-gradient(160deg, #f1e09a 0%, #e9cb68 35%, #ea9e30 70%, #e8841a 100%);
@@ -96,6 +114,108 @@
     /* ---- Sizes ---- */
     --touch: 44px;         /* minimum touch target */
     --tab-bar-h: 64px;
+}
+
+/* ---- DARK MODE: the same pineapple at night ----
+   <html data-theme="dark"> is set by a tiny script in the layout's <head>
+   before the page paints: from the visitor's choice (the pineapple switch
+   in the header), or from the device setting until they choose.
+   Only the tokens change; greens used as TEXT turn light, the fills that
+   carry white text (--primary, --deep) stay dark. */
+:root {
+    color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+    color-scheme: dark;
+
+    --leaf-900: #d4e4b6;   /* headings and strong green text (13:1 on --page) */
+    --leaf-700: #a9cc7a;   /* links, icons (9.6:1) */
+    --leaf-500: #7d9c4c;   /* borders, underlines */
+    --leaf-300: #a3c23a;   /* active chips, with --on-bright text */
+    --leaf-050: #232f1e;   /* the pale-leaf boxes become a deep leaf */
+    --leaf-100: #2b3a24;
+    --leaf-line: #3a4a30;
+
+    --fruit-100: #3a3115;  /* tag backgrounds: a dark honey */
+    --skin: #e0a55a;       /* stars */
+    --skin-text: #f0cf8a;  /* tag text (9:1 on --fruit-100) */
+
+    --page: #121710;
+    --surface: #1a2117;
+    --surface-alt: #20291c;
+    --ink: #e7ecdd;        /* 15:1 on --page */
+    --muted: #a9b59b;      /* 8:1 on --page */
+    --on-dark: #c9d4bb;
+    --line: #2e3a29;
+    --line-strong: #4b5a42;
+
+    --danger: #f08a80;     /* error text (7.6:1) */
+    --danger-dark: #ffb4ab;
+    --danger-050: #3a1d1a;
+    --danger-line: #5c2a25;
+    --warn-050: #362d14;
+    --warn-025: #2c2714;
+    --row-hover: #263022;
+    --ember-050: #3d2414;
+    --ember-text: #f7b58a;
+
+    --primary: #4b7a43;    /* white text 5:1 */
+    --primary-hover: #3e6838;
+    --deep: #0d120c;
+    --danger-solid: #b3261e;
+    --danger-solid-hover: #c9352c;
+
+    --grad-hero: linear-gradient(170deg, #2a4527 0%, #15200f 100%);
+
+    --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.35), 0 1px 3px rgba(0, 0, 0, 0.25);
+    --shadow-2: 0 4px 10px rgba(0, 0, 0, 0.35), 0 12px 28px rgba(0, 0, 0, 0.4);
+    --shadow-3: 0 -2px 12px rgba(0, 0, 0, 0.45);
+}
+
+/* The hero is always on deep green, so it keeps its daytime colors:
+   the gold "Calauan", the big pineapple drawing */
+:root[data-theme="dark"] .hero,
+:root[data-theme="dark"] .hero-art {
+    --leaf-300: #97b530;
+    --leaf-500: #6c8c40;
+    --leaf-700: #3f633b;
+    --fruit-100: #f1e09a;
+    --skin: #ac671e;
+}
+
+/* Experience pills: deep tints with light text (all 7:1 or better) */
+:root[data-theme="dark"] .interest-green  { background: #24361c; color: #b8dc98; }
+:root[data-theme="dark"] .interest-orange { background: #3d2714; color: #f7b27a; }
+:root[data-theme="dark"] .interest-red    { background: #3d1d1b; color: #f5a39b; }
+:root[data-theme="dark"] .interest-blue   { background: #172b3d; color: #9cc8ef; }
+:root[data-theme="dark"] .interest-teal   { background: #133230; color: #8fd8cf; }
+:root[data-theme="dark"] .interest-brown  { background: #33261a; color: #e0b98c; }
+:root[data-theme="dark"] .interest-purple { background: #2c2238; color: #cdb2ec; }
+:root[data-theme="dark"] .interest-pink   { background: #3a1d2a; color: #f2a7c6; }
+:root[data-theme="dark"] .interest-gold   { background: #352d12; color: #e8cf74; }
+:root[data-theme="dark"] .interest-gray   { background: #2a2b26; color: #cfd2c6; }
+
+:root[data-theme="dark"] .save-btn.is-saved,
+:root[data-theme="dark"] .save-btn.is-saved:hover {
+    background: #3a1d2a;
+    color: #f2a7c6;
+}
+
+/* Map tiles: dimmed a little so they don't glare; the map stays readable */
+:root[data-theme="dark"] .leaflet-tile-pane {
+    filter: brightness(0.8) contrast(1.05) saturate(0.9);
+}
+
+/* The gold lattice placeholder, ripened down so it doesn't glare */
+:root[data-theme="dark"] .img-placeholder {
+    --skin: #ac671e;
+    filter: brightness(0.72) saturate(0.85);
+}
+
+/* Photos: a touch softer at night */
+:root[data-theme="dark"] img:not(.brand-logo) {
+    filter: brightness(0.92);
 }
 
 
@@ -232,7 +352,7 @@ main:focus {
 
 /* ---- Header ---- */
 .site-header {
-    background: var(--leaf-900);
+    background: var(--deep);
     color: #fff;
 }
 
@@ -350,6 +470,125 @@ main:focus {
     color: var(--on-dark);
 }
 
+/* ---- The pineapple switch: light on the left, dark on the right ----
+   A pill whose knob is a little pineapple. Left, on a pale-gold track
+   = light. Right, on a night-green track = dark. The empty side shows
+   where it goes: a moon by day, a sun by night.
+   The pineapple rolls across. The track is 58 x 32; an invisible
+   ring around it makes the tap area 44px tall. */
+.theme-switch {
+    position: relative;
+    flex: none;
+    width: 58px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: linear-gradient(135deg, #fbf3c6 0%, #f1e09a 55%, #e9cb68 100%);
+    box-shadow: inset 0 1px 3px rgba(122, 69, 16, 0.35);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.theme-switch::after {                 /* bigger tap area */
+    content: "";
+    position: absolute;
+    inset: -6px -4px;
+}
+
+/* the night track fades in over the day one */
+.theme-switch-night {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background:
+        linear-gradient(135deg, #1d3320 0%, #0f1d12 100%);
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(233, 203, 104, 0.35);
+    opacity: 0;
+    transition: opacity var(--slow) var(--ease);
+}
+
+/* a faint moon on the empty right side of the day track: "slide me here for night" */
+.theme-switch-moon {
+    position: absolute;
+    top: 9px;
+    right: 9px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    box-shadow: inset -4px -2px 0 0 rgba(122, 69, 16, 0.55);
+    transform: rotate(-20deg);
+    transition: opacity var(--fast) var(--ease);
+}
+
+/* a sun on the empty left side of the night track: "slide me back for day" */
+.theme-switch-sun {
+    position: absolute;
+    top: 7px;
+    left: 7px;
+    width: 18px;
+    height: 18px;
+    color: #f1cf5a;
+    opacity: 0;
+    transform: rotate(-45deg) scale(0.6);
+    transition: opacity var(--slow) var(--ease), transform var(--slow) var(--ease);
+}
+
+.theme-switch-sun svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.theme-switch[aria-checked="true"] .theme-switch-sun {
+    opacity: 1;
+    transform: none;
+}
+
+.theme-switch-knob {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #fffdf3;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 2px 6px rgba(31, 42, 28, 0.25);
+    transition: transform 520ms cubic-bezier(0.45, 1.45, 0.45, 1), background-color var(--slow) var(--ease);
+}
+
+.theme-switch-knob svg {
+    display: block;
+    width: 25px;
+    height: 25px;
+}
+
+.theme-switch[aria-checked="true"] .theme-switch-night {
+    opacity: 1;
+}
+
+.theme-switch[aria-checked="true"] .theme-switch-moon {
+    opacity: 0;
+}
+
+/* rolls right: 26px across and one full turn */
+.theme-switch[aria-checked="true"] .theme-switch-knob {
+    transform: translateX(26px) rotate(1turn);
+    background: #f4ecd2;
+}
+
+.theme-switch:hover .theme-switch-knob {
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 0 3px 10px rgba(0, 0, 0, 0.3);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .theme-switch-knob {
+        transition-duration: 1ms;
+    }
+}
+
 /* ---- Main area ----
    narrow = centered card (forms), wide = wider card (tables), full = no card */
 .site-main {
@@ -422,7 +661,7 @@ main:focus {
 
 /* ---- Footer ---- */
 .site-footer {
-    background: var(--leaf-900);
+    background: var(--deep);
     color: var(--on-dark);
     font-size: var(--text-sm);
 }
@@ -542,7 +781,7 @@ main:focus {
     padding: 0 var(--space-5);
     border: 0;
     border-radius: var(--radius-pill);
-    background-color: var(--leaf-700);
+    background-color: var(--primary);
     color: #fff;
     font: inherit;
     font-weight: 600;
@@ -560,7 +799,7 @@ main:focus {
 
 /* darker on hover: --leaf-500 would be too light for white text */
 .btn:hover {
-    background-color: var(--leaf-900);
+    background-color: var(--primary-hover);
     color: #fff;
 }
 
@@ -597,7 +836,7 @@ main:focus {
     background-color: var(--fruit-300);
     background-image: var(--grad-fruit);
     background-size: 200% 100%;
-    color: var(--leaf-900);
+    color: var(--on-bright);
 }
 
 .btn-gold {
@@ -641,12 +880,12 @@ main:focus {
 }
 
 .btn-danger {
-    background: var(--danger);
+    background: var(--danger-solid);
     color: #fff;
 }
 
 .btn-danger:hover {
-    background: var(--danger-dark);
+    background: var(--danger-solid-hover);
     color: #fff;
 }
 
@@ -967,8 +1206,8 @@ a.card:hover,
 }
 
 .badge-hot {
-    background: #fde4d0;              /* pale ember */
-    color: #9a3412;                   /* 6.6:1 on the ember tint */
+    background: var(--ember-050);              /* pale ember */
+    color: var(--ember-text);                   /* 6.6:1 on the ember tint */
 }
 
 .badge-new {
@@ -1030,7 +1269,7 @@ a.card:hover,
 .chip[aria-current="page"] {
     border-color: var(--leaf-300);
     background: var(--leaf-300);
-    color: var(--ink);
+    color: var(--on-bright);
 }
 
 .chip-count {
@@ -1039,7 +1278,7 @@ a.card:hover,
 }
 
 .chip[aria-current="page"] .chip-count {
-    color: var(--ink);
+    color: var(--on-bright);
 }
 
 
@@ -1114,7 +1353,7 @@ input[type=file]::file-selector-button {
     padding: 0 var(--space-4);
     border: 0;
     border-radius: var(--radius-pill);
-    background: var(--leaf-700);
+    background: var(--primary);
     color: #fff;
     font: inherit;
     font-weight: 600;
@@ -1528,19 +1767,19 @@ input[type=checkbox] {
 
 .alert-success {
     background: var(--leaf-050);
-    border-color: #d5e0b8;
+    border-color: var(--leaf-line);
     color: var(--leaf-900);
 }
 
 .alert-error {
     background: var(--danger-050);
-    border-color: #f1c6c3;
+    border-color: var(--danger-line);
     color: var(--danger-dark);
 }
 
 /* Something to notice, not an error: previews, "waiting for approval" */
 .alert-warning {
-    background: #fdf3d4;
+    background: var(--warn-050);
     border-color: var(--fruit-300);
     color: var(--skin-text);          /* 6.4:1 */
 }
@@ -1632,7 +1871,7 @@ tbody tr:nth-child(even) td {
 }
 
 tbody tr:hover td {
-    background: #f3eed9;
+    background: var(--row-hover);
 }
 
 .cell-strong {
@@ -1902,7 +2141,7 @@ tbody tr:hover td {
 .type-chips .chip:has(input:checked) {
     border-color: var(--leaf-300);
     background: var(--leaf-300);
-    color: var(--ink);
+    color: var(--on-bright);
 }
 
 .type-chips .chip:has(input:focus-visible) {
@@ -2156,7 +2395,7 @@ html:has(.dir-filters:modal) {
     height: 20px;
     padding: 0 6px;
     border-radius: var(--radius-pill);
-    background: var(--leaf-700);
+    background: var(--primary);
     color: #fff;
     font-size: var(--text-xs);
     font-weight: 700;
@@ -2179,7 +2418,7 @@ html:has(.dir-filters:modal) {
     gap: 6px;
     min-height: 36px;
     padding: 0 var(--space-2) 0 var(--space-3);
-    border: 1px solid #d5e0b8;
+    border: 1px solid var(--leaf-line);
     border-radius: var(--radius-pill);
     background: var(--leaf-050);
     color: var(--leaf-900);
@@ -2191,7 +2430,7 @@ html:has(.dir-filters:modal) {
 
 .active-filter:hover {
     border-color: var(--leaf-500);
-    background: #e2ead0;
+    background: var(--leaf-100);
     color: var(--leaf-900);
 }
 
@@ -2257,7 +2496,7 @@ a.page-step:hover {
 }
 
 .page-num[aria-current="page"] {
-    background: var(--leaf-700);
+    background: var(--primary);
     color: #fff;
 }
 
@@ -3105,7 +3344,7 @@ a.page-step:hover {
 }
 
 .review-mine {
-    border-color: #d5e0b8;
+    border-color: var(--leaf-line);
     background: var(--leaf-050);
 }
 
@@ -3142,7 +3381,7 @@ a.page-step:hover {
 .review-edit .review-form {
     margin-top: var(--space-4);
     padding-top: var(--space-4);
-    border-top: 1px solid #d5e0b8;
+    border-top: 1px solid var(--leaf-line);
 }
 
 .review-edit:not([open]) + .review-delete {
@@ -3529,7 +3768,7 @@ a.page-step:hover {
 }
 
 .badge-pending {
-    background: #fdf3d4;
+    background: var(--warn-050);
     color: var(--skin-text);          /* 6.4:1 */
 }
 
@@ -3736,7 +3975,7 @@ a.page-step:hover {
     padding: var(--space-5);
     border: 1px solid var(--fruit-300);
     border-radius: var(--radius-lg);
-    background: #fdf6dc;
+    background: var(--warn-025);
 }
 
 .pref-nudge-icon {
@@ -4101,8 +4340,8 @@ form:has(input[name=account_type][value=owner]:checked) .owner-fields {
 .kind-badge.kind-change { background: var(--surface-alt); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
 
 .badge-waiting {
-    background: #fde4d0;
-    color: #9a3412;                   /* 6.6:1 */
+    background: var(--ember-050);
+    color: var(--ember-text);                   /* 6.6:1 */
 }
 
 .approval-title {
@@ -4173,13 +4412,13 @@ form:has(input[name=account_type][value=owner]:checked) .owner-fields {
     padding: 0 6px;
     border-radius: var(--radius-pill);
     background: var(--fruit-700);
-    color: var(--ink);                /* dark text on orange: 6.9:1 */
+    color: var(--on-bright);                /* dark text on orange: 6.9:1 */
     font-size: var(--text-xs);
     font-weight: 700;
 }
 
 .chip[aria-current="page"] .chip-count-hot {
-    background: var(--ink);
+    background: var(--on-bright);
     color: #fff;
 }
 
@@ -4269,7 +4508,7 @@ form:has(input[name=account_type][value=owner]:checked) .owner-fields {
     padding: 0 6px;
     border-radius: var(--radius-pill);
     background: var(--fruit-500);
-    color: var(--ink);                /* 7.4:1 */
+    color: var(--on-bright);                /* 7.4:1 */
     font-size: var(--text-xs);
     font-weight: 700;
     line-height: 1;
