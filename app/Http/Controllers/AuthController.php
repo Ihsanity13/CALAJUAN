@@ -55,12 +55,13 @@ class AuthController extends Controller
         // Create a fresh session ID after login (prevents session fixation attacks)
         $request->session()->regenerate();
 
-        // Owners go straight to step 2: verifying their business. Visitors go back
-        // to the place they clicked before signing up (intended), or else home.
+        // Owners go straight to step 2: verifying their business.
+        // Visitors set their preferences next (they can skip). The place they clicked
+        // before signing up stays remembered (intended), and they land there afterwards.
         return $user->isOwner()
             ? redirect()->route('owner.verification.show')
                 ->with('success', 'Your account is ready. One more step: verify your business.')
-            : redirect()->intended($user->homeUrl());
+            : redirect()->route('preferences.edit');
     }
 
     // Show the login form

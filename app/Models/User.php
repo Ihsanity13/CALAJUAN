@@ -95,11 +95,33 @@ class User extends Authenticatable
         return $this->belongsToMany(Destination::class, 'favorites')->withTimestamps();
     }
 
-    // RELATIONSHIP: categories this user likes (many-to-many via user_preferences).
-    // The recommendation logic will read this.
+    // ---------------------------------------------------------------
+    // PREFERENCES (visitors): what they enjoy, their budget and distance.
+    // The recommendations read these.
+    // ---------------------------------------------------------------
+
+    // RELATIONSHIP: budget and distance (one row), or null if not set yet
+    public function preference(): HasOne
+    {
+        return $this->hasOne(UserPreference::class);
+    }
+
+    // RELATIONSHIP: interests this visitor enjoys (many-to-many via interest_user)
+    public function preferredInterests(): BelongsToMany
+    {
+        return $this->belongsToMany(Interest::class)->withTimestamps()->orderBy('name');
+    }
+
+    // RELATIONSHIP: place types this visitor likes (many-to-many via category_user)
     public function preferredCategories(): BelongsToMany
     {
-        return $this->belongsToMany(Category::class, 'user_preferences')->withTimestamps();
+        return $this->belongsToMany(Category::class)->withTimestamps()->orderBy('name');
+    }
+
+    // Has this visitor set their preferences? (Skipping the setup doesn't count.)
+    public function hasPreferences(): bool
+    {
+        return $this->preference()->exists();
     }
 
     // RELATIONSHIP: reviews this user wrote (one user, many reviews).

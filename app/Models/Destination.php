@@ -37,6 +37,15 @@ class Destination extends Model
         3 => ['symbol' => '₱₱₱', 'label' => 'Premium'],
     ];
 
+    // BUDGET CHOICES: a ceiling on the price levels above, used by the /places
+    // filter and the visitors' preferences. [short label, the words under it]
+    // "Any price" (no ceiling) is the default, so it isn't listed here.
+    public const BUDGET_CHOICES = [
+        0 => ['Free only', 'No fee to visit'],
+        1 => ['Up to ₱', 'Budget-friendly'],
+        2 => ['Up to ₱₱', 'Budget-friendly or mid-range'],
+    ];
+
     // MASS ASSIGNMENT: the columns that can be filled in bulk
     protected $fillable = [
         'category_id',

@@ -21,15 +21,6 @@ class DestinationController extends Controller
         'rating' => 'Highest rated',
     ];
 
-    // The budget choices on /places: a ceiling on Destination::PRICE_LEVELS.
-    // [short label for the filter chip, the words under it in the panel]
-    // "Any price" (no budget) is the default, so it isn't listed here.
-    public const BUDGETS = [
-        0 => ['Free only', 'No fee to visit'],
-        1 => ['Up to ₱', 'Budget-friendly'],
-        2 => ['Up to ₱₱', 'Budget-friendly or mid-range'],
-    ];
-
     // How many cards per page
     private const PER_PAGE = 12;
 
@@ -67,7 +58,7 @@ class DestinationController extends Controller
         ));
 
         $budget = $text('budget');
-        $budget = ctype_digit($budget) && array_key_exists((int) $budget, self::BUDGETS)
+        $budget = ctype_digit($budget) && array_key_exists((int) $budget, Destination::BUDGET_CHOICES)
             ? (int) $budget
             : null;
 
@@ -150,7 +141,7 @@ class DestinationController extends Controller
         }
 
         if (isset($params['budget'])) {
-            $chips[] = ['label' => self::BUDGETS[$params['budget']][0], 'url' => $without(['budget' => null])];
+            $chips[] = ['label' => Destination::BUDGET_CHOICES[$params['budget']][0], 'url' => $without(['budget' => null])];
         }
 
         return $chips;

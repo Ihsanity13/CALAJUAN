@@ -30,7 +30,20 @@ class UserFactory extends Factory
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
+            // Visitors by default; use ->owner() or ->admin() for the other roles
+            'role' => 'user',
         ];
+    }
+
+    // A business owner (not yet verified)
+    public function owner(): static
+    {
+        return $this->state(['role' => 'owner']);
+    }
+
+    public function admin(): static
+    {
+        return $this->state(['role' => 'admin']);
     }
 
     /**

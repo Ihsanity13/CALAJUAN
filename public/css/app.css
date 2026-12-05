@@ -2996,6 +2996,164 @@ a.page-step:hover {
     color: var(--muted);
 }
 
+/* ---- Visitor preferences (/preferences) ----
+   Four sections, each a fieldset with a serif title and a short hint.
+   Budget and distance reuse the sign-up page's choice cards. */
+.pref-head .eyebrow {
+    margin-bottom: var(--space-1);
+}
+
+.pref-head .back-link {
+    margin-bottom: var(--space-1);
+}
+
+.pref-section {
+    min-width: 0;
+    margin: 0;
+    padding: var(--space-5) 0;
+    border: 0;
+    border-top: 1px solid var(--line);
+}
+
+.pref-title {
+    /* float + full width: a legend otherwise sits ON the fieldset's top border
+       (the line would run through it); this makes it an ordinary heading */
+    float: left;
+    width: 100%;
+    padding: 0;
+    font-family: var(--font-display);
+    font-size: var(--text-xl);
+    color: var(--leaf-700);
+}
+
+.pref-title .optional {
+    font-family: var(--font-body);
+    font-size: var(--text-sm);
+}
+
+.pref-hint {
+    clear: both;   /* start below the floated title */
+    margin: var(--space-1) 0 0;
+    font-size: var(--text-sm);
+    color: var(--muted);
+}
+
+.pref-choices {
+    margin-top: var(--space-3);
+}
+
+@media (min-width: 560px) {
+    .pref-choices {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+.pref-section .field-error {
+    margin-top: var(--space-3);
+}
+
+.pref-actions {
+    margin-top: var(--space-2);
+}
+
+/* ---- Profile: the preferences summary, or the nudge to set them ---- */
+.profile-section {
+    margin-bottom: var(--space-7);
+}
+
+.pref-summary {
+    padding: var(--space-5);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface-alt);
+}
+
+.pref-summary-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+}
+
+.pref-summary-head h2 {
+    margin: 0;
+    font-size: var(--text-xl);
+}
+
+@media (max-width: 479px) {
+    .pref-summary {
+        padding: var(--space-4);
+    }
+}
+
+/* label on the left, value on the right; stacked on phones */
+.pref-list {
+    display: grid;
+    gap: var(--space-3);
+    margin: 0;
+}
+
+.pref-list > div {
+    display: grid;
+    gap: var(--space-1) var(--space-4);
+}
+
+@media (min-width: 560px) {
+    .pref-list > div {
+        grid-template-columns: 120px 1fr;
+        align-items: baseline;
+    }
+}
+
+.pref-list dt {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--muted);
+}
+
+.pref-list dd {
+    margin: 0;
+    color: var(--ink);
+}
+
+.pref-nudge {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4);
+    padding: var(--space-5);
+    border: 1px solid var(--fruit-300);
+    border-radius: var(--radius-lg);
+    background: #fdf6dc;
+}
+
+.pref-nudge-icon {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    flex-shrink: 0;
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    color: var(--skin);
+}
+
+.pref-nudge-text {
+    flex: 1 1 260px;
+}
+
+.pref-nudge-text h2 {
+    margin: 0 0 var(--space-1);
+    font-size: var(--text-xl);
+}
+
+.pref-nudge-text p {
+    margin: 0;
+    color: var(--muted);
+}
+
 /* ---- Business owner: My places ---- */
 .owner-list {
     display: grid;

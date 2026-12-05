@@ -24,11 +24,11 @@ class Category extends Model
         return $this->hasMany(Destination::class);
     }
 
-    // RELATIONSHIP: many users can like this category (many-to-many),
-    // stored in the user_preferences pivot table.
+    // RELATIONSHIP: visitors who like this place type (many-to-many),
+    // stored in the category_user pivot table (their preferences).
     // withTimestamps() fills created_at/updated_at on the pivot rows.
     public function users(): BelongsToMany
     {
-        return $this->belongsToMany(User::class, 'user_preferences')->withTimestamps();
+        return $this->belongsToMany(User::class)->withTimestamps();
     }
 }

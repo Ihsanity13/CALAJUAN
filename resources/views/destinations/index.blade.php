@@ -96,7 +96,7 @@
                             <input type="radio" name="budget" value="" @checked($filters['budget'] === null)>
                             <span>Any price</span>
                         </label>
-                        @foreach (\App\Http\Controllers\DestinationController::BUDGETS as $level => [$label, $hint])
+                        @foreach (\App\Models\Destination::BUDGET_CHOICES as $level => [$label, $hint])
                             <label class="radio-row">
                                 <input type="radio" name="budget" value="{{ $level }}" @checked($filters['budget'] === $level)>
                                 <span>{{ $label }} <small>{{ $hint }}</small></span>

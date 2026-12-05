@@ -15,6 +15,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Owner\PlaceController;
 use App\Http\Controllers\Owner\PlaceImageController;
 use App\Http\Controllers\Owner\VerificationController;
+use App\Http\Controllers\PreferenceController;
 use App\Http\Controllers\SavedPlaceController;
 use Illuminate\Support\Facades\Route;
 
@@ -161,6 +162,12 @@ Route::middleware(['auth', 'role:owner', 'owner.verified'])
 // (Saving is a visitor feature; owners and admins have their own pages.)
 Route::middleware(['auth', 'role:user'])->group(function () {
     Route::get('/profile', [SavedPlaceController::class, 'index'])->name('user.profile');
+
+    // PREFERENCES: what they enjoy, budget and distance (for the recommendations).
+    // New visitors are sent here right after signing up; "Skip for now" uses the skip route.
+    Route::get('/preferences', [PreferenceController::class, 'edit'])->name('preferences.edit');
+    Route::put('/preferences', [PreferenceController::class, 'update'])->name('preferences.update');
+    Route::get('/preferences/skip', [PreferenceController::class, 'skip'])->name('preferences.skip');
 
     // One button saves or un-saves (POST, because it changes data)
     Route::post('/destinations/{destination}/save', [SavedPlaceController::class, 'toggle'])
