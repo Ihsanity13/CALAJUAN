@@ -32,6 +32,16 @@ validation, the same approval queue and the same permissions.
 | POST | `/auth/logout` | none | Ends this device's token only |
 | GET | `/me` | none | `{ data: user }`. Call it on start-up to check the saved token. |
 
+**Account settings** (every role). Each answers with a `message`; the first three also return the updated `{ data: user }`.
+
+| Method | Path | Body | Notes |
+|---|---|---|---|
+| PUT | `/me` | `name`, `email` | The email must not belong to another account. |
+| POST | `/me/photo` | multipart: `photo` | JPG, PNG or WebP, up to 2 MB, at least 96×96. Replaces the old photo. `user.avatar_url` is null when there is none: show the initials. |
+| DELETE | `/me/photo` | none | Removes the photo. |
+| PUT | `/me/password` | `current_password`, `password`, `password_confirmation` | At least 8 characters. This token keeps working; every other token and website login ends. |
+| DELETE | `/me` | `password` | **Visitors only** (403 for owners and admins). Deletes the account with its reviews, saved places, notes and preferences, and ends every token. |
+
 **Business owners signing up** also send `business_name`, `category_id` and `business_phone`.
 Their `verification_status` starts as `draft`.
 
@@ -157,7 +167,9 @@ If there's no route, the answer has `reason` and a `message` to show:
 
 | Method | Path | Body | Notes |
 |---|---|---|---|
-| GET | `/saved` | | Saved places, newest first |
+| GET | `/profile` | | `{ data: { user, counts: { want, visited, reviews }, reviews[] } }`. Each review has its `place` and `place_is_live` (false when the place was taken offline: show it, but don't open the place). |
+| GET | `/saved` | | Query: `list` (`want`, `visited` or `all`, the default), `q`, `category`, `sort` (`recent`, `name`, `rating`, `distance`), `lat`/`lng`. Answer: `data[]` (place cards, each with `saved: { saved_at, visited_at, note, distance_km, reviewed }`) and `meta: { counts: { want, visited }, categories[] }`. `sort=distance` without a location falls back to `recent`. |
+| PATCH | `/saved/{id}` | `visited`? (true/false), `note`? (up to 500, empty or null removes it) | Moves it between Want to go and Been there (the first visit date is kept), and/or sets the private note. **404** if it isn't saved. Answers with the updated `data` and `meta.counts`. |
 | PUT | `/places/{id}/save` | | Save. Safe to repeat. |
 | DELETE | `/places/{id}/save` | | Un-save. Safe to repeat. |
 | GET | `/preferences` | | `is_set`, `interests[]`, `categories[]`, `budget`, `budget_label`, `distance`, `distance_label` |
@@ -166,6 +178,8 @@ If there's no route, the answer has `reason` and a `message` to show:
 | POST | `/places/{id}/review` | `rating` (1–5), `comment`? (up to 1000) | **201**. **409** if they already reviewed it. |
 | PUT | `/places/{id}/review` | same | Edits their own review |
 | DELETE | `/places/{id}/review` | | Deletes their own review |
+
+**Been there without a review** (`saved.visited_at` set, `saved.reviewed` false): ask for a rating.
 
 **After sign-up:** when `user.has_preferences` is false, offer the preferences setup with a "Skip for now" button.
 
@@ -262,7 +276,7 @@ Owners can't set the Featured, Hot or New labels; the server ignores them.
 
 ```json
 { "id": 1, "name": "Ana", "email": "ana@example.com", "role": "user",
-  "has_preferences": false, "created_at": "..." }
+  "avatar_url": null, "has_preferences": false, "created_at": "..." }
 ```
 
 Owners have `verification_status` instead of `has_preferences`.
@@ -300,7 +314,7 @@ Owners have `verification_status` instead of `has_preferences`.
 **Review:**
 
 ```json
-{ "id": 3, "rating": 5, "comment": "...", "author": { "id": 7, "name": "Ana" },
+{ "id": 3, "rating": 5, "comment": "...", "author": { "id": 7, "name": "Ana", "avatar_url": null },
   "is_mine": true, "created_at": "...", "updated_at": "..." }
 ```
 

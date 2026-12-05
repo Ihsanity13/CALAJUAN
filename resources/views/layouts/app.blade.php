@@ -79,7 +79,8 @@
                     <a class="nav-link" href="{{ route('owner.places.index') }}"
                        @if (request()->routeIs('owner.*')) aria-current="page" @endif>My places</a>
                 @elseif ($isUser)
-                    <a class="nav-link" href="{{ route('user.profile') }}#saved">Saved</a>
+                    <a class="nav-link" href="{{ route('saved') }}"
+                       @if (request()->routeIs('saved')) aria-current="page" @endif>Saved</a>
                     <a class="nav-link" href="{{ route('user.profile') }}"
                        @if (request()->routeIs('user.profile')) aria-current="page" @endif>Profile</a>
                 @endif
@@ -113,7 +114,13 @@
 
                 {{-- @auth = shown only to logged-in users; @else = shown to guests --}}
                 @auth
-                    <span class="nav-user">{{ auth()->user()->name }}</span>
+                    {{-- Name and photo: opens the account settings --}}
+                    <a @class(['nav-user', 'nav-user-phone' => ! $isUser]) href="{{ route('account.edit') }}"
+                       @if (request()->routeIs('account.*')) aria-current="page" @endif>
+                        <x-avatar :user="auth()->user()" size="28" />
+                        <span>{{ auth()->user()->name }}</span>
+                        <span class="sr-only">(account settings)</span>
+                    </a>
 
                     {{-- Logout is a POST form; @csrf adds the security token Laravel requires --}}
                     <form method="POST" action="{{ route('logout') }}">
@@ -191,12 +198,13 @@
                 <span>My places</span>
             </a>
         @else
-            <a class="tab" href="{{ $isUser ? route('user.profile') . '#saved' : route('login') }}">
+            <a class="tab" href="{{ $isUser ? route('saved') : route('login') }}"
+               @if (request()->routeIs('saved')) aria-current="page" @endif>
                 <x-icon name="heart" />
                 <span>Saved</span>
             </a>
             <a class="tab" href="{{ $isUser ? route('user.profile') : route('login') }}"
-               @if (request()->routeIs('user.profile', 'login', 'register')) aria-current="page" @endif>
+               @if (request()->routeIs('user.profile', 'account.*', 'login', 'register')) aria-current="page" @endif>
                 <x-icon name="user" />
                 <span>Profile</span>
             </a>

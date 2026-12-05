@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../api/models.dart';
 import '../../state/app_state.dart';
 import 'explore_screen.dart';
 import 'home_screen.dart';
@@ -18,9 +19,16 @@ class VisitorShell extends StatefulWidget {
 
 class VisitorShellState extends State<VisitorShell> {
   int _tab = 0;
+  final _saved = GlobalKey<SavedScreenState>();
 
   // Other screens can switch tabs ("Explore places" on an empty Saved tab)
   void openTab(int index) => setState(() => _tab = index);
+
+  // The profile's numbers: open the Saved tab on that list
+  void openSaved(SavedList list) {
+    _saved.currentState?.showList(list);
+    openTab(2);
+  }
 
   @override
   void initState() {
@@ -43,8 +51,8 @@ class VisitorShellState extends State<VisitorShell> {
         children: [
           HomeScreen(onExplore: () => openTab(1)),
           const ExploreScreen(),
-          SavedScreen(onExplore: () => openTab(1)),
-          const ProfileScreen(),
+          SavedScreen(key: _saved, onExplore: () => openTab(1)),
+          ProfileScreen(onOpenSaved: openSaved),
         ],
       ),
       bottomNavigationBar: NavigationBar(

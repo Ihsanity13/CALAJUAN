@@ -33,6 +33,7 @@ class AppState extends ChangeNotifier {
   int savedVersion = 0;
   int preferencesVersion = 0;
   int placesVersion = 0; // places, reviews, approvals (owners and admins)
+  int reviewsVersion = 0; // the visitor's own reviews (their profile lists them)
 
   void savedChanged() {
     savedVersion++;
@@ -41,6 +42,11 @@ class AppState extends ChangeNotifier {
 
   void preferencesChanged() {
     preferencesVersion++;
+    notifyListeners();
+  }
+
+  void reviewsChanged() {
+    reviewsVersion++;
     notifyListeners();
   }
 
@@ -96,6 +102,12 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
+  // After the account settings change the name, email or photo
+  void updateUser(User updated) {
+    user = updated;
+    notifyListeners();
+  }
+
   // ---- Logging in and out ----
 
   Future<void> login(String email, String password) async {
@@ -125,6 +137,9 @@ class AppState extends ChangeNotifier {
     user = User.fromJson(Json.from(body['user']));
     notifyListeners();
   }
+
+  // The account was deleted on the server: forget it on this phone
+  Future<void> forgetDeletedAccount() => _forget();
 
   Future<void> _forget() async {
     api.token = null;

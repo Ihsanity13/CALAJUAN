@@ -5,6 +5,7 @@ namespace App\Models;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -12,6 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\HasApiTokens;
 
 // MASS ASSIGNMENT: only these columns can be filled in bulk.
@@ -34,6 +36,33 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    // PROFILE PHOTO: $user->avatar_url is its web address, or null (then the
+    // initials are shown). asset() like the place photos, so it works on any address.
+    protected function avatarUrl(): Attribute
+    {
+        return Attribute::get(fn () => $this->avatar_path ? asset('storage/' . $this->avatar_path) : null);
+    }
+
+    // "MR" for Maria Reyes: shown in the circle when there's no photo
+    public function initials(): string
+    {
+        return collect(preg_split('/\s+/', trim($this->name)))
+            ->filter()
+            ->take(2)
+            ->map(fn ($word) => mb_strtoupper(mb_substr($word, 0, 1)))
+            ->join('');
+    }
+
+    // When an account is deleted, its photo goes too
+    protected static function booted(): void
+    {
+        static::deleted(function (User $user) {
+            if ($user->avatar_path) {
+                Storage::disk('public')->deleteDirectory('avatars/' . $user->id);
+            }
+        });
     }
 
     // HELPER: true if this user is an admin. Used later by the role check
@@ -90,9 +119,13 @@ class User extends Authenticatable
 
     // RELATIONSHIP: destinations this user saved (many-to-many via favorites).
     // $user->favorites gives you the list.
+    // The row also says whether they've been there (visited_at) and holds their own note.
     public function favorites(): BelongsToMany
     {
-        return $this->belongsToMany(Destination::class, 'favorites')->withTimestamps();
+        return $this->belongsToMany(Destination::class, 'favorites')
+            ->using(Favorite::class)
+            ->withPivot(['visited_at', 'note'])
+            ->withTimestamps();
     }
 
     // ---------------------------------------------------------------

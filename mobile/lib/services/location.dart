@@ -21,7 +21,7 @@ class Location {
   // Asks for permission if needed, then reads the position.
   static Future<(double, double)> current() async {
     if (!await Geolocator.isLocationServiceEnabled()) {
-      throw LocationProblem('Your phone\'s location is turned off. Turn it on to see the route.');
+      throw LocationProblem('Your phone\'s location is turned off. Turn it on and try again.');
     }
 
     var permission = await Geolocator.checkPermission();

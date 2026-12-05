@@ -3,28 +3,55 @@
 namespace App\Http\Controllers;
 
 use App\Models\Destination;
+use App\Services\SavedPlaces;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
-// SAVED PLACES ("favorites"): visitors save places they like and find them on their profile.
-// Stored in the favorites pivot table (User::favorites()).
+// SAVED PLACES: the visitor's "Want to go" and "Been there" lists, with search,
+// a type filter, sorting and a private note on each place.
+// Stored in the favorites table (User::favorites(), App\Models\Favorite).
 class SavedPlaceController extends Controller
 {
-    // The profile page: the visitor's preferences, then their saved places (newest saved first)
-    public function index(Request $request): View
+    public function index(Request $request, SavedPlaces $saved): View
     {
-        $user = $request->user()->load(['preference', 'preferredInterests', 'preferredCategories']);
+        $filters = $request->validate([
+            'list' => ['nullable', 'in:want,visited'],
+            'q' => ['nullable', 'string', 'max:100'],
+            'category' => ['nullable', 'integer'],
+            'sort' => ['nullable', 'in:' . implode(',', array_keys(SavedPlaces::SORTS))],
+            'lat' => ['nullable', 'required_with:lng', 'numeric', 'between:-90,90'],
+            'lng' => ['nullable', 'required_with:lat', 'numeric', 'between:-180,180'],
+        ]);
+        $filters['list'] ??= 'want';
+        $user = $request->user();
 
-        $saved = $user->favorites()
-            ->approved()   // a place taken offline later simply drops out of the list
-            ->with(['category', 'primaryImage', 'interests'])
-            ->withAvg('reviews', 'rating')
-            ->withCount('reviews')
-            ->orderByPivot('created_at', 'desc')
-            ->get();
+        return view('user.saved', [
+            'places' => $saved->list($user, $filters),
+            'filters' => $filters,
+            'counts' => $saved->counts($user),
+            'categories' => $saved->categories($user),
+            // "Nearest" without a location falls back to "recent"; the page says so
+            'sortIgnored' => ($filters['sort'] ?? null) === 'distance' && ! isset($filters['lat']),
+        ]);
+    }
 
-        return view('user.profile', ['saved' => $saved, 'user' => $user]);
+    // Move between the lists ("Been there" / "Want to go") or change the note
+    public function update(Request $request, Destination $destination, SavedPlaces $saved): RedirectResponse
+    {
+        $data = $request->validate([
+            'visited' => ['sometimes', 'boolean'],
+            'note' => ['sometimes', 'nullable', 'string', 'max:500'],
+        ]);
+        abort_unless($saved->update($request->user(), $destination, $data), 404);
+
+        $message = match (true) {
+            array_key_exists('visited', $data) && $data['visited'] => 'Moved "' . $destination->name . '" to Been there.',
+            array_key_exists('visited', $data) => 'Moved "' . $destination->name . '" back to Want to go.',
+            default => 'Your note is saved.',
+        };
+
+        return back()->with('success', $message);
     }
 
     // Save the place, or un-save it if it's already saved (one button does both)
@@ -39,7 +66,7 @@ class SavedPlaceController extends Controller
         $saved = ! empty($result['attached']);
 
         return back()->with('success', $saved
-            ? 'Saved "' . $destination->name . '". Find it under Saved on your profile.'
+            ? 'Saved "' . $destination->name . '". Find it under Saved.'
             : 'Removed "' . $destination->name . '" from your saved places.');
     }
 }

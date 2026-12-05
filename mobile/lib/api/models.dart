@@ -22,13 +22,28 @@ double? _double(dynamic v) => v == null ? null : (v is num ? v.toDouble() : doub
 int? _int(dynamic v) => v == null ? null : (v is num ? v.toInt() : int.tryParse('$v'));
 DateTime? _date(dynamic v) => v is String ? DateTime.tryParse(v)?.toLocal() : null;
 
+// "Ana Reyes" => "AR" (up to two letters, for a profile without a photo)
+String initialsOf(String name) =>
+    name.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty).take(2).map((w) => w[0].toUpperCase()).join();
+
 class User {
-  User({required this.id, required this.name, required this.email, required this.role, this.hasPreferences, this.verificationStatus});
+  User({
+    required this.id,
+    required this.name,
+    required this.email,
+    required this.role,
+    this.avatarUrl,
+    this.createdAt,
+    this.hasPreferences,
+    this.verificationStatus,
+  });
 
   final int id;
   final String name;
   final String email;
   final String role; // user / owner / admin
+  final String? avatarUrl; // null = show the initials
+  final DateTime? createdAt;
   final bool? hasPreferences;
   final String? verificationStatus; // owners: draft / pending / approved / rejected
 
@@ -37,11 +52,15 @@ class User {
   bool get isAdmin => role == 'admin';
   bool get isVerifiedOwner => isOwner && verificationStatus == 'approved';
 
+  String get initials => initialsOf(name);
+
   factory User.fromJson(Json j) => User(
     id: _int(j['id'])!,
     name: j['name'] ?? '',
     email: j['email'] ?? '',
     role: j['role'] ?? 'user',
+    avatarUrl: _url(j['avatar_url']),
+    createdAt: _date(j['created_at']),
     hasPreferences: j['has_preferences'] as bool?,
     verificationStatus: j['verification_status'] as String?,
   );
@@ -212,22 +231,139 @@ class Place {
 }
 
 class Review {
-  Review({required this.id, required this.rating, this.comment, required this.authorName, required this.isMine, this.createdAt});
+  Review({
+    required this.id,
+    required this.rating,
+    this.comment,
+    required this.authorName,
+    this.authorAvatarUrl,
+    required this.isMine,
+    this.createdAt,
+    this.updatedAt,
+  });
   final int id;
   final int rating;
   final String? comment;
   final String authorName;
+  final String? authorAvatarUrl;
   final bool isMine;
   final DateTime? createdAt;
+  final DateTime? updatedAt;
+
+  // Changed after it was posted (a minute's grace for the first save)
+  bool get isEdited => createdAt != null && updatedAt != null && updatedAt!.difference(createdAt!).inMinutes >= 1;
 
   factory Review.fromJson(Json j) => Review(
     id: _int(j['id'])!,
     rating: _int(j['rating']) ?? 0,
     comment: j['comment'],
     authorName: (j['author'] is Map ? j['author']['name'] : null) ?? 'A visitor',
+    authorAvatarUrl: j['author'] is Map ? _url(j['author']['avatar_url']) : null,
     isMine: j['is_mine'] == true,
     createdAt: _date(j['created_at']),
+    updatedAt: _date(j['updated_at']),
   );
+}
+
+// ---- The visitor's own lists ----
+
+// "Want to go" (not visited yet) or "Been there"
+enum SavedList {
+  want('want', 'Want to go'),
+  visited('visited', 'Been there');
+
+  const SavedList(this.key, this.label);
+  final String key;
+  final String label;
+}
+
+// How the saved places are sorted (the same choices as the website)
+enum SavedSort {
+  recent('recent', 'Recently saved'),
+  name('name', 'Name (A to Z)'),
+  rating('rating', 'Top rated'),
+  distance('distance', 'Nearest to me');
+
+  const SavedSort(this.key, this.label);
+  final String key;
+  final String label;
+}
+
+// A saved place: the card, plus the visitor's own details
+class SavedPlace {
+  SavedPlace({required this.place, this.savedAt, this.visitedAt, this.note, this.distanceKm, this.reviewed = false});
+  final Place place;
+  final DateTime? savedAt;
+  final DateTime? visitedAt; // null = Want to go
+  final String? note; // private
+  final double? distanceKm; // when the location was sent
+  final bool reviewed;
+
+  bool get visited => visitedAt != null;
+
+  factory SavedPlace.fromJson(Json j) {
+    final saved = j['saved'] is Map ? Json.from(j['saved']) : <String, dynamic>{};
+    return SavedPlace(
+      place: Place.fromJson(j),
+      savedAt: _date(saved['saved_at']),
+      visitedAt: _date(saved['visited_at']),
+      note: saved['note'],
+      distanceKm: _double(saved['distance_km']),
+      reviewed: saved['reviewed'] == true,
+    );
+  }
+}
+
+// GET /saved: the places, how many are in each list, and the types among them
+class SavedPage {
+  SavedPage({required this.places, required this.counts, required this.categories});
+  final List<SavedPlace> places;
+  final Map<SavedList, int> counts;
+  final List<PlaceType> categories;
+
+  static Map<SavedList, int> countsFrom(dynamic j) {
+    final m = j is Map ? j : const {};
+    return {for (final list in SavedList.values) list: _int(m[list.key]) ?? 0};
+  }
+
+  factory SavedPage.fromJson(Json j) {
+    final meta = j['meta'] is Map ? Json.from(j['meta']) : <String, dynamic>{};
+    return SavedPage(
+      places: _list(j['data'], SavedPlace.fromJson),
+      counts: countsFrom(meta['counts']),
+      categories: _list(meta['categories'], PlaceType.fromJson),
+    );
+  }
+}
+
+// One of the visitor's reviews, with its place (placeIsLive false = taken offline)
+class MyReview {
+  MyReview({required this.review, required this.place, required this.placeIsLive});
+  final Review review;
+  final Place place;
+  final bool placeIsLive;
+
+  factory MyReview.fromJson(Json j) =>
+      MyReview(review: Review.fromJson(j), place: Place.fromJson(Json.from(j['place'] as Map)), placeIsLive: j['place_is_live'] == true);
+}
+
+// GET /profile
+class Profile {
+  Profile({required this.user, required this.want, required this.visited, required this.reviews});
+  final User user;
+  final int want;
+  final int visited;
+  final List<MyReview> reviews;
+
+  factory Profile.fromJson(Json j) {
+    final counts = j['counts'] is Map ? j['counts'] as Map : const {};
+    return Profile(
+      user: User.fromJson(Json.from(j['user'] as Map)),
+      want: _int(counts['want']) ?? 0,
+      visited: _int(counts['visited']) ?? 0,
+      reviews: _list(j['reviews'], MyReview.fromJson),
+    );
+  }
 }
 
 // The place screen's extras for the logged-in user

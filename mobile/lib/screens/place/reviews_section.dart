@@ -5,6 +5,7 @@ import '../../api/api_client.dart';
 import '../../api/models.dart';
 import '../../state/app_state.dart';
 import '../../theme.dart';
+import '../../widgets/avatar.dart';
 import '../../widgets/common.dart';
 import '../../widgets/place_bits.dart';
 
@@ -83,7 +84,9 @@ class _ReviewsSectionState extends State<ReviewsSection> {
     }
     if (!mounted) return;
     try {
-      final body = await context.read<AppState>().api.delete('/places/${widget.place.id}/review');
+      final state = context.read<AppState>();
+      final body = await state.api.delete('/places/${widget.place.id}/review');
+      state.reviewsChanged();
       if (mounted) showMessage(context, body['message'] ?? 'Your review is deleted.');
       await widget.onChanged();
     } on ApiException catch (e) {
@@ -217,6 +220,8 @@ class _ReviewCard extends StatelessWidget {
             ],
             Row(
               children: [
+                UserAvatar(name: review.authorName, url: review.authorAvatarUrl, size: 36),
+                const SizedBox(width: Space.s3),
                 Expanded(child: Text(review.authorName, style: theme.textTheme.titleMedium)),
                 Text(formatDate(review.createdAt), style: theme.textTheme.bodySmall),
               ],
@@ -261,7 +266,8 @@ class _ReviewSheetState extends State<ReviewSheet> {
       setState(() => _error = ApiException('Pick a star rating from 1 to 5.', fieldErrors: {'rating': 'Pick a star rating from 1 to 5.'}));
       return;
     }
-    final api = context.read<AppState>().api;
+    final state = context.read<AppState>();
+    final api = state.api;
     final data = {'rating': _rating, 'comment': _comment.text.trim().isEmpty ? null : _comment.text.trim()};
     setState(() {
       _busy = true;
@@ -271,6 +277,7 @@ class _ReviewSheetState extends State<ReviewSheet> {
       final body = widget.existing == null
           ? await api.post('/places/${widget.placeId}/review', data)
           : await api.put('/places/${widget.placeId}/review', data);
+      state.reviewsChanged();
       if (!mounted) return;
       showMessage(context, body['message'] ?? 'Saved.');
       Navigator.pop(context, true);

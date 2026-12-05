@@ -9,35 +9,97 @@ use App\Http\Resources\CategoryResource;
 use App\Http\Resources\InterestResource;
 use App\Http\Resources\PlaceSummaryResource;
 use App\Http\Resources\ReviewResource;
+use App\Http\Resources\SavedPlaceResource;
+use App\Http\Resources\UserResource;
 use App\Models\Destination;
 use App\Models\Review;
 use App\Models\User;
 use App\Services\Recommendation;
 use App\Services\RecommendationService;
+use App\Services\SavedPlaces;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
 
-// VISITORS ONLY (role 'user'): saved places, preferences, recommendations and reviews.
+// VISITORS ONLY (role 'user'): profile, saved places, preferences, recommendations and reviews.
 // The rules match the website's (SavedPlaceController, PreferenceController,
 // RecommendationController, ReviewController).
 class VisitorController extends Controller
 {
     // ---- SAVED PLACES ----
-
-    // Newest saved first. Places taken offline later simply drop out.
-    public function saved(Request $request): AnonymousResourceCollection
+    // GET /saved: "Want to go" (list=want), "Been there" (list=visited) or both
+    // (list=all, the default). Optional: q (search), category, sort
+    // (recent | name | rating | distance) and lat/lng for distances.
+    // Same rules as the website's Saved page (SavedPlaces). Places taken offline drop out.
+    public function saved(Request $request, SavedPlaces $saved): JsonResponse
     {
-        return PlaceSummaryResource::collection(
-            $request->user()->favorites()
-                ->approved()
+        $filters = $request->validate([
+            'list' => ['nullable', 'in:want,visited,all'],
+            'q' => ['nullable', 'string', 'max:100'],
+            'category' => ['nullable', 'integer'],
+            'sort' => ['nullable', 'in:' . implode(',', array_keys(SavedPlaces::SORTS))],
+            'lat' => ['nullable', 'required_with:lng', 'numeric', 'between:-90,90'],
+            'lng' => ['nullable', 'required_with:lat', 'numeric', 'between:-180,180'],
+        ]);
+        $user = $request->user();
+
+        return response()->json([
+            'data' => SavedPlaceResource::collection($saved->list($user, $filters)),
+            'meta' => [
+                'counts' => $saved->counts($user),
+                'categories' => CategoryResource::collection($saved->categories($user)),
+            ],
+        ]);
+    }
+
+    // PATCH /saved/{place}: { "visited": true|false } moves it between the lists,
+    // { "note": "..." } sets the private note (empty or null removes it). Either or both.
+    public function updateSaved(Request $request, Destination $destination, SavedPlaces $saved): JsonResponse
+    {
+        $data = $request->validate([
+            'visited' => ['sometimes', 'boolean'],
+            'note' => ['sometimes', 'nullable', 'string', 'max:500'],
+        ]);
+        $user = $request->user();
+        abort_unless($saved->update($user, $destination, $data), 404, 'This place isn\'t in your saved places.');
+
+        $place = $saved->list($user)->firstWhere('id', $destination->id);
+
+        return response()->json([
+            'message' => array_key_exists('visited', $data)
+                ? ($data['visited'] ? 'Moved to Been there.' : 'Moved back to Want to go.')
+                : 'Your note is saved.',
+            'data' => $place ? new SavedPlaceResource($place) : null,
+            'meta' => ['counts' => $saved->counts($user)],
+        ]);
+    }
+
+    // ---- PROFILE ----
+    // GET /profile: the numbers (want to go, been there, reviews) and every review
+    // the visitor wrote, newest first, each with its place. place_is_live = false when
+    // the place was taken offline (the review stays, the place can't be opened).
+    public function profile(Request $request, SavedPlaces $saved): JsonResponse
+    {
+        $user = $request->user();
+        $reviews = $user->reviews()
+            ->with(['user:id,name,avatar_path', 'destination' => fn ($query) => $query
                 ->with(['category', 'primaryImage', 'interests'])
                 ->withAvg('reviews', 'rating')
-                ->withCount('reviews')
-                ->orderByPivot('created_at', 'desc')
-                ->get()
-        );
+                ->withCount('reviews')])
+            ->latest()
+            ->latest('id')
+            ->get();
+
+        return response()->json([
+            'data' => [
+                'user' => new UserResource($user),
+                'counts' => $saved->counts($user) + ['reviews' => $reviews->count()],
+                'reviews' => $reviews->map(fn (Review $review) => (new ReviewResource($review))->toArray($request) + [
+                    'place' => new PlaceSummaryResource($review->destination),
+                    'place_is_live' => $review->destination->isApproved(),
+                ])->values(),
+            ],
+        ]);
     }
 
     // PUT = save (doing it twice is harmless), DELETE = un-save.
@@ -153,7 +215,7 @@ class VisitorController extends Controller
 
         return response()->json([
             'message' => 'Thanks! Your review is posted.',
-            'data' => new ReviewResource($review->load('user:id,name')),
+            'data' => new ReviewResource($review->load('user:id,name,avatar_path')),
         ], 201);
     }
 
@@ -164,7 +226,7 @@ class VisitorController extends Controller
 
         return response()->json([
             'message' => 'Your review is updated.',
-            'data' => new ReviewResource($review->load('user:id,name')),
+            'data' => new ReviewResource($review->load('user:id,name,avatar_path')),
         ]);
     }
 
