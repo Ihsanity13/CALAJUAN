@@ -1,0 +1,191 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:http/http.dart' as http;
+
+import '../config.dart';
+
+// What went wrong with a request, in words the screens can show.
+// fieldErrors: the server's form errors (422), {'email': 'The email has already been taken.'}
+class ApiException implements Exception {
+  ApiException(this.message, {this.status = 0, this.fieldErrors = const {}, this.body});
+
+  final String message;
+  final int status; // 0 = never reached the server
+  final Map<String, String> fieldErrors;
+  final Map<String, dynamic>? body;
+
+  bool get isOffline => status == 0;
+  bool get isUnauthorized => status == 401;
+
+  // The error for one form field; also matches "photos.0" for "photos"
+  String? field(String name) =>
+      fieldErrors[name] ?? fieldErrors.entries.where((e) => e.key.startsWith('$name.')).map((e) => e.value).firstOrNull;
+
+  @override
+  String toString() => message;
+}
+
+// A file to upload with a form: the permit, or a place photo
+class UploadFile {
+  UploadFile(this.field, this.path);
+  final String field; // e.g. 'permit_document' or 'photos[]'
+  final String path;
+}
+
+// THE ONE PLACE THAT TALKS TO THE SERVER (docs/api.md).
+// Every request sends "Accept: application/json" and, when logged in, the token.
+// Answers come back as decoded JSON; anything else becomes an ApiException.
+class ApiClient {
+  ApiClient({http.Client? client, String? baseUrl}) : _http = client ?? http.Client(), baseUrl = baseUrl ?? Config.apiBaseUrl;
+
+  final http.Client _http;
+  final String baseUrl;
+  String? token;
+
+  // Called when the server says the token is no longer good (401), so the app logs out
+  void Function()? onUnauthorized;
+
+  static const _timeout = Duration(seconds: 20);
+
+  Uri _uri(String path, [Map<String, dynamic>? query]) {
+    final params = <String, dynamic>{};
+    query?.forEach((key, value) {
+      if (value == null) return;
+      if (value is List) {
+        if (value.isNotEmpty) params['$key[]'] = value.map((v) => '$v').toList();
+      } else {
+        params[key] = '$value';
+      }
+    });
+    final uri = Uri.parse('$baseUrl$path');
+    return params.isEmpty ? uri : uri.replace(queryParameters: params);
+  }
+
+  Map<String, String> get _headers => {'Accept': 'application/json', if (token != null) 'Authorization': 'Bearer $token'};
+
+  Future<Map<String, dynamic>> get(String path, {Map<String, dynamic>? query}) =>
+      _send(() => _http.get(_uri(path, query), headers: _headers));
+
+  Future<Map<String, dynamic>> post(String path, [Map<String, dynamic>? body]) =>
+      _send(() => _http.post(_uri(path), headers: {..._headers, 'Content-Type': 'application/json'}, body: jsonEncode(body ?? {})));
+
+  Future<Map<String, dynamic>> put(String path, [Map<String, dynamic>? body]) =>
+      _send(() => _http.put(_uri(path), headers: {..._headers, 'Content-Type': 'application/json'}, body: jsonEncode(body ?? {})));
+
+  Future<Map<String, dynamic>> patch(String path) => _send(() => _http.patch(_uri(path), headers: _headers));
+
+  Future<Map<String, dynamic>> delete(String path) => _send(() => _http.delete(_uri(path), headers: _headers));
+
+  // A form with files (multipart/form-data). PHP can't read files sent with PUT,
+  // so edits go as POST with _method=PUT (method: 'PUT').
+  Future<Map<String, dynamic>> multipart(
+    String path, {
+    required Map<String, dynamic> fields,
+    List<UploadFile> files = const [],
+    String method = 'POST',
+  }) {
+    return _send(() async {
+      final request = http.MultipartRequest('POST', _uri(path))..headers.addAll(_headers);
+      if (method != 'POST') request.fields['_method'] = method;
+      _flatten(fields).forEach((key, value) => request.fields[key] = value);
+      for (final file in files) {
+        request.files.add(await http.MultipartFile.fromPath(file.field, file.path));
+      }
+      return http.Response.fromStream(await _http.send(request).timeout(const Duration(seconds: 90)));
+    }, timeout: const Duration(seconds: 120));
+  }
+
+  // Raw bytes, for the permit document (admins)
+  Future<List<int>> download(String url) async {
+    try {
+      final response = await _http.get(Uri.parse(url), headers: _headers).timeout(const Duration(seconds: 60));
+      if (response.statusCode >= 400) throw _error(response);
+      return response.bodyBytes;
+    } on ApiException {
+      rethrow;
+    } catch (_) {
+      throw ApiException('Couldn\'t download the file. Check your connection.');
+    }
+  }
+
+  // {'hours': {1: {'open': true}}, 'interests': [1, 2]}
+  //   => {'hours[1][open]': '1', 'interests[0]': '1', 'interests[1]': '2'}
+  Map<String, String> _flatten(Map<String, dynamic> data, [String prefix = '']) {
+    final out = <String, String>{};
+    data.forEach((key, value) {
+      final name = prefix.isEmpty ? key : '$prefix[$key]';
+      if (value == null) {
+        out[name] = '';
+      } else if (value is Map) {
+        out.addAll(_flatten(value.map((k, v) => MapEntry('$k', v)), name));
+      } else if (value is List) {
+        for (var i = 0; i < value.length; i++) {
+          out['$name[$i]'] = '${value[i]}';
+        }
+      } else if (value is bool) {
+        out[name] = value ? '1' : '0';
+      } else {
+        out[name] = '$value';
+      }
+    });
+    return out;
+  }
+
+  Future<Map<String, dynamic>> _send(Future<http.Response> Function() request, {Duration timeout = _timeout}) async {
+    final http.Response response;
+    try {
+      response = await request().timeout(timeout);
+    } on TimeoutException {
+      throw ApiException('The server is taking too long. Try again in a moment.');
+    } on SocketException {
+      throw ApiException('Can\'t reach Calajuan. Check your internet connection.');
+    } on http.ClientException {
+      throw ApiException('Can\'t reach Calajuan. Check your internet connection.');
+    }
+
+    if (response.statusCode >= 200 && response.statusCode < 300) {
+      if (response.body.isEmpty) return {};
+      final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+      return decoded is Map<String, dynamic> ? decoded : {'data': decoded};
+    }
+
+    final error = _error(response);
+    if (error.isUnauthorized && token != null) onUnauthorized?.call();
+    throw error;
+  }
+
+  ApiException _error(http.Response response) {
+    Map<String, dynamic>? body;
+    try {
+      final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+      if (decoded is Map<String, dynamic>) body = decoded;
+    } catch (_) {}
+
+    final fieldErrors = <String, String>{};
+    final errors = body?['errors'];
+    if (errors is Map) {
+      errors.forEach((key, value) {
+        if (value is List && value.isNotEmpty) fieldErrors['$key'] = '${value.first}';
+      });
+    }
+
+    final status = response.statusCode;
+    final serverMessage = body?['message'] as String?;
+    final message = switch (status) {
+      422 => fieldErrors.values.firstOrNull ?? serverMessage ?? 'Please check the form.',
+      401 => 'Please log in again.',
+      403 =>
+        (serverMessage != null && serverMessage != 'Forbidden' && serverMessage != 'This action is unauthorized.')
+            ? serverMessage
+            : 'You don\'t have access to this.',
+      404 => 'This isn\'t available any more.',
+      429 => 'Too many tries. Wait a minute, then try again.',
+      >= 500 => serverMessage ?? 'Something went wrong on our side. Try again later.',
+      _ => serverMessage ?? 'Something went wrong. Try again.',
+    };
+
+    return ApiException(message, status: status, fieldErrors: fieldErrors, body: body);
+  }
+}
