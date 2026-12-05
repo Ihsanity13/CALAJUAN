@@ -111,5 +111,14 @@
         @case('alert')
             <circle cx="12" cy="12" r="9" /><path d="M12 7.5v5.5M12 16.5h.01" />
             @break
+        @case('search')
+            <circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.4-4.4" />
+            @break
+        @case('x')
+            <path d="M6 6l12 12M18 6 6 18" />
+            @break
+        @case('sliders')
+            <path d="M4 7h9M17 7h3M4 17h3M11 17h9" /><circle cx="15" cy="7" r="2" /><circle cx="9" cy="17" r="2" />
+            @break
     @endswitch
 </svg>

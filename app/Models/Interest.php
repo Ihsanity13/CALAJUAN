@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
@@ -10,6 +11,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 // Visitors see them as "Experiences", each as a colored pill.
 class Interest extends Model
 {
+    // HasFactory: lets tests create fake rows (Interest::factory()->create())
+    use HasFactory;
+
     // The pill colors an admin can choose (each has a style in app.css: .interest-green ...)
     public const COLORS = [
         'green' => 'Green',

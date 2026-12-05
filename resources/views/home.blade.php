@@ -91,11 +91,12 @@
                     <h1>Find where to go in <span class="accent">Calauan</span>.</h1>
                     <p class="hero-lead">Browse places around town, save the ones you like, and get suggestions based on what you enjoy.</p>
                     <div class="hero-actions">
+                        <a class="btn btn-gold" href="{{ route('places.index') }}">Browse places</a>
                         @auth
-                            <a class="btn btn-gold" href="{{ route('user.profile') }}">View my profile</a>
+                            <a class="btn btn-outline" href="{{ route('user.profile') }}">View my profile</a>
                         @else
-                            <a class="btn btn-gold" href="{{ route('register') }}">Create an account</a>
-                            <a class="btn btn-outline" href="{{ route('login') }}">Log in</a>
+                            {{-- "Log in" is already in the header --}}
+                            <a class="btn btn-outline" href="{{ route('register') }}">Create an account</a>
                         @endauth
                     </div>
             @endif
@@ -155,9 +156,14 @@
     {{-- Today's weather in Calauan. Hides itself if the weather service is down. --}}
     <x-weather-card class="home-weather" />
 
-    <div class="section-head">
-        <h2>Featured places</h2>
-        <p class="muted">Places picked by our team.</p>
+    <div class="section-head section-head-row">
+        <div>
+            <h2>Featured places</h2>
+            <p class="muted">Places picked by our team.</p>
+        </div>
+        <a class="see-all" href="{{ route('places.index') }}">
+            See all places <x-icon name="arrow-right" size="18" />
+        </a>
     </div>
 
     {{-- @if / @else instead of @forelse, because the grid wrapper

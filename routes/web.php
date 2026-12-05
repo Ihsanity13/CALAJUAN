@@ -24,6 +24,10 @@ use Illuminate\Support\Facades\Route;
 // route('home') instead of hard-coding the URL "/".
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
+// PUBLIC: the directory of every approved place, with search and filters.
+// Anyone can browse it; opening one place still needs an account (below).
+Route::get('/places', [PublicDestinationController::class, 'index'])->name('places.index');
+
 // LOGGED-IN ONLY: one destination's page. Guests can only see the home page;
 // clicking a place sends them to log in ('auth' middleware), and after logging in
 // they land back on that place (Laravel remembers it as the "intended" page).

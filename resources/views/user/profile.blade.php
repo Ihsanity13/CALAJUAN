@@ -26,7 +26,7 @@
                 <x-icon name="heart" size="32" />
                 <h3>No saved places yet</h3>
                 <p>Tap <strong>Save</strong> on any place to keep it here for later.</p>
-                <a class="btn" href="{{ route('home') }}">
+                <a class="btn" href="{{ route('places.index') }}">
                     <x-icon name="compass" size="18" /> Explore places
                 </a>
             </div>
