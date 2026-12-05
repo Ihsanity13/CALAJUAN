@@ -170,10 +170,22 @@ class DestinationController extends Controller
         // (see the 2026_10_14 migration). It returns NULL when there are no reviews yet.
         $averageRating = DB::scalar('SELECT destination_avg_rating(?)', [$destination->id]);
 
+        // REVIEWS: only visitors write them, and only for live places.
+        // Their own review (if any) shows on its own, with Edit and Delete,
+        // so it's left out of the list of everyone else's.
+        $user = auth()->user();
+        $canReview = $user?->role === 'user' && $destination->isApproved();
+        $myReview = $canReview ? $destination->reviews->firstWhere('user_id', $user->id) : null;
+
         return view('destinations.show', [
             'destination' => $destination,
             'averageRating' => $averageRating !== null ? (float) $averageRating : null,
             'reviewCount' => $destination->reviews->count(),
+            'canReview' => $canReview,
+            'myReview' => $myReview,
+            'otherReviews' => $myReview
+                ? $destination->reviews->reject(fn ($review) => $review->is($myReview))
+                : $destination->reviews,
             // Only visitors (role 'user') can save; null = no Save button for owners and admins
             'isSaved' => auth()->user()?->role === 'user'
                 ? auth()->user()->favorites()->whereKey($destination->id)->exists()

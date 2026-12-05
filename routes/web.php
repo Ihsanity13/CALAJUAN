@@ -17,6 +17,7 @@ use App\Http\Controllers\Owner\PlaceImageController;
 use App\Http\Controllers\Owner\VerificationController;
 use App\Http\Controllers\PreferenceController;
 use App\Http\Controllers\RecommendationController;
+use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\SavedPlaceController;
 use Illuminate\Support\Facades\Route;
 
@@ -79,6 +80,9 @@ Route::middleware(['auth', 'role:admin'])
         // Interests (Nature, Food, Adventure...) that places can be tagged with
         Route::resource('interests', InterestController::class)
             ->except('show');
+
+        // MODERATION: remove a review (spam, insults). The button is on the place page.
+        Route::delete('reviews/{review}', [ReviewController::class, 'destroyAsAdmin'])->name('reviews.destroy');
 
         // APPROVAL QUEUE: business owners' new places and changes.
         // {change} finds a DestinationChange by id (the type-hint in the controller says which model).
@@ -177,4 +181,10 @@ Route::middleware(['auth', 'role:user'])->group(function () {
     // One button saves or un-saves (POST, because it changes data)
     Route::post('/destinations/{destination}/save', [SavedPlaceController::class, 'toggle'])
         ->name('destinations.save');
+
+    // REVIEWS: write, edit or delete your own review of a place.
+    // One review per visitor per place, so the place is enough to find it.
+    Route::post('/destinations/{destination}/review', [ReviewController::class, 'store'])->name('reviews.store');
+    Route::put('/destinations/{destination}/review', [ReviewController::class, 'update'])->name('reviews.update');
+    Route::delete('/destinations/{destination}/review', [ReviewController::class, 'destroy'])->name('reviews.destroy');
 });

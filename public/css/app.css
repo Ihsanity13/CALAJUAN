@@ -2741,6 +2741,166 @@ a.page-step:hover {
     margin: var(--space-3) 0 0;
 }
 
+/* ---- Writing a review (destinations/_review-form) ---- */
+/* The "Been here? Rate it" box and the "Your review" box above the list */
+.review-card {
+    margin-bottom: var(--space-5);
+    padding: var(--space-5);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface-alt);
+    scroll-margin-top: var(--space-5);
+}
+
+.review-card > h3 {
+    margin: 0 0 var(--space-3);
+    font-size: var(--text-lg);
+}
+
+.review-mine {
+    border-color: #d5e0b8;
+    background: var(--leaf-050);
+}
+
+.review-mine-title {
+    margin: 0;
+    font-size: var(--text-lg);
+}
+
+/* Edit (opens the form below it) and Delete, side by side */
+.review-edit,
+.review-delete {
+    display: inline-block;
+    margin-top: var(--space-4);
+    vertical-align: top;
+}
+
+.review-edit summary {
+    list-style: none;   /* no triangle */
+}
+
+.review-edit summary::-webkit-details-marker {
+    display: none;
+}
+
+/* Open: the form takes the full width, and "Edit" turns pressed-looking */
+.review-edit[open] {
+    display: block;
+}
+
+.review-edit[open] summary {
+    background: var(--surface);
+}
+
+.review-edit .review-form {
+    margin-top: var(--space-4);
+    padding-top: var(--space-4);
+    border-top: 1px solid #d5e0b8;
+}
+
+.review-edit:not([open]) + .review-delete {
+    margin-left: var(--space-2);
+}
+
+/* While editing, Delete steps aside so it isn't clicked by mistake next to Save */
+.review-edit[open] + .review-delete {
+    display: none;
+}
+
+.review-remove {
+    margin-top: var(--space-2);
+}
+
+.review-form .field {
+    margin-top: var(--space-4);
+}
+
+.review-form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-top: var(--space-4);
+}
+
+/* STAR PICKER: five radio buttons (hidden) and their star labels.
+   The chosen star and every star before it are filled; hovering previews.
+   :has() lets the row know which radio is checked. */
+.star-input {
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.star-input legend {
+    padding: 0;
+}
+
+.star-choices {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.star-choices label {
+    display: grid;
+    place-items: center;
+    width: var(--touch);
+    height: var(--touch);
+    margin: 0;
+    border-radius: var(--radius-sm);
+    color: var(--line-strong);           /* an empty star */
+    cursor: pointer;
+    transition: color var(--fast) var(--ease), transform var(--fast) var(--ease);
+}
+
+.star-choices label:first-of-type {
+    margin-left: -6px;                   /* line the first star up with the text above */
+}
+
+/* hover: this star and the ones before it */
+.star-choices label:hover,
+.star-choices label:has(~ label:hover) {
+    color: var(--fruit-500);
+}
+
+.star-choices label:hover {
+    transform: scale(1.12);
+}
+
+/* the chosen rating */
+.star-choices:has(input[value="1"]:checked) label:nth-of-type(-n+1),
+.star-choices:has(input[value="2"]:checked) label:nth-of-type(-n+2),
+.star-choices:has(input[value="3"]:checked) label:nth-of-type(-n+3),
+.star-choices:has(input[value="4"]:checked) label:nth-of-type(-n+4),
+.star-choices:has(input[value="5"]:checked) label:nth-of-type(-n+5) {
+    color: var(--skin);
+}
+
+/* keyboard focus: a ring around the focused star */
+.star-choices input:focus-visible + label {
+    outline: 3px solid var(--leaf-700);
+    outline-offset: -2px;
+}
+
+/* the word after the stars */
+.star-word {
+    margin-left: var(--space-2);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--muted);
+}
+
+.star-word::after { content: "Tap a star"; }
+.star-choices:has(input[value="1"]:checked) .star-word::after { content: "Terrible"; }
+.star-choices:has(input[value="2"]:checked) .star-word::after { content: "Poor"; }
+.star-choices:has(input[value="3"]:checked) .star-word::after { content: "Okay"; }
+.star-choices:has(input[value="4"]:checked) .star-word::after { content: "Good"; }
+.star-choices:has(input[value="5"]:checked) .star-word::after { content: "Excellent"; }
+
+.star-choices:has(input:checked) .star-word {
+    color: var(--ink);
+}
+
 .stars {
     display: inline-flex;
     gap: 2px;

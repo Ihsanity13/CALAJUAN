@@ -149,10 +149,56 @@
                     @endif
                 </h2>
 
-                {{-- The review form comes with the Reviews feature (Day 6) --}}
-                @if ($reviewCount > 0)
+                {{-- WRITE A REVIEW (visitors who haven't reviewed this place yet) --}}
+                @if ($canReview && ! $myReview)
+                    <div class="review-card" id="write-review">
+                        <h3>Been here? Rate it</h3>
+                        @include('destinations._review-form', ['review' => null])
+                    </div>
+                @endif
+
+                {{-- YOUR REVIEW, with Edit (a panel that opens the form) and Delete.
+                     The panel opens by itself when the edit came back with an error. --}}
+                @if ($myReview)
+                    <div class="review-card review-mine" id="write-review">
+                        <div class="review-head">
+                            <div>
+                                <h3 class="review-mine-title">Your review</h3>
+                                <p class="review-date">
+                                    <time datetime="{{ $myReview->created_at->toDateString() }}">{{ $myReview->created_at->format('M j, Y') }}</time>
+                                    @if ($myReview->updated_at->gt($myReview->created_at))
+                                        · Edited
+                                    @endif
+                                </p>
+                            </div>
+                            <x-stars :rating="$myReview->rating" class="review-stars" />
+                        </div>
+                        @if ($myReview->comment)
+                            <p class="review-comment">{!! nl2br(e($myReview->comment)) !!}</p>
+                        @endif
+
+                        <details class="review-edit" @if ($errors->any()) open @endif>
+                            <summary class="btn btn-outline btn-sm">
+                                <x-icon name="pencil" size="16" /> Edit
+                            </summary>
+                            @include('destinations._review-form', ['review' => $myReview])
+                        </details>
+
+                        <form method="POST" action="{{ route('reviews.destroy', $destination) }}" class="review-delete"
+                              onsubmit="return confirm('Delete your review of this place? This cannot be undone.')">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="btn btn-ghost btn-danger btn-sm">
+                                <x-icon name="trash" size="16" /> Delete
+                            </button>
+                        </form>
+                    </div>
+                @endif
+
+                {{-- EVERYONE ELSE'S REVIEWS, newest first --}}
+                @if ($otherReviews->isNotEmpty())
                     <ul class="review-list" role="list">
-                        @foreach ($destination->reviews as $review)
+                        @foreach ($otherReviews as $review)
                             <li class="review">
                                 <div class="review-head">
                                     <span class="review-avatar" aria-hidden="true">
@@ -167,16 +213,28 @@
                                     <x-stars :rating="$review->rating" class="review-stars" />
                                 </div>
                                 @if ($review->comment)
-                                    <p class="review-comment">{{ $review->comment }}</p>
+                                    <p class="review-comment">{!! nl2br(e($review->comment)) !!}</p>
+                                @endif
+
+                                {{-- ADMINS: take down spam or insults --}}
+                                @if (auth()->user()?->isAdmin())
+                                    <form method="POST" action="{{ route('admin.reviews.destroy', $review) }}" class="review-remove"
+                                          onsubmit="return confirm(@js('Remove the review by ' . $review->user->name . '? This cannot be undone.'))">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-ghost btn-danger btn-sm">
+                                            <x-icon name="trash" size="16" /> Remove review
+                                        </button>
+                                    </form>
                                 @endif
                             </li>
                         @endforeach
                     </ul>
-                @else
+                @elseif (! $myReview)
                     <div class="empty-state">
                         <x-icon name="star" size="32" />
                         <h3>No reviews yet</h3>
-                        <p>Been here? Reviews from visitors will show up here.</p>
+                        <p>{{ $canReview ? 'Be the first to share what it was like.' : 'Been here? Reviews from visitors will show up here.' }}</p>
                     </div>
                 @endif
             </section>
