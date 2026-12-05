@@ -210,7 +210,7 @@ class _LocationBar extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Padding(
+          Padding(
             padding: EdgeInsets.only(top: 2),
             child: Icon(Icons.near_me_outlined, size: 20, color: Palette.leaf700),
           ),
@@ -257,7 +257,7 @@ class _Reasons extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.only(top: Space.s3),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(top: BorderSide(color: Palette.line)),
       ),
       child: Column(
@@ -272,7 +272,7 @@ class _Reasons extends StatelessWidget {
                   Icon(icon, size: 16, color: Palette.leaf700),
                   const SizedBox(width: 6),
                   Expanded(
-                    child: Text(text, style: const TextStyle(fontSize: 13.5, color: Palette.ink)),
+                    child: Text(text, style: TextStyle(fontSize: 13.5, color: Palette.ink)),
                   ),
                 ],
               ),

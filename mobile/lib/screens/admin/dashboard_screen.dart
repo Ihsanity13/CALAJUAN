@@ -49,11 +49,11 @@ class DashboardScreen extends StatelessWidget {
 
               // What needs a decision comes first
               Material(
-                color: c.waiting > 0 ? Palette.leaf900 : Palette.surface,
+                color: c.waiting > 0 ? Palette.strongFill : Palette.surface,
                 // Same outline as the cards when it's the quiet (white) version
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
-                  side: c.waiting > 0 ? BorderSide.none : const BorderSide(color: Palette.line),
+                  side: c.waiting > 0 ? BorderSide.none : BorderSide(color: Palette.line),
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: InkWell(
@@ -170,7 +170,7 @@ class _Stat extends StatelessWidget {
               Text(
                 valueText ?? '${value ?? 0}',
                 // Figtree, not the display serif: its old-style digits make "0" sit low
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: bodyFont,
                   fontSize: 28,
                   fontWeight: FontWeight.w700,

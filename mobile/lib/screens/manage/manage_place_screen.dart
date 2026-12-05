@@ -128,8 +128,8 @@ class _ManagePlaceScreenState extends State<ManagePlaceScreen> {
                 onTap: () => Navigator.pop(context, 'cover'),
               ),
             ListTile(
-              leading: const Icon(Icons.delete_outline, color: Palette.danger),
-              title: const Text('Delete photo', style: TextStyle(color: Palette.danger)),
+              leading: Icon(Icons.delete_outline, color: Palette.danger),
+              title: Text('Delete photo', style: TextStyle(color: Palette.danger)),
               onTap: () => Navigator.pop(context, 'delete'),
             ),
           ],
@@ -175,7 +175,7 @@ class _ManagePlaceScreenState extends State<ManagePlaceScreen> {
               itemBuilder: (_) => [
                 PopupMenuItem(
                   value: 'delete',
-                  child: Text(_isAdmin ? 'Delete place' : 'Delete submission', style: const TextStyle(color: Palette.danger)),
+                  child: Text(_isAdmin ? 'Delete place' : 'Delete submission', style: TextStyle(color: Palette.danger)),
                 ),
               ],
             ),
@@ -363,7 +363,7 @@ class _PhotoGrid extends StatelessWidget {
                       bottom: 4,
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                        decoration: BoxDecoration(color: Palette.leaf900.withValues(alpha: 0.85), borderRadius: BorderRadius.circular(6)),
+                        decoration: BoxDecoration(color: Palette.strongFill.withValues(alpha: 0.9), borderRadius: BorderRadius.circular(6)),
                         child: const Text(
                           'Cover',
                           style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700),

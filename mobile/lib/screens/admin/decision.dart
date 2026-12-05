@@ -97,7 +97,7 @@ class _DecisionBarState extends State<DecisionBar> {
                   onPressed: _busy ? null : () => _decide(false),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: Palette.danger,
-                    side: const BorderSide(color: Palette.danger),
+                    side: BorderSide(color: Palette.danger),
                   ),
                   icon: const Icon(Icons.close),
                   label: const Text('Reject'),

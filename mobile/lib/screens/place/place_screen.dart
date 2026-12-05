@@ -190,7 +190,7 @@ class _RoundButton extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.all(6),
     child: DecoratedBox(
-      decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.92), shape: BoxShape.circle),
+      decoration: BoxDecoration(color: Palette.surface.withValues(alpha: 0.92), shape: BoxShape.circle),
       child: child,
     ),
   );
@@ -276,7 +276,7 @@ class _IconLine extends StatelessWidget {
       ),
       const SizedBox(width: Space.s2),
       Expanded(
-        child: Text(text, style: const TextStyle(color: Palette.muted)),
+        child: Text(text, style: TextStyle(color: Palette.muted)),
       ),
     ],
   );
@@ -302,7 +302,7 @@ class _Hours extends StatelessWidget {
           children: [
             Row(
               children: [
-                const Icon(Icons.schedule, size: 20, color: Palette.leaf700),
+                Icon(Icons.schedule, size: 20, color: Palette.leaf700),
                 const SizedBox(width: Space.s2),
                 Text('Opening hours', style: theme.textTheme.titleLarge),
               ],
@@ -366,7 +366,7 @@ class _Contact extends StatelessWidget {
             ListTile(
               leading: Icon(icon, color: Palette.leaf700),
               title: Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
-              trailing: const Icon(Icons.open_in_new, size: 18, color: Palette.muted),
+              trailing: Icon(Icons.open_in_new, size: 18, color: Palette.muted),
               onTap: () async {
                 if (!await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication) && context.mounted) {
                   showMessage(context, 'No app on this phone can open that.');

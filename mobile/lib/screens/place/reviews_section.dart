@@ -318,14 +318,14 @@ class _ReviewSheetState extends State<ReviewSheet> {
                 if (_rating > 0)
                   Text(
                     _words[_rating - 1],
-                    style: const TextStyle(fontWeight: FontWeight.w700, color: Palette.skinText),
+                    style: TextStyle(fontWeight: FontWeight.w700, color: Palette.skinText),
                   ),
               ],
             ),
             if (_error?.field('rating') != null)
               Text(
                 _error!.field('rating')!,
-                style: const TextStyle(color: Palette.danger, fontWeight: FontWeight.w600),
+                style: TextStyle(color: Palette.danger, fontWeight: FontWeight.w600),
               ),
             const SizedBox(height: Space.s4),
             TextField(

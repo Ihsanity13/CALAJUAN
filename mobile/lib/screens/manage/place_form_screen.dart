@@ -654,7 +654,7 @@ class _DayRow extends StatelessWidget {
     // Day and switch on one line, the times under it: fits small phones with large text
     return Container(
       padding: const EdgeInsets.symmetric(vertical: Space.s1),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: Palette.line)),
       ),
       child: Column(
@@ -748,7 +748,7 @@ class _NewPhotos extends StatelessWidget {
                     bottom: 4,
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                      decoration: BoxDecoration(color: Palette.leaf900.withValues(alpha: 0.85), borderRadius: BorderRadius.circular(6)),
+                      decoration: BoxDecoration(color: Palette.strongFill.withValues(alpha: 0.9), borderRadius: BorderRadius.circular(6)),
                       child: const Text(
                         'Cover',
                         style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700),

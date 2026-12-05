@@ -187,10 +187,10 @@ class _ExploreScreenState extends State<ExploreScreen> {
                             tooltip: 'Filters',
                             style: IconButton.styleFrom(
                               minimumSize: const Size(52, 52),
-                              side: const BorderSide(color: Palette.lineStrong),
+                              side: BorderSide(color: Palette.lineStrong),
                               backgroundColor: Palette.surface,
                             ),
-                            icon: const Icon(Icons.tune, color: Palette.leaf700),
+                            icon: Icon(Icons.tune, color: Palette.leaf700),
                             onPressed: _openFilters,
                           ),
                         ),
@@ -384,7 +384,7 @@ class _FilterSheetState extends State<_FilterSheet> {
             top: false,
             child: Container(
               padding: const EdgeInsets.fromLTRB(Space.s5, Space.s3, Space.s5, Space.s3),
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 border: Border(top: BorderSide(color: Palette.line)),
               ),
               child: Row(

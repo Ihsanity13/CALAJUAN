@@ -144,7 +144,7 @@ class _DirectionsSectionState extends State<DirectionsSection> {
                         Polyline(
                           points: points,
                           strokeWidth: 5,
-                          color: Palette.leaf700,
+                          color: mapGreen,
                           borderColor: Colors.white,
                           borderStrokeWidth: 3,
                           pattern: route!.mode == 'walk' ? StrokePattern.dotted(spacingFactor: 2) : const StrokePattern.solid(),
@@ -298,14 +298,14 @@ class _RouteSummary extends StatelessWidget {
               child: ExpansionTile(
                 title: Text(
                   'Step-by-step directions (${route.steps.length})',
-                  style: const TextStyle(fontWeight: FontWeight.w600, color: Palette.leaf700, fontSize: 15),
+                  style: TextStyle(fontWeight: FontWeight.w600, color: Palette.leaf700, fontSize: 15),
                 ),
                 childrenPadding: const EdgeInsets.fromLTRB(Space.s3, 0, Space.s3, Space.s2),
                 children: [
                   for (final step in route.steps)
                     Container(
                       padding: const EdgeInsets.symmetric(vertical: Space.s2),
-                      decoration: const BoxDecoration(
+                      decoration: BoxDecoration(
                         border: Border(top: BorderSide(color: Palette.line)),
                       ),
                       child: Row(
@@ -314,7 +314,7 @@ class _RouteSummary extends StatelessWidget {
                           Container(
                             width: 32,
                             height: 32,
-                            decoration: const BoxDecoration(color: Palette.leaf050, shape: BoxShape.circle),
+                            decoration: BoxDecoration(color: Palette.leaf050, shape: BoxShape.circle),
                             child: Icon(_arrow(step.maneuver), size: 18, color: Palette.leaf700),
                           ),
                           const SizedBox(width: Space.s3),

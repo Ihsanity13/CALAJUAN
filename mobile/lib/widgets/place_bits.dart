@@ -129,7 +129,7 @@ class PlacePhoto extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final placeholder = Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Palette.leaf050, Palette.fruit100]),
       ),
       alignment: Alignment.center,
@@ -174,11 +174,11 @@ class PlaceLabels extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(icon, size: 13, color: Palette.skin),
+                Icon(icon, size: 13, color: const Color(0xFFAC671E)), // on the white label, both modes
                 const SizedBox(width: 3),
                 Text(
                   text,
-                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Palette.ink),
+                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Palette.onBright),
                 ),
               ],
             ),
@@ -248,7 +248,7 @@ class PlaceCard extends StatelessWidget {
                         if (showRating) const _Dot(),
                         Text(
                           place.price!.symbol,
-                          style: const TextStyle(fontWeight: FontWeight.w600, color: Palette.ink),
+                          style: TextStyle(fontWeight: FontWeight.w600, color: Palette.ink),
                         ),
                       ],
                     ],
@@ -272,7 +272,7 @@ class _Dot extends StatelessWidget {
   const _Dot();
 
   @override
-  Widget build(BuildContext context) => const Padding(
+  Widget build(BuildContext context) => Padding(
     padding: EdgeInsets.symmetric(horizontal: 8),
     child: Text(
       '·',

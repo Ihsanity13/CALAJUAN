@@ -175,7 +175,7 @@ class _PlaceRow extends StatelessWidget {
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right, color: Palette.muted),
+            Icon(Icons.chevron_right, color: Palette.muted),
           ],
         ),
       ),
@@ -191,7 +191,7 @@ class _Tag extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-    decoration: BoxDecoration(color: const Color(0xFFFBF0DC), borderRadius: BorderRadius.circular(999)),
+    decoration: BoxDecoration(color: Palette.warn050, borderRadius: BorderRadius.circular(999)),
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -199,7 +199,7 @@ class _Tag extends StatelessWidget {
         const SizedBox(width: 4),
         Text(
           text,
-          style: const TextStyle(color: Palette.skinText, fontSize: 12.5, fontWeight: FontWeight.w700),
+          style: TextStyle(color: Palette.skinText, fontSize: 12.5, fontWeight: FontWeight.w700),
         ),
       ],
     ),

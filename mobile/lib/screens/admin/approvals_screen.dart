@@ -147,7 +147,7 @@ class _Group extends StatelessWidget {
                 decoration: BoxDecoration(color: Palette.fruit100, borderRadius: BorderRadius.circular(999)),
                 child: Text(
                   '$count',
-                  style: const TextStyle(fontWeight: FontWeight.w700, color: Palette.ink, fontSize: 13),
+                  style: TextStyle(fontWeight: FontWeight.w700, color: Palette.ink, fontSize: 13),
                 ),
               ),
             ],
@@ -194,7 +194,7 @@ class _Row extends StatelessWidget {
                 ],
               ),
             ),
-            const Icon(Icons.chevron_right, color: Palette.muted),
+            Icon(Icons.chevron_right, color: Palette.muted),
           ],
         ),
       ),

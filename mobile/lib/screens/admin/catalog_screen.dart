@@ -220,7 +220,7 @@ class _EditDialogState extends State<_EditDialog> {
             ],
             if (_error != null && _error!.fieldErrors.isEmpty) ...[
               const SizedBox(height: Space.s3),
-              Text(_error!.message, style: const TextStyle(color: Palette.danger)),
+              Text(_error!.message, style: TextStyle(color: Palette.danger)),
             ],
           ],
         ),

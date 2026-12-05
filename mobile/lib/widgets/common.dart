@@ -116,7 +116,7 @@ class EmptyState extends StatelessWidget {
           Container(
             width: 64,
             height: 64,
-            decoration: const BoxDecoration(color: Palette.leaf050, shape: BoxShape.circle),
+            decoration: BoxDecoration(color: Palette.leaf050, shape: BoxShape.circle),
             child: Icon(icon, color: Palette.leaf700, size: 30),
           ),
           const SizedBox(height: Space.s4),
@@ -181,7 +181,7 @@ class Notice extends StatelessWidget {
     final (bg, fg) = switch (tone) {
       NoticeTone.info => (Palette.surfaceAlt, Palette.ink),
       NoticeTone.success => (Palette.leaf050, Palette.leaf900),
-      NoticeTone.warning => (const Color(0xFFFBF0DC), Palette.skinText),
+      NoticeTone.warning => (Palette.warn050, Palette.skinText),
       NoticeTone.danger => (Palette.danger050, Palette.danger),
     };
     return Container(
@@ -224,7 +224,7 @@ class StatusBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final (label, bg, fg, icon) = switch (status) {
       'approved' => ('Live', Palette.leaf050, Palette.leaf900, Icons.check_circle_outline),
-      'pending' => ('Waiting for approval', const Color(0xFFFBF0DC), Palette.skinText, Icons.schedule),
+      'pending' => ('Waiting for approval', Palette.warn050, Palette.skinText, Icons.schedule),
       'rejected' => ('Not approved', Palette.danger050, Palette.danger, Icons.error_outline),
       'draft' => ('Not sent yet', Palette.surfaceAlt, Palette.muted, Icons.edit_note),
       _ => (status ?? '', Palette.surfaceAlt, Palette.muted, Icons.circle_outlined),

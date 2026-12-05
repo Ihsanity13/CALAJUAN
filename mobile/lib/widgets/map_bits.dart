@@ -7,8 +7,24 @@ import '../theme.dart';
 // MAP PIECES shared by the place page, the directions and the place form.
 
 // OpenStreetMap's tiles. Their policy asks apps to name themselves.
-TileLayer osmTiles() =>
-    TileLayer(urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png', userAgentPackageName: 'ph.calajuan.calajuan');
+// In dark mode they're dimmed a little so they don't glare (like the website).
+TileLayer osmTiles() => TileLayer(
+  urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+  userAgentPackageName: 'ph.calajuan.calajuan',
+  tileBuilder: Palette.dark ? (context, tile, _) => ColorFiltered(colorFilter: _dim, child: tile) : null,
+);
+
+// 80% brightness, a touch less color
+const _dim = ColorFilter.matrix([
+  0.74, 0.05, 0.01, 0, 0, //
+  0.03, 0.76, 0.01, 0, 0, //
+  0.03, 0.05, 0.72, 0, 0, //
+  0, 0, 0, 1, 0, //
+]);
+
+// Map markings stay in day colors in both modes: they sit on the (light) map
+const mapGreen = Color(0xFF3F633B);
+const mapGold = Color(0xFFEA9E30);
 
 // "© OpenStreetMap contributors" in the corner (required by OpenStreetMap)
 class OsmCredit extends StatelessWidget {
@@ -17,13 +33,10 @@ class OsmCredit extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SimpleAttributionLayer(
-    backgroundColor: Colors.white.withValues(alpha: 0.85),
+    backgroundColor: Palette.surface.withValues(alpha: 0.85),
     builder: (context) => GestureDetector(
       onTap: () => launchUrl(Uri.parse('https://www.openstreetmap.org/copyright')),
-      child: Text(
-        '© OpenStreetMap contributors${extra != null ? ' | $extra' : ''}',
-        style: const TextStyle(fontSize: 11, color: Palette.ink),
-      ),
+      child: Text('© OpenStreetMap contributors${extra != null ? ' | $extra' : ''}', style: TextStyle(fontSize: 11, color: Palette.ink)),
     ),
   );
 }
@@ -39,7 +52,7 @@ class MapPin extends StatelessWidget {
       Icon(
         Icons.location_on,
         size: 46,
-        color: Palette.leaf700,
+        color: mapGreen,
         shadows: [Shadow(color: Colors.white, blurRadius: 4)],
       ),
       Positioned(
@@ -49,7 +62,7 @@ class MapPin extends StatelessWidget {
           height: 14,
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: Palette.fruit500,
+              color: mapGold,
               shape: BoxShape.circle,
               border: Border.fromBorderSide(BorderSide(color: Colors.white, width: 2)),
             ),
