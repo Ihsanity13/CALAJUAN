@@ -2312,6 +2312,134 @@ a.page-step:hover {
     transition: transform var(--fast) var(--ease);
 }
 
+/* ---- Home: Recommended for you (partials/recommendations) ---- */
+/* Featured places follow straight after: no double gap between the two sections */
+.recs + .section {
+    padding-top: 0;
+}
+
+.recs-location {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0 0 var(--space-4);
+    font-size: var(--text-sm);
+    color: var(--muted);
+}
+
+.recs-location .icon {
+    color: var(--skin);
+}
+
+/* No location yet: a quiet bar with the "Use my location" button */
+.recs-location-off {
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    color: var(--ink);
+}
+
+.recs-location-off p {
+    flex: 1 1 240px;
+    margin: 0;
+}
+
+.recs-location-error {
+    display: block;
+    color: var(--danger);
+    font-weight: 600;
+}
+
+.recs-location-error:empty {
+    display: none;
+}
+
+.pref-nudge-text h3 {
+    margin: 0 0 var(--space-1);
+}
+
+.empty-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-2);
+    margin-top: var(--space-3);
+}
+
+.empty-actions .btn {
+    margin-top: 0;
+}
+
+/* Extra lines at the bottom of a place card, pushed to the card's foot */
+.dest-extra {
+    margin-top: auto;
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--line);
+}
+
+/* WHY THIS PLACE: "92% match" with a small bar, then the reasons */
+.why {
+    display: grid;
+    gap: var(--space-2);
+}
+
+.match-score {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--text-sm);
+    font-weight: 700;
+    color: var(--leaf-700);
+    font-variant-numeric: tabular-nums;
+}
+
+.match-bar {
+    width: 56px;
+    height: 6px;
+    overflow: hidden;
+    border-radius: var(--radius-pill);
+    background: var(--leaf-050);
+}
+
+.match-bar span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--leaf-500);
+}
+
+.why-list {
+    display: grid;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--text-sm);
+    color: var(--ink);
+}
+
+.why-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+}
+
+.why-list .icon {
+    margin-top: 4px;
+    color: var(--leaf-500);
+}
+
+.why-muted {
+    color: var(--muted);
+}
+
+.why-muted .icon {
+    color: var(--muted);
+}
+
 /* ---- Destination detail page ---- */
 .detail {
     padding-top: var(--space-4);

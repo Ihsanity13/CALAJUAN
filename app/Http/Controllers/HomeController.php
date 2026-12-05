@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Destination;
 use App\Models\DestinationChange;
 use App\Models\User;
+use App\Services\RecommendationService;
 use Illuminate\View\View;
 
 class HomeController extends Controller
@@ -14,7 +15,7 @@ class HomeController extends Controller
     // - business owners: their places at a glance (or their verification status)
     // - admins: what's waiting for review
     // The controller only gathers the numbers; the words are in home.blade.php.
-    public function index(): View
+    public function index(RecommendationService $recommender): View
     {
         $user = auth()->user();
 
@@ -61,6 +62,11 @@ class HomeController extends Controller
             'heroRole' => 'visitor',
             'showFeatured' => true,
             'featured' => $featured,
+            // Logged-in visitors also get "Recommended for you" (first without distance;
+            // the page's script adds it once the browser shares the location)
+            'recs' => $user?->role === 'user'
+                ? RecommendationController::viewData($user, $recommender)
+                : null,
         ]);
     }
 }

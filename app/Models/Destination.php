@@ -177,10 +177,18 @@ class Destination extends Model
     }
 
     // BUDGET: a ceiling. Budget 2 (₱₱) shows Free, ₱ and ₱₱ places.
-    // Places with no price listed are left out, since we can't promise they fit.
-    public function scopeWithinBudget(Builder $query, ?int $maxPriceLevel): Builder
+    // Places with no price listed are left out, since we can't promise they fit,
+    // unless $includeUnpriced is true (the recommendations keep them, ranked lower).
+    public function scopeWithinBudget(Builder $query, ?int $maxPriceLevel, bool $includeUnpriced = false): Builder
     {
-        return $maxPriceLevel === null ? $query : $query->where('price_level', '<=', $maxPriceLevel);
+        if ($maxPriceLevel === null) {
+            return $query;
+        }
+
+        return $query->where(function (Builder $query) use ($maxPriceLevel, $includeUnpriced) {
+            $query->where('price_level', '<=', $maxPriceLevel)
+                ->when($includeUnpriced, fn (Builder $q) => $q->orWhereNull('price_level'));
+        });
     }
 
     // RELATIONSHIP: each destination belongs to one category.

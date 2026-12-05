@@ -16,6 +16,7 @@ use App\Http\Controllers\Owner\PlaceController;
 use App\Http\Controllers\Owner\PlaceImageController;
 use App\Http\Controllers\Owner\VerificationController;
 use App\Http\Controllers\PreferenceController;
+use App\Http\Controllers\RecommendationController;
 use App\Http\Controllers\SavedPlaceController;
 use Illuminate\Support\Facades\Route;
 
@@ -168,6 +169,10 @@ Route::middleware(['auth', 'role:user'])->group(function () {
     Route::get('/preferences', [PreferenceController::class, 'edit'])->name('preferences.edit');
     Route::put('/preferences', [PreferenceController::class, 'update'])->name('preferences.update');
     Route::get('/preferences/skip', [PreferenceController::class, 'skip'])->name('preferences.skip');
+
+    // RECOMMENDATIONS with distance: the home page's script calls this once the
+    // browser shares the visitor's location, and swaps in the returned section
+    Route::get('/recommendations', [RecommendationController::class, 'index'])->name('recommendations');
 
     // One button saves or un-saves (POST, because it changes data)
     Route::post('/destinations/{destination}/save', [SavedPlaceController::class, 'toggle'])
