@@ -66,6 +66,7 @@ class _MyPlacesScreenState extends State<MyPlacesScreen> {
                     PlaceCard(
                       place: item.place,
                       trailing: StatusBadge(item.place.status),
+                      showRating: item.place.status == 'approved',
                       extra: _note(item),
                       onTap: () => Navigator.of(context).push(
                         MaterialPageRoute(
@@ -87,7 +88,7 @@ class _MyPlacesScreenState extends State<MyPlacesScreen> {
 // One line under the card when there's news: a waiting change or a "no"
 Widget? _note(OwnerPlace item) {
   final (icon, color, text) = item.place.status == 'rejected'
-      ? (Icons.error_outline, Palette.danger, 'Not approved: ${item.place.rejectionReason ?? 'see the details'}')
+      ? (Icons.error_outline, Palette.danger, item.place.rejectionReason ?? 'Open it to see what to fix.')
       : item.pendingChange != null
       ? (Icons.pending_actions, Palette.skinText, 'Your changes are waiting for approval')
       : item.latestChangeStatus == 'rejected'

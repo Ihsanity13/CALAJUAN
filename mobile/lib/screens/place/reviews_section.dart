@@ -143,26 +143,27 @@ class _ReviewsSectionState extends State<ReviewsSection> {
           Container(
             padding: const EdgeInsets.all(Space.s4),
             decoration: BoxDecoration(color: Palette.surfaceAlt, borderRadius: BorderRadius.circular(16)),
-            child: Row(
+            // Words above the button, so neither gets squeezed on small phones
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('Been here? Rate it', style: theme.textTheme.titleMedium),
-                      Text('Help other visitors decide.', style: theme.textTheme.bodySmall),
-                    ],
-                  ),
+                Text('Been here? Rate it', style: theme.textTheme.titleMedium),
+                Text('Help other visitors decide.', style: theme.textTheme.bodySmall),
+                const SizedBox(height: Space.s3),
+                FilledButton.icon(
+                  onPressed: () => _write(),
+                  icon: const Icon(Icons.star_outline, size: 20),
+                  label: const Text('Write a review'),
                 ),
-                FilledButton(onPressed: () => _write(), child: const Text('Write a review')),
               ],
             ),
           ),
           const SizedBox(height: Space.s4),
         ],
-        if (others.isEmpty && !_loading && _error == null)
+        // Nothing to list: say so, unless the "Rate it" box above already invites the first review
+        if (others.isEmpty && !_loading && _error == null && !(mine == null && widget.meta.canReview))
           Text(
-            mine == null ? 'No reviews yet. Be the first to share what it was like.' : 'No other reviews yet.',
+            mine == null ? 'No reviews yet.' : 'No other reviews yet.',
             style: theme.textTheme.bodyMedium?.copyWith(color: Palette.muted),
           ),
         for (final review in others) ...[

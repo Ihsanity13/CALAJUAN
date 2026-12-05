@@ -191,11 +191,12 @@ class PlaceLabels extends StatelessWidget {
 // THE PLACE CARD used in every list. [extra] goes under the details
 // (the recommendation reasons, an owner's status...).
 class PlaceCard extends StatelessWidget {
-  const PlaceCard({super.key, required this.place, required this.onTap, this.extra, this.trailing});
+  const PlaceCard({super.key, required this.place, required this.onTap, this.extra, this.trailing, this.showRating = true});
   final Place place;
   final VoidCallback onTap;
   final Widget? extra;
   final Widget? trailing; // top-right of the details (e.g. a status badge)
+  final bool showRating; // false for places that aren't live (no reviews possible)
 
   @override
   Widget build(BuildContext context) {
@@ -222,32 +223,29 @@ class PlaceCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  // The type and the badge share a line, so the name gets the full width
                   Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            if (place.category != null)
-                              Text(
+                        child: place.category == null
+                            ? const SizedBox.shrink()
+                            : Text(
                                 place.category!.name.toUpperCase(),
                                 style: theme.textTheme.labelSmall?.copyWith(color: Palette.skinText),
                               ),
-                            const SizedBox(height: 2),
-                            Text(place.name, style: theme.textTheme.titleLarge, maxLines: 2, overflow: TextOverflow.ellipsis),
-                          ],
-                        ),
                       ),
                       if (trailing != null) ...[const SizedBox(width: Space.s2), trailing!],
                     ],
                   ),
-                  const SizedBox(height: Space.s2),
+                  SizedBox(height: trailing != null ? Space.s1 : 2),
+                  Text(place.name, style: theme.textTheme.titleLarge, maxLines: 2, overflow: TextOverflow.ellipsis),
+                  if (showRating || place.price != null) const SizedBox(height: Space.s2),
                   Row(
                     children: [
-                      RatingLine(average: place.ratingAverage, count: place.ratingCount),
+                      if (showRating) RatingLine(average: place.ratingAverage, count: place.ratingCount),
                       if (place.price != null) ...[
-                        const _Dot(),
+                        if (showRating) const _Dot(),
                         Text(
                           place.price!.symbol,
                           style: const TextStyle(fontWeight: FontWeight.w600, color: Palette.ink),

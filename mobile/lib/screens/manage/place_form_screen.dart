@@ -394,8 +394,16 @@ class _PlaceFormScreenState extends State<PlaceFormScreen> {
             _Section(
               title: 'Opening hours',
               subtitle: 'Leave every day off if you don\'t want to list them. The same opening and closing time means open 24 hours.',
-              trailing: TextButton(onPressed: () => _copyHours(dayOrder), child: const Text('Same every day')),
               children: [
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: OutlinedButton.icon(
+                    onPressed: () => _copyHours(dayOrder),
+                    icon: const Icon(Icons.copy_all_outlined, size: 18),
+                    label: const Text('Same hours every day'),
+                  ),
+                ),
+                const SizedBox(height: Space.s2),
                 for (final day in dayOrder)
                   _DayRow(
                     name: dayNames[day] ?? '',
@@ -532,10 +540,9 @@ class _PlaceFormScreenState extends State<PlaceFormScreen> {
 
 // One card of the form
 class _Section extends StatelessWidget {
-  const _Section({required this.title, this.subtitle, this.trailing, required this.children});
+  const _Section({required this.title, this.subtitle, required this.children});
   final String title;
   final String? subtitle;
-  final Widget? trailing;
   final List<Widget> children;
 
   @override
@@ -549,12 +556,7 @@ class _Section extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Row(
-                children: [
-                  Expanded(child: Text(title, style: theme.textTheme.titleLarge)),
-                  ?trailing,
-                ],
-              ),
+              Text(title, style: theme.textTheme.titleLarge),
               if (subtitle != null) ...[const SizedBox(height: 2), Text(subtitle!, style: theme.textTheme.bodySmall)],
               const SizedBox(height: Space.s4),
               ...children,
@@ -649,41 +651,47 @@ class _DayRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final same = day.opens == day.closes;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: Space.s2),
+    // Day and switch on one line, the times under it: fits small phones with large text
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: Space.s1),
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: Palette.line)),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              SizedBox(width: 92, child: Text(name, style: theme.textTheme.titleSmall)),
-              Switch(value: day.open, onChanged: onToggle),
+              Expanded(child: Text(name, style: theme.textTheme.titleSmall)),
+              if (!day.open) Text('Closed', style: theme.textTheme.bodyMedium?.copyWith(color: Palette.muted)),
               const SizedBox(width: Space.s2),
-              if (!day.open)
-                Text('Closed', style: theme.textTheme.bodyMedium?.copyWith(color: Palette.muted))
-              else
-                Expanded(
-                  child: Wrap(
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: 2,
-                    children: [
-                      _TimeButton(text: label(day.opens), onTap: () => onPick(true)),
-                      const Text('–'),
-                      _TimeButton(text: label(day.closes), onTap: () => onPick(false)),
-                    ],
-                  ),
-                ),
+              Switch(value: day.open, onChanged: onToggle),
             ],
           ),
-          if (day.open && same)
+          if (day.open)
             Padding(
-              padding: const EdgeInsets.only(left: 92),
-              child: Text(
-                'Open 24 hours',
-                style: theme.textTheme.bodySmall?.copyWith(color: Palette.leaf700, fontWeight: FontWeight.w600),
+              padding: const EdgeInsets.only(bottom: Space.s2),
+              child: Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: Space.s2,
+                runSpacing: Space.s1,
+                children: [
+                  _TimeButton(text: label(day.opens), onTap: () => onPick(true)),
+                  const Text('to'),
+                  _TimeButton(text: label(day.closes), onTap: () => onPick(false)),
+                  if (same)
+                    Text(
+                      'Open 24 hours',
+                      style: theme.textTheme.bodySmall?.copyWith(color: Palette.leaf700, fontWeight: FontWeight.w600),
+                    ),
+                ],
               ),
             ),
-          if (error != null) Padding(padding: const EdgeInsets.only(left: 92), child: _FieldError(error!)),
+          if (error != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: Space.s2),
+              child: _FieldError(error!),
+            ),
         ],
       ),
     );

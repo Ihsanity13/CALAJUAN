@@ -41,7 +41,10 @@ class _WeatherCardState extends State<WeatherCard> {
     _ => Icons.cloud_outlined,
   };
 
-  // "Tomorrow", then "Wed", "Thu"... (days that already started are dropped)
+  // Spoken names: "Tomorrow", then "Wed", "Thu"... (days that already started are dropped).
+  // On screen every day shows its short weekday, so the five columns stay even.
+  static const _short = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
   static List<(String, ForecastDay)> _named(List<ForecastDay> days) {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
@@ -152,11 +155,9 @@ class _WeatherCardState extends State<WeatherCard> {
                         child: Column(
                           children: [
                             Text(
-                              label,
+                              _short[d.date.weekday - 1],
                               style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600),
                               maxLines: 1,
-                              overflow: TextOverflow.fade,
-                              softWrap: false,
                             ),
                             const SizedBox(height: 4),
                             Icon(icon(d.icon), size: 22, color: Palette.leaf700),

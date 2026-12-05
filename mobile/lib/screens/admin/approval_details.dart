@@ -25,10 +25,10 @@ class OwnerApprovalScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final api = context.read<AppState>().api;
     return Loader<Verification>(
-      frame: pageFrame(name ?? 'Business'),
+      frame: pageFrame('Verify a business'),
       load: () async => Verification.fromJson(Json.from((await api.get('/admin/approvals/owners/$id'))['data'])),
       builder: (context, v, reload) => _Page(
-        title: v.businessName ?? name ?? 'Business',
+        title: 'Verify a business',
         bottomBar: v.status == 'pending' ? DecisionBar(kind: Waiting.owner, id: v.id, name: v.businessName ?? 'this business') : null,
         children: [
           Text(v.businessName ?? '', style: Theme.of(context).textTheme.headlineMedium),
@@ -78,12 +78,12 @@ class ChangeApprovalScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final api = context.read<AppState>().api;
     return Loader<PlaceChange>(
-      frame: pageFrame(name != null ? 'Changes to $name' : 'Changes'),
+      frame: pageFrame('Review changes'),
       load: () async => PlaceChange.fromJson(Json.from((await api.get('/admin/approvals/changes/$id'))['data'])),
       builder: (context, c, reload) {
         final theme = Theme.of(context);
         return _Page(
-          title: 'Changes to ${c.placeName ?? name ?? 'a place'}',
+          title: 'Review changes',
           bottomBar: c.status == 'pending' ? DecisionBar(kind: Waiting.change, id: c.id, name: c.placeName ?? 'this place') : null,
           children: [
             Row(
@@ -248,7 +248,7 @@ class _Difference extends StatelessWidget {
           children: [
             Text(d.label, style: theme.textTheme.titleMedium),
             const SizedBox(height: Space.s2),
-            _Version(tag: 'Now', text: show(d.current), color: Palette.muted, background: Palette.surfaceAlt, strike: true),
+            _Version(tag: 'Now', text: show(d.current), color: Palette.muted, background: Palette.surfaceAlt),
             const SizedBox(height: Space.s2),
             _Version(tag: 'New', text: show(d.proposed), color: Palette.leaf900, background: Palette.leaf050),
           ],
@@ -259,12 +259,11 @@ class _Difference extends StatelessWidget {
 }
 
 class _Version extends StatelessWidget {
-  const _Version({required this.tag, required this.text, required this.color, required this.background, this.strike = false});
+  const _Version({required this.tag, required this.text, required this.color, required this.background});
   final String tag;
   final String text;
   final Color color;
   final Color background;
-  final bool strike;
 
   @override
   Widget build(BuildContext context) => Container(
@@ -279,14 +278,7 @@ class _Version extends StatelessWidget {
           style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.6, color: color),
         ),
         const SizedBox(height: 2),
-        Text(
-          text,
-          style: TextStyle(
-            color: color,
-            decoration: strike ? TextDecoration.lineThrough : null,
-            decorationColor: color.withValues(alpha: 0.6),
-          ),
-        ),
+        Text(text, style: TextStyle(color: color)),
       ],
     ),
   );

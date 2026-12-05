@@ -216,29 +216,21 @@ class _ManagePlaceScreenState extends State<ManagePlaceScreen> {
             // Where it stands
             ..._story(data),
 
-            // Actions
-            Row(
-              children: [
-                Expanded(
-                  child: FilledButton.icon(
-                    onPressed: () => _edit(data),
-                    icon: const Icon(Icons.edit_outlined, size: 20),
-                    label: Text(change != null ? 'Edit changes' : 'Edit details'),
-                  ),
+            // Actions, full width and stacked: they stay on one line even on small phones with large text
+            FilledButton.icon(
+              onPressed: () => _edit(data),
+              icon: const Icon(Icons.edit_outlined, size: 20),
+              label: Text(change != null ? 'Edit changes' : 'Edit details'),
+            ),
+            const SizedBox(height: Space.s2),
+            OutlinedButton.icon(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => PlaceScreen(placeId: place.id, name: place.name),
                 ),
-                const SizedBox(width: Space.s3),
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: () => Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => PlaceScreen(placeId: place.id, name: place.name),
-                      ),
-                    ),
-                    icon: const Icon(Icons.visibility_outlined, size: 20),
-                    label: Text(live ? 'Public page' : 'Preview'),
-                  ),
-                ),
-              ],
+              ),
+              icon: const Icon(Icons.visibility_outlined, size: 20),
+              label: Text(live ? 'See the public page' : 'Preview the page'),
             ),
             const SizedBox(height: Space.s6),
 

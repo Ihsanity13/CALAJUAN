@@ -50,7 +50,11 @@ class DashboardScreen extends StatelessWidget {
               // What needs a decision comes first
               Material(
                 color: c.waiting > 0 ? Palette.leaf900 : Palette.surface,
-                borderRadius: BorderRadius.circular(16),
+                // Same outline as the cards when it's the quiet (white) version
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  side: c.waiting > 0 ? BorderSide.none : const BorderSide(color: Palette.line),
+                ),
                 clipBehavior: Clip.antiAlias,
                 child: InkWell(
                   onTap: openApprovals,
@@ -86,13 +90,8 @@ class DashboardScreen extends StatelessWidget {
 
               Text('Places', style: theme.textTheme.titleLarge),
               const SizedBox(height: Space.s2),
-              GridView.count(
-                crossAxisCount: 2,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                mainAxisSpacing: Space.s3,
-                crossAxisSpacing: Space.s3,
-                childAspectRatio: 1.7,
+              // Two per row; each row as tall as its tallest tile, so large text never spills out
+              _Pairs(
                 children: [
                   _Stat(label: 'Live', value: c.place('live'), icon: Icons.public, onTap: () => openPlaces('live')),
                   _Stat(label: 'Waiting', value: c.place('pending'), icon: Icons.schedule, onTap: () => openPlaces('pending')),
@@ -108,6 +107,31 @@ class DashboardScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+class _Pairs extends StatelessWidget {
+  const _Pairs({required this.children});
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      for (var i = 0; i < children.length; i += 2)
+        Padding(
+          padding: const EdgeInsets.only(bottom: Space.s3),
+          child: IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(child: children[i]),
+                const SizedBox(width: Space.s3),
+                Expanded(child: i + 1 < children.length ? children[i + 1] : const SizedBox.shrink()),
+              ],
+            ),
+          ),
+        ),
+    ],
+  );
 }
 
 class _Stat extends StatelessWidget {
@@ -131,6 +155,7 @@ class _Stat extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            mainAxisSize: MainAxisSize.min,
             children: [
               Row(
                 children: [
@@ -141,7 +166,18 @@ class _Stat extends StatelessWidget {
                   ),
                 ],
               ),
-              Text(valueText ?? '${value ?? 0}', style: theme.textTheme.headlineMedium),
+              const SizedBox(height: Space.s2),
+              Text(
+                valueText ?? '${value ?? 0}',
+                // Figtree, not the display serif: its old-style digits make "0" sit low
+                style: const TextStyle(
+                  fontFamily: bodyFont,
+                  fontSize: 28,
+                  fontWeight: FontWeight.w700,
+                  color: Palette.leaf900,
+                  fontFeatures: [FontFeature.tabularFigures(), FontFeature.liningFigures()],
+                ),
+              ),
             ],
           ),
         ),

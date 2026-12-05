@@ -206,16 +206,29 @@ class _LocationBar extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: Space.s4, vertical: Space.s3),
       decoration: BoxDecoration(color: Palette.surfaceAlt, borderRadius: BorderRadius.circular(12)),
+      // The button sits under the words, so neither gets squeezed on small phones
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.near_me_outlined, size: 20, color: Palette.leaf700),
+          const Padding(
+            padding: EdgeInsets.only(top: 2),
+            child: Icon(Icons.near_me_outlined, size: 20, color: Palette.leaf700),
+          ),
           const SizedBox(width: Space.s3),
-          Expanded(child: Text(note ?? 'Add your location to see how far each place is.', style: const TextStyle(fontSize: 14))),
-          TextButton(
-            onPressed: locating ? null : onUse,
-            child: locating
-                ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                : const Text('Use my location'),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(note ?? 'Add your location to see how far each place is.', style: const TextStyle(fontSize: 14)),
+                TextButton(
+                  onPressed: locating ? null : onUse,
+                  style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 0), minimumSize: const Size(0, 40)),
+                  child: locating
+                      ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+                      : const Text('Use my location'),
+                ),
+              ],
+            ),
           ),
         ],
       ),

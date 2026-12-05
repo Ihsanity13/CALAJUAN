@@ -105,8 +105,10 @@ class _LoginScreenState extends State<LoginScreen> {
                             : const Text('Log in'),
                       ),
                       const SizedBox(height: Space.s4),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
+                      // Wraps onto two lines on small phones with large text
+                      Wrap(
+                        alignment: WrapAlignment.center,
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
                           Text('New to Calajuan?', style: theme.textTheme.bodyMedium?.copyWith(color: Palette.muted)),
                           TextButton(
