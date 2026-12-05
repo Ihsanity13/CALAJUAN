@@ -191,6 +191,24 @@ class Destination extends Model
         });
     }
 
+    // DIRECTORY SORTING (the /places page and the mobile API).
+    // 'rating': best average first; places without reviews go last (NULLS LAST);
+    // ties: more reviews first. Then the name, always.
+    // Needs withAvg('reviews', 'rating') and withCount('reviews') on the query.
+    public const SORTS = [
+        'name' => 'Name (A to Z)',
+        'rating' => 'Highest rated',
+    ];
+
+    public function scopeDirectorySort(Builder $query, string $sort): Builder
+    {
+        if ($sort === 'rating') {
+            $query->orderByRaw('reviews_avg_rating DESC NULLS LAST')->orderByDesc('reviews_count');
+        }
+
+        return $query->orderBy('name');
+    }
+
     // RELATIONSHIP: each destination belongs to one category.
     // $destination->category gives you its category.
     public function category(): BelongsTo

@@ -17,10 +17,7 @@ use Illuminate\View\View;
 class DestinationController extends Controller
 {
     // The sort choices on /places: the value in the URL => the words shown
-    public const SORTS = [
-        'name' => 'Name (A to Z)',
-        'rating' => 'Highest rated',
-    ];
+    public const SORTS = Destination::SORTS;
 
     // How many cards per page
     private const PER_PAGE = 12;
@@ -75,14 +72,8 @@ class DestinationController extends Controller
             ->withAnyInterest($interestIds)
             ->withinBudget($budget);
 
-        if ($sort === 'rating') {
-            // Best average first; places without reviews go last (NULLS LAST).
-            // Ties: the one with more reviews wins, then the name.
-            $query->orderByRaw('reviews_avg_rating DESC NULLS LAST')
-                ->orderByDesc('reviews_count');
-        }
-
-        $places = $query->orderBy('name')
+        // Name, or best rated first (Destination::scopeDirectorySort)
+        $places = $query->directorySort($sort)
             ->paginate(self::PER_PAGE)
             ->withQueryString();   // page links keep the filters
 

@@ -13,6 +13,12 @@ class EnsureOwnerIsVerified
     public function handle(Request $request, Closure $next): Response
     {
         if (! $request->user()?->isVerifiedOwner()) {
+            // The mobile app gets an error it can act on (show the verification screen);
+            // the website sends them to the verification page
+            if ($request->is('api/*') || $request->expectsJson()) {
+                abort(403, 'Your business needs to be verified before you can manage places.');
+            }
+
             return redirect()->route('owner.verification.show');
         }
 
