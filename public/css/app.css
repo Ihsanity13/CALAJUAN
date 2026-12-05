@@ -2380,35 +2380,10 @@ a.page-step:hover {
     border-top: 1px solid var(--line);
 }
 
-/* WHY THIS PLACE: "92% match" with a small bar, then the reasons */
+/* WHY THIS PLACE: the reasons, one per line */
 .why {
     display: grid;
     gap: var(--space-2);
-}
-
-.match-score {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-    font-size: var(--text-sm);
-    font-weight: 700;
-    color: var(--leaf-700);
-    font-variant-numeric: tabular-nums;
-}
-
-.match-bar {
-    width: 56px;
-    height: 6px;
-    overflow: hidden;
-    border-radius: var(--radius-pill);
-    background: var(--leaf-050);
-}
-
-.match-bar span {
-    display: block;
-    height: 100%;
-    border-radius: inherit;
-    background: var(--leaf-500);
 }
 
 .why-list {

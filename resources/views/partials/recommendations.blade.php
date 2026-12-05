@@ -61,12 +61,9 @@
         <div class="dest-grid">
             @foreach ($recommendations as $rec)
                 <x-destination-card :destination="$rec->destination">
-                    {{-- WHY THIS PLACE: the score, then the reasons in plain words --}}
+                    {{-- WHY THIS PLACE: the reasons in plain words.
+                         (The score only decides the order; it isn't shown.) --}}
                     <div class="why">
-                        <span class="match-score">
-                            <span class="match-bar" aria-hidden="true"><span style="width: {{ $rec->score }}%"></span></span>
-                            {{ $rec->score }}% match
-                        </span>
                         <ul class="why-list" role="list" aria-label="Why we picked it">
                             <li>
                                 <x-icon name="check" size="14" />
@@ -84,7 +81,13 @@
                                     A {{ \Illuminate\Support\Str::lower($rec->destination->category->name) }}, one of your picks
                                 </li>
                             @endif
-                            @if ($rec->priceUnknown)
+                            {{-- PRICE: always shown, so visitors can see it fits their budget --}}
+                            @if ($price = $rec->destination->price())
+                                <li>
+                                    <x-icon name="tag" size="14" />
+                                    {{ $price['symbol'] === 'Free' ? 'Free to visit' : $price['symbol'] . ' · ' . $price['label'] }}
+                                </li>
+                            @else
                                 <li class="why-muted">
                                     <x-icon name="tag" size="14" />
                                     Price not listed yet

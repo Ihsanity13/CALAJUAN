@@ -252,8 +252,9 @@ class RecommendationTest extends TestCase
             ->assertOk()
             ->assertSee('Recommended for you')
             ->assertSee('Waterfall')
-            ->assertSee('% match', false)
+            ->assertDontSee('% match', false)   // the score decides the order but isn't shown
             ->assertSee('Matches Nature Walks')
+            ->assertSee('₱ · Budget-friendly')
             ->assertSee('Use my location');
     }
 
@@ -274,6 +275,18 @@ class RecommendationTest extends TestCase
         $this->actingAs($this->visitor([$this->nature]))
             ->get('/')
             ->assertSee('Nothing fits your preferences yet');
+    }
+
+    public function test_cards_show_the_price_or_say_it_isnt_listed(): void
+    {
+        $this->place('Free Park', attributes: ['price_level' => 0]);
+        $this->place('No Price', attributes: ['price_level' => null]);
+
+        // Even with no budget set, the price line is there
+        $this->actingAs($this->visitor())
+            ->get('/')
+            ->assertSee('Free to visit')
+            ->assertSee('Price not listed yet');
     }
 
     public function test_guests_owners_and_admins_dont_get_recommendations(): void

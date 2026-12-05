@@ -16,7 +16,7 @@ final readonly class Recommendation
      */
     public function __construct(
         public Destination $destination,
-        public int $score,                  // 0 to 100, shown as "92% match"
+        public int $score,                  // 0 to 100; decides the order (not shown to visitors)
         public Collection $matchedInterests,
         public ?float $distanceKm,          // null when we don't know where the visitor is
         public bool $matchesType,           // one of the visitor's preferred place types
