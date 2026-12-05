@@ -6,7 +6,8 @@
      - wide (home page): icon | reading | tips in one row
 
      States: day/night icon, with or without tips, rain chance missing,
-     and "severe" (thunderstorm) with an orange accent edge. --}}
+     and "severe" (thunderstorm) with an orange accent edge.
+     :forecast="true" adds the next 5 days in a strip at the bottom. --}}
 <section {{ $attributes->class([
             'card',
             'weather-card',
@@ -55,4 +56,39 @@
         </ul>
     @endif
   </div>
+
+  {{-- THE NEXT DAYS (home page only: <x-weather-card :forecast="true" />).
+       Each day is read out as one sentence ("Wednesday, Dec 9: Rain, high 31°, low 24°,
+       60% chance of rain"); the short visible parts are hidden from screen readers. --}}
+  @if ($days !== [])
+    <div class="weather-forecast">
+        <h3 class="weather-label" id="forecast-title">Next {{ count($days) }} days</h3>
+        <ol class="forecast-list" role="list" aria-labelledby="forecast-title">
+            @foreach ($days as $day)
+                <li class="forecast-day">
+                    <span class="sr-only">
+                        {{ $day['long_label'] }}: {{ $day['condition'] }}, high {{ $day['high'] }}°, low {{ $day['low'] }}°@if ($day['rain_chance'] !== null), {{ $day['rain_chance'] }}% chance of rain @endif
+                    </span>
+                    {{-- the full name on wide cards, the 3-letter one on narrow cards (CSS picks) --}}
+                    <span class="forecast-name" aria-hidden="true">
+                        <span class="forecast-name-full">{{ $day['label'] }}</span>
+                        <span class="forecast-name-short">{{ $day['short_label'] }}</span>
+                    </span>
+                    <span @class(['forecast-icon', 'weather-icon-' . $day['icon']]) title="{{ $day['condition'] }}">
+                        <x-icon :name="$day['icon']" size="22" />
+                    </span>
+                    <span class="forecast-temps" aria-hidden="true">
+                        <strong>{{ $day['high'] }}°</strong>
+                        <span class="forecast-low">{{ $day['low'] }}°</span>
+                    </span>
+                    @if ($day['rain_chance'] !== null)
+                        <span @class(['forecast-rain', 'is-likely' => $day['rain_chance'] >= 60]) aria-hidden="true">
+                            <x-icon name="droplet" size="12" />{{ $day['rain_chance'] }}%
+                        </span>
+                    @endif
+                </li>
+            @endforeach
+        </ol>
+    </div>
+  @endif
 </section>

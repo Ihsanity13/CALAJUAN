@@ -155,7 +155,7 @@
 @if ($recs ?? null)
 <section class="container section recs" aria-labelledby="recs-heading">
     {{-- For visitors the weather comes first, above their suggestions --}}
-    <x-weather-card class="home-weather" />
+    <x-weather-card class="home-weather" :forecast="true" />
 
     {{-- Only this part is replaced when the location arrives --}}
     <div id="for-you" data-recs-url="{{ route('recommendations') }}">
@@ -170,7 +170,7 @@
     {{-- Today's weather in Calauan. Hides itself if the weather service is down.
          (Logged-in visitors see it above their recommendations instead.) --}}
     @unless ($recs ?? null)
-        <x-weather-card class="home-weather" />
+        <x-weather-card class="home-weather" :forecast="true" />
     @endunless
 
     <div class="section-head section-head-row">

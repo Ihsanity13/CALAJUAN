@@ -2670,10 +2670,122 @@ a.page-step:hover {
     font-weight: 600;
 }
 
+/* FORECAST STRIP (home page): the next 5 days in equal columns, under a thin line.
+   Narrow cards: slim columns and short day names, so all 5 fit on a phone
+   (the row can still scroll sideways on very small screens). */
+.weather-forecast {
+    margin-top: var(--space-4);
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--line);
+}
+
+.forecast-list {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(48px, 1fr));
+    gap: var(--space-1);
+    margin: var(--space-2) 0 0;
+    padding: 0 0 var(--space-1);
+    overflow-x: auto;
+    list-style: none;
+    scrollbar-width: thin;
+}
+
+.forecast-day {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-1);
+    padding: var(--space-2) var(--space-1);
+    border-radius: var(--radius-md);
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+.forecast-name {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--ink);
+    white-space: nowrap;
+}
+
+/* the same icon colors as today's big tile, smaller */
+.forecast-icon {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-alt);
+}
+
+.forecast-temps {
+    font-size: var(--text-xs);
+    color: var(--ink);
+    white-space: nowrap;
+}
+
+/* narrow cards: "Sun"; wide cards: "Tomorrow" (see the container query below) */
+.forecast-name-full {
+    display: none;
+}
+
+.forecast-low {
+    margin-left: 2px;
+    color: var(--muted);
+}
+
+.forecast-rain {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    font-size: var(--text-xs);
+    color: var(--muted);
+}
+
+/* 60% or more: in green and bold, like the "Bring an umbrella" tip */
+.forecast-rain.is-likely {
+    color: var(--leaf-700);
+    font-weight: 700;
+}
+
 /* WIDE card (home page): tips move to the right, in the same row */
 @container (min-width: 600px) {
     .weather-body {
         grid-template-columns: auto minmax(0, 1fr) auto;
+    }
+
+    /* wide card: the days get a soft tile each and more room */
+    .forecast-list {
+        gap: var(--space-3);
+    }
+
+    .forecast-day {
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: var(--space-1) var(--space-2);
+        padding: var(--space-3);
+        background: var(--surface-alt);
+    }
+
+    .forecast-name {
+        flex-basis: 100%;
+    }
+
+    .forecast-name-full {
+        display: inline;
+    }
+
+    .forecast-name-short {
+        display: none;
+    }
+
+    .forecast-temps {
+        font-size: var(--text-sm);
+    }
+
+    .forecast-day .forecast-icon {
+        background: var(--surface);
     }
 
     .weather-tips {
