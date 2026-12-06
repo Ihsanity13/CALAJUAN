@@ -5299,6 +5299,18 @@ form:has(input[name=account_type][value=owner]:checked) .owner-fields {
     fill: currentColor;
 }
 
+.food-item-why {
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: var(--skin-text);
+}
+
+.food-pop-note {
+    margin: var(--space-2) var(--space-4) 0;
+    font-size: var(--text-sm);
+    color: var(--muted);
+}
+
 .food-item-open {
     font-size: var(--text-xs);
     font-weight: 700;

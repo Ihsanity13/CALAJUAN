@@ -186,8 +186,24 @@ class DestinationController extends Controller
             // In-app directions need a TomTom key (.env TOMTOM_API_KEY); without one,
             // the page keeps just the Google Maps button
             'directionsEnabled' => app(RouteService::class)->isConfigured(),
-            // Not a food place? The food spots within a short ride, for the "Hungry?" banner
-            'nearbyFood' => $destination->isApproved() ? $nearbyFood->near($destination) : collect(),
+            // The food pop-up: on a food place, other food that fits the visitor's
+            // preferences; on any other place, "Hungry?" and the food nearby
+            'foodBanner' => $this->foodBanner($destination, $nearbyFood),
         ]);
+    }
+
+    // null = no pop-up (a place in review, or no food around)
+    private function foodBanner(Destination $destination, NearbyFood $nearbyFood): ?array
+    {
+        if (! $destination->isApproved()) {
+            return null;
+        }
+
+        $banner = $nearbyFood->isFood($destination)
+            ? ['mode' => 'alternatives', ...$nearbyFood->alternatives($destination, auth()->user())]
+            : ['mode' => 'hungry', 'places' => $nearbyFood->near($destination), 'matched' => false,
+                'radius_km' => NearbyFood::RADIUS_KM, 'has_preferences' => false];
+
+        return $banner['places']->isEmpty() ? null : $banner;
     }
 }

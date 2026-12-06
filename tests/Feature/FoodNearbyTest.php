@@ -73,16 +73,74 @@ class FoodNearbyTest extends TestCase
         $this->get(route('destinations.show', $market))->assertDontSee('Hungry?');
     }
 
-    public function test_food_places_and_lonely_places_have_no_banner(): void
+    public function test_lonely_places_have_no_banner(): void
     {
-        $restaurant = $this->place('Isdaan', $this->restaurant, 0);
-        $this->place('Other Eatery', $this->restaurant, 0.5);
-        $this->get(route('destinations.show', $restaurant))->assertOk()->assertDontSee('Hungry?');
-
-        $lonely = $this->place('Mountain Peak', $this->landmark, 20);
-        $this->get(route('destinations.show', $lonely))
+        $peak = $this->place('Mountain Peak', $this->landmark, 20);
+        $this->get(route('destinations.show', $peak))
             ->assertOk()
             ->assertDontSee('Hungry?')
             ->assertDontSee('js/food-nearby.js');
+
+        $loneDiner = $this->place('Lone Diner', $this->restaurant, 40);
+        $this->get(route('destinations.show', $loneDiner))->assertOk()->assertDontSee('food-pop');
+    }
+
+    // ---- On a food place: other food, picked for the visitor ----
+
+    public function test_a_food_place_suggests_other_food_that_fits_the_preferences(): void
+    {
+        $cafe = Category::firstOrCreate(['name' => 'Café']);
+        $family = Interest::factory()->create(['name' => 'Family-friendly']);
+        $visitor = User::factory()->create();
+        $visitor->preference()->create(['max_price_level' => 1, 'max_distance_km' => 5]);
+        $visitor->preferredCategories()->attach($cafe);
+        $visitor->preferredInterests()->attach($family);
+
+        $isdaan = $this->place('Isdaan', $this->restaurant, 0);
+        $this->place('Kape Uno', $cafe, 1, ['price_level' => 1]);
+        $this->place('Kape Dos', $cafe, 4, ['price_level' => null]);
+        $this->place('Family Grill', $this->restaurant, 0.5, ['price_level' => 1])->interests()->attach($family);
+        $this->place('Pricey Steakhouse', $this->restaurant, 0.3, ['price_level' => 2]);
+        $this->place('Far Eatery', $this->restaurant, 6, ['price_level' => 0]);
+
+        $this->actingAs($visitor)->get(route('destinations.show', $isdaan))
+            ->assertOk()
+            ->assertSee('More food you&#039;d like', false)
+            ->assertSee('3 spots within 5 km that fit your preferences')
+            // favorite type first (nearest of those first), then what they enjoy
+            ->assertSeeInOrder(['Kape Uno', 'Kape Dos', 'Family Grill'])
+            ->assertSee('Café · Fits your budget')
+            ->assertSee('Family-friendly · Fits your budget')
+            ->assertDontSee('Pricey Steakhouse')
+            ->assertDontSee('Far Eatery')
+            ->assertDontSee('Set your preferences');
+    }
+
+    public function test_without_preferences_it_shows_the_nearest_food_and_asks_for_them(): void
+    {
+        $isdaan = $this->place('Isdaan', $this->restaurant, 0);
+        $this->place('Far Grill', $this->restaurant, 2);
+        $this->place('Near Eatery', $this->restaurant, 0.4);
+
+        $this->get(route('destinations.show', $isdaan))
+            ->assertOk()
+            ->assertSee('Other food nearby')
+            ->assertSeeInOrder(['Near Eatery', 'Far Grill'])
+            ->assertSee('Set your preferences')
+            ->assertDontSee('Hungry?');
+    }
+
+    public function test_when_nothing_fits_it_says_so_and_shows_the_nearest(): void
+    {
+        $visitor = User::factory()->create();
+        $visitor->preference()->create(['max_price_level' => 0, 'max_distance_km' => 2]);
+
+        $isdaan = $this->place('Isdaan', $this->restaurant, 0);
+        $this->place('Pricey Steakhouse', $this->restaurant, 1, ['price_level' => 2]);
+
+        $this->actingAs($visitor)->get(route('destinations.show', $isdaan))
+            ->assertSee('Other food nearby')
+            ->assertSee('Pricey Steakhouse')
+            ->assertSee('None fit your preferences, so here are the nearest.');
     }
 }
