@@ -39,6 +39,9 @@
     <div class="planner-layout">
         {{-- ================= THE FORM ================= --}}
         <form class="card planner-form" method="GET" action="{{ route('planner') }}#plan" novalidate data-planner-form>
+            @if ($savedPlan)
+                <input type="hidden" name="plan" value="{{ $savedPlan->id }}">
+            @endif
             {{-- 1. HOW TO PLAN --}}
             <fieldset class="mode-toggle planner-mode">
                 <legend class="sr-only">How should we plan?</legend>
@@ -200,6 +203,12 @@
 
         {{-- ================= THE PLAN ================= --}}
         <section class="planner-result" id="plan" aria-labelledby="plan-heading" tabindex="-1">
+            @if (session('plan_notice'))
+                <x-alert type="info" class="plan-alert">{{ session('plan_notice') }}</x-alert>
+            @endif
+            @if (session('plan_error'))
+                <x-alert type="error" class="plan-alert">{{ session('plan_error') }}</x-alert>
+            @endif
             @if (! $sent || ($sent && $errors->any()))
                 <div class="plan-empty">
                     <span class="plan-empty-icon" aria-hidden="true"><x-icon name="route" size="28" /></span>
@@ -251,7 +260,10 @@
 
                 <header class="plan-head">
                     <div>
-                        <h2 id="plan-heading">Your plan</h2>
+                        @if ($savedPlan)
+                            <p class="plan-saved-as"><x-icon name="heart" size="14" /> Saved plan</p>
+                        @endif
+                        <h2 id="plan-heading">{{ $savedPlan ? $savedPlan->title() : 'Your plan' }}</h2>
                         <p class="plan-when">
                             {{ $plan['start']->format('l, j M') }} ·
                             {{ $clock($plan['start']) }} – {{ $clock($plan['end']) }}
@@ -467,6 +479,54 @@
                 {{-- MAP: numbered pins in order (public/js/planner-map.js). The list above carries the info. --}}
                 <div class="plan-map" data-plan-map data-plan='@json($mapData)' role="img"
                      aria-label="Map of the {{ count($stops) }} stops in order"></div>
+
+                {{-- SAVE: visitors save it (or the changes to a saved one); guests log in first --}}
+                @php
+                    $planFields = [
+                        'places' => collect($stops)->map(fn ($s) => $s['place']->id)->all(),
+                        'date' => $plan['start']->toDateString(),
+                        'time' => $plan['start']->format('H:i'),
+                        'length' => (int) $form['length'],
+                        'budget' => $budget,
+                        'people' => $people,
+                        'transport' => $form['transport'],
+                    ];
+                @endphp
+                @if (auth()->user()?->role === 'user')
+                    <div class="plan-save">
+                        @if ($savedPlan)
+                            <form method="POST" action="{{ route('plans.update', $savedPlan) }}">
+                                @csrf
+                                @method('PATCH')
+                                @include('planner._plan-fields', ['fields' => $planFields])
+                                <button type="submit" class="btn btn-gold"><x-icon name="check" size="18" /> Save changes</button>
+                            </form>
+                            <form method="POST" action="{{ route('plans.store') }}">
+                                @csrf
+                                @include('planner._plan-fields', ['fields' => $planFields])
+                                <button type="submit" class="btn btn-ghost">Save as a new plan</button>
+                            </form>
+                            <a class="plan-save-link" href="{{ route('saved.plans') }}">My saved plans</a>
+                        @else
+                            <form method="POST" action="{{ route('plans.store') }}" class="plan-save-form">
+                                @csrf
+                                @include('planner._plan-fields', ['fields' => $planFields])
+                                <div class="plan-save-name">
+                                    <label for="plan-name">Name <span class="optional">(optional)</span></label>
+                                    <input type="text" id="plan-name" name="name" maxlength="80" autocomplete="off"
+                                           placeholder="{{ $plan['start']->format('D j M') }} · {{ count($stops) }} {{ count($stops) === 1 ? 'stop' : 'stops' }}">
+                                </div>
+                                <button type="submit" class="btn btn-gold"><x-icon name="heart" size="18" /> Save plan</button>
+                            </form>
+                        @endif
+                    </div>
+                @elseif (! auth()->check())
+                    <div class="plan-save">
+                        <a class="btn btn-gold" href="{{ route('planner.login', request()->query()) }}">
+                            <x-icon name="heart" size="18" /> Log in to save this plan
+                        </a>
+                    </div>
+                @endif
 
                 <div class="plan-actions">
                     <a class="btn" href="{{ $mapsUrl }}" target="_blank" rel="noopener">

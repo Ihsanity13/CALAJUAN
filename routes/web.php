@@ -23,6 +23,7 @@ use App\Http\Controllers\RecommendationController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\RouteController;
 use App\Http\Controllers\SavedPlaceController;
+use App\Http\Controllers\TripPlanController;
 use Illuminate\Support\Facades\Route;
 
 // PUBLIC: anyone can open the home page.
@@ -38,6 +39,11 @@ Route::get('/places', [PublicDestinationController::class, 'index'])->name('plac
 // PUBLIC: the trip planner. Fits places into the time and budget a visitor has.
 // Logged-in visitors get places that fit their preferences first.
 Route::get('/plan', [PlannerController::class, 'show'])->name('planner');
+
+// "Log in to save this plan": guests log in, then land back on the same plan
+Route::get('/plan/log-in-to-save', [TripPlanController::class, 'loginToSave'])
+    ->middleware('auth')
+    ->name('planner.login');
 
 // LOGGED-IN ONLY: one destination's page. Guests can only see the home page;
 // clicking a place sends them to log in ('auth' middleware), and after logging in
@@ -198,6 +204,13 @@ Route::middleware(['auth', 'role:user'])->group(function () {
     // SAVED: "Want to go" and "Been there", with search, filter, sort and notes
     Route::get('/saved', [SavedPlaceController::class, 'index'])->name('saved');
     Route::patch('/saved/{destination}', [SavedPlaceController::class, 'update'])->name('saved.update');
+
+    // SAVED TRIP PLANS (Saved > Plans). Opening one plans it again in the planner.
+    Route::get('/saved/plans', [TripPlanController::class, 'index'])->name('saved.plans');
+    Route::post('/plans', [TripPlanController::class, 'store'])->name('plans.store');
+    Route::get('/plans/{plan}', [TripPlanController::class, 'show'])->name('plans.show');
+    Route::patch('/plans/{plan}', [TripPlanController::class, 'update'])->name('plans.update');
+    Route::delete('/plans/{plan}', [TripPlanController::class, 'destroy'])->name('plans.destroy');
 
     // PREFERENCES: what they enjoy, budget and distance (for the recommendations).
     // New visitors are sent here right after signing up; "Skip for now" uses the skip route.

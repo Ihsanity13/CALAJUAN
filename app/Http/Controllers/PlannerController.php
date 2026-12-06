@@ -68,7 +68,14 @@ class PlannerController extends Controller
             }
         }
 
+        // Opened from Saved > Plans: "Save changes" updates that plan
+        $user = $request->user();
+        $savedPlan = $user?->role === 'user' && is_numeric($request->query('plan'))
+            ? $user->tripPlans()->find((int) $request->query('plan'))
+            : null;
+
         return view('planner.show', [
+            'savedPlan' => $savedPlan,
             'form' => $form,
             'sent' => $sent,
             'plan' => $plan,

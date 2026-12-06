@@ -29,7 +29,7 @@ class SavedPlaceController extends Controller
         return view('user.saved', [
             'places' => $saved->list($user, $filters),
             'filters' => $filters,
-            'counts' => $saved->counts($user),
+            'counts' => $saved->counts($user) + ['plans' => $user->tripPlans()->count()],
             'categories' => $saved->categories($user),
             // "Nearest" without a location falls back to "recent"; the page says so
             'sortIgnored' => ($filters['sort'] ?? null) === 'distance' && ! isset($filters['lat']),

@@ -133,6 +133,12 @@ class User extends Authenticatable
     // The recommendations read these.
     // ---------------------------------------------------------------
 
+    // RELATIONSHIP: trip plans they saved (Saved > Plans)
+    public function tripPlans(): HasMany
+    {
+        return $this->hasMany(TripPlan::class);
+    }
+
     // RELATIONSHIP: budget and distance (one row), or null if not set yet
     public function preference(): HasOne
     {
