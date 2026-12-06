@@ -371,8 +371,8 @@
     </div>
 </div>
 
-@if ($nearbyFood->isNotEmpty())
-    @include('partials.food-nearby', ['foods' => $nearbyFood])
+@if ($foodBanner)
+    @include('partials.food-nearby', ['banner' => $foodBanner])
 @endif
 @endsection
 
@@ -389,7 +389,7 @@
     @if ($directionsEnabled)
         <script src="{{ asset('js/directions.js') }}"></script>
     @endif
-    @if ($nearbyFood->isNotEmpty())
+    @if ($foodBanner)
         <script src="{{ asset('js/food-nearby.js') }}"></script>
     @endif
 @endpush

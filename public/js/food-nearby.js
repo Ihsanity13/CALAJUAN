@@ -1,5 +1,6 @@
 /* =====================================================================
-   "HUNGRY?" FOOD BANNER (destination page, places that aren't for food)
+   FOOD POP-UP (destination page): "Hungry?" on places that aren't for food,
+   "More food you'd like" on food places (partials/food-nearby)
    - Slides up a moment after the page opens.
    - The row of food spots scrolls by itself when it doesn't fit; it stops
      while hovered or focused, and the pause button stops it for good.
@@ -150,8 +151,8 @@
                 }
                 pop.classList.add('is-here');
                 pill.classList.add('is-here');
-                pop.querySelector('[data-food-title]').textContent = 'You\'re at ' + pop.dataset.placeName + '. Hungry?';
-                pop.querySelector('[data-food-sub]').textContent = 'Food spots near you, nearest first';
+                pop.querySelector('[data-food-title]').textContent = pop.dataset.hereTitle;
+                pop.querySelector('[data-food-sub]').textContent = pop.dataset.hereSub;
             }, function () { /* no fix: keep the general wording */ }, { maximumAge: 120000, timeout: 10000 });
         }).catch(function () { /* older browsers */ });
     }
