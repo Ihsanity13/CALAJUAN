@@ -8,6 +8,7 @@ use App\Services\TripPlanner;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\ViewErrorBag;
 use Illuminate\Validation\Rule;
@@ -60,7 +61,10 @@ class PlannerController extends Controller
                 // Shown next to the fields, without a redirect (this page is a GET)
                 view()->share('errors', (new ViewErrorBag)->put('default', $validator->errors()));
             } else {
-                $plan = $planner->plan($this->options($validator->validated()), $request->user());
+                // Real roads from TomTom (one request a plan), up to 20 plans a minute per
+                // visitor like the place page's directions; after that, estimated rides
+                $roads = RateLimiter::attempt('plan-roads:' . $request->ip(), 20, fn () => true);
+                $plan = $planner->plan($this->options($validator->validated()), $request->user(), $roads);
             }
         }
 

@@ -225,7 +225,11 @@
         }).addTo(map);
     });
 
-    if (line.length > 1) {
+    // The road route when there is one (solid; the pins stay on top); else straight dashes
+    if (data.line && data.line.length > 1) {
+        map.fitBounds(L.latLngBounds(data.line.concat(line)), { padding: [36, 36], maxZoom: 16 });
+        L.polyline(data.line, { color: '#3f633b', weight: 5, opacity: 0.85 }).addTo(map);
+    } else if (line.length > 1) {
         L.polyline(line, { color: '#3f633b', weight: 3, opacity: 0.8, dashArray: '6 8' }).addTo(map);
         map.fitBounds(L.latLngBounds(line), { padding: [36, 36], maxZoom: 16 });
     } else {

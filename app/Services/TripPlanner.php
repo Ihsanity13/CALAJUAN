@@ -25,6 +25,12 @@ use Illuminate\Support\Collection;
 // usual speed. Visit lengths and costs come from VisitEstimate.
 final class TripPlanner
 {
+    public function __construct(private readonly RouteService $routes) {}
+
+    // Estimated rides are multiplied by this: how much slower (or faster) the real
+    // roads of this trip were than the estimate, so swaps are judged like the plan
+    private float $travelScale = 1.0;
+
     // Kinds of stops for "Build it for me". Place types as the admins named them.
     public const KINDS = [
         'meal' => ['label' => 'A meal', 'hint' => 'Restaurants', 'icon' => 'utensils', 'types' => ['Restaurant']],
@@ -101,9 +107,10 @@ final class TripPlanner
      *     problems: int, skips: list<array<string, mixed>>, kinds: ?list<string>
      * }|null  null: nothing to plan (no places found)
      */
-    public function plan(TripOptions $options, ?User $user = null): ?array
+    public function plan(TripOptions $options, ?User $user = null, bool $roads = true): ?array
     {
         $this->load($user);
+        $this->travelScale = 1.0;
 
         if ($options->mode === 'build') {
             [$places, $kinds, $missing] = $this->build($options);
@@ -117,13 +124,61 @@ final class TripPlanner
             return null;
         }
 
-        $plan = $this->simulate($places, $options);
+        // The places and order were chosen with quick estimates; now the real roads.
+        // One TomTom request for the whole trip. Without it (no key, TomTom down,
+        // too many plans), the estimates stay.
+        $estimated = $this->simulate($places, $options);
+        $road = $roads ? $this->roadLegs($places, $options) : null;
+        $plan = $road ? $this->simulate($places, $options, $road['legs']) : $estimated;
+        if ($road && $estimated['travel_minutes'] > 0) {
+            $this->travelScale = max(0.5, min(3.0, $plan['travel_minutes'] / $estimated['travel_minutes']));
+            $estimated = $this->simulate($places, $options);
+        }
+        $plan['road'] = $road ? ['points' => $road['points'], 'traffic_delay_minutes' => $road['traffic_delay_minutes']] : null;
         $plan['missing'] = $missing;
         $plan['kinds'] = $kinds;
 
-        $this->suggest($plan, $places, $kinds, $options);
+        // Swaps are worked out with the estimates (it would take a request each),
+        // compared with this plan estimated the same way
+        if ($plan['problems'] > 0) {
+            $this->suggest($plan, $estimated, $places, $kinds, $options);
+        }
 
         return $plan;
+    }
+
+    /**
+     * The ride to each stop by road, from TomTom, keyed by stop number (no ride to
+     * the first stop without a starting point). null: no road route.
+     *
+     * @return array{legs: array<int, array{km: float, minutes: int, fare: int}>, points: list<array{0: float, 1: float}>, traffic_delay_minutes: int}|null
+     */
+    private function roadLegs(array $places, TripOptions $options): ?array
+    {
+        $stops = array_map(fn (Destination $p) => [(float) $p->latitude, (float) $p->longitude], $places);
+        if ($options->hasOrigin()) {
+            array_unshift($stops, [$options->lat, $options->lng]);
+        }
+        if (count($stops) < 2) {
+            return null;
+        }
+
+        $route = $this->routes->trip($stops, $options->transport === 'walk' ? 'walk' : 'car', $options->start);
+        $firstStop = $options->hasOrigin() ? 0 : 1;
+        if (! $route['ok'] || count($route['legs']) !== count($stops) - 1) {
+            return null;
+        }
+
+        $legs = [];
+        foreach ($route['legs'] as $i => $leg) {
+            $legs[$i + $firstStop] = $this->rideFor($leg['distance_m'] / 1000, $leg['duration_s'] / 60, $options);
+        }
+
+        return [
+            'legs' => $legs,
+            'points' => $route['points'],
+            'traffic_delay_minutes' => (int) round(array_sum(array_column($route['legs'], 'traffic_delay_s')) / 60),
+        ];
     }
 
     // ---- Choosing places ----
@@ -279,7 +334,7 @@ final class TripPlanner
     // ---- Timing and costs ----
 
     /** The trip, stop by stop, with its totals. See plan() for the shape. */
-    private function simulate(array $places, TripOptions $options): array
+    private function simulate(array $places, TripOptions $options, ?array $roadLegs = null): array
     {
         $time = $options->start;
         $from = $options->hasOrigin() ? [$options->lat, $options->lng] : null;
@@ -288,8 +343,8 @@ final class TripPlanner
         $fares = 0;
         [$costMin, $costMax, $costTypical, $unknown] = [0, 0, 0, false];
 
-        foreach ($places as $place) {
-            $leg = $from ? $this->leg($from, $place, $options) : null;
+        foreach ($places as $n => $place) {
+            $leg = $from ? ($roadLegs[$n] ?? $this->leg($from, $place, $options)) : null;
             if ($leg) {
                 $time = $time->addMinutes($leg['minutes']);
                 $travel += $leg['minutes'];
@@ -382,15 +437,36 @@ final class TripPlanner
     }
 
     /** @return array{km: float, minutes: int, fare: int} the ride from a point to a place */
+    // An estimated ride: the straight line, stretched for the roads
     private function leg(array $from, Destination $place, TripOptions $options): array
     {
-        $transport = self::TRANSPORT[$options->transport];
         $km = RecommendationService::distanceKm($from[0], $from[1], (float) $place->latitude, (float) $place->longitude) * self::ROAD_FACTOR;
+
+        return $this->rideFor($km, null, $options);
+    }
+
+    /**
+     * A ride of $km. $roadMinutes: TomTom's time by car or on foot (null = estimate it).
+     * A tricycle is slower than a car: TomTom's car time, or the tricycle's usual
+     * speed if that's slower, plus the wait for one.
+     *
+     * @return array{km: float, minutes: int, fare: int}
+     */
+    private function rideFor(float $km, ?float $roadMinutes, TripOptions $options): array
+    {
+        $transport = self::TRANSPORT[$options->transport];
 
         // Next door: just walk over, whatever the transport
         if ($km < 0.2) {
             return ['km' => round($km, 1), 'minutes' => max(1, (int) ceil($km / 4.5 * 60)), 'fare' => 0];
         }
+
+        $usual = $km / $transport['kmh'] * 60;
+        $minutes = match (true) {
+            $roadMinutes === null => $usual * $this->travelScale,
+            $options->transport === 'tricycle' => max($roadMinutes, $usual),
+            default => $roadMinutes,
+        };
 
         $fare = $options->transport === 'tricycle'
             ? (int) ceil($options->people / self::RIDERS_PER_TRICYCLE)
@@ -399,7 +475,7 @@ final class TripPlanner
 
         return [
             'km' => round($km, 1),
-            'minutes' => (int) ceil($km / $transport['kmh'] * 60) + $transport['wait'],
+            'minutes' => (int) ceil($minutes) + $transport['wait'],
             'fare' => $fare,
         ];
     }
@@ -442,13 +518,9 @@ final class TripPlanner
      * Fills in each stop's 'swaps' (other places of the same kind that make the plan fit
      * better) and the plan's 'skips' (stops to leave out when it's over the time or budget).
      */
-    private function suggest(array &$plan, array $places, ?array $kinds, TripOptions $options): void
+    private function suggest(array &$plan, array $estimated, array $places, ?array $kinds, TripOptions $options): void
     {
-        if ($plan['problems'] === 0) {
-            return;
-        }
-
-        $current = $this->rank($plan);
+        $current = $this->rank($estimated);
         $inPlan = array_map(fn (Destination $p) => $p->id, $places);
 
         foreach ($places as $i => $place) {
@@ -480,7 +552,7 @@ final class TripPlanner
             $plan['stops'][$i]['swaps'] = array_map(fn ($swap) => [
                 'place' => $swap['place'],
                 'place_ids' => array_map(fn (Destination $p) => $p->id, $swap['swapped']),
-                'why' => $this->why($plan, $swap['result'], $i),
+                'why' => $this->why($estimated, $swap['result'], $i),
             ], array_slice($better, 0, 2));
         }
 
@@ -497,8 +569,8 @@ final class TripPlanner
                         'place' => $place,
                         'place_ids' => array_map(fn (Destination $p) => $p->id, $without),
                         'kinds' => $kinds === null ? null : array_values(array_diff_key($kinds, [$i => true])),
-                        'saves_minutes' => $plan['used_minutes'] - $result['used_minutes'],
-                        'saves_pesos' => $plan['cost_typical'] - $result['cost_typical'],
+                        'saves_minutes' => $estimated['used_minutes'] - $result['used_minutes'],
+                        'saves_pesos' => $estimated['cost_typical'] - $result['cost_typical'],
                         'rank' => [...$this->rank($result), ($this->liking[$place->id] ?? 0)],
                     ];
                 }

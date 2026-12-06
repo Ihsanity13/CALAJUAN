@@ -236,7 +236,10 @@
                         . ($points->count() > 2 || ($form['lat'] && $points->count() > 1) ? '&waypoints=' . urlencode($points->slice($form['lat'] ? 0 : 1, -1)->implode('|')) : '')
                         . '&travelmode=' . ($form['transport'] === 'walk' ? 'walking' : 'driving');
 
+                    $road = $plan['road'];
                     $mapData = [
+                        // The real road line when TomTom gave one; else straight lines between the pins
+                        'line' => $road['points'] ?? null,
                         'origin' => $form['lat'] ? [(float) $form['lat'], (float) $form['lng']] : null,
                         'stops' => collect($stops)->map(fn ($s) => [
                             'lat' => (float) $s['place']->latitude,
@@ -479,8 +482,17 @@
                 </div>
 
                 <p class="plan-small">
-                    Costs and times are estimates{{ $people > 1 ? ' for ' . $people . ' people' : '' }}. “About” means the place hasn't listed its usual spend, so we guessed from its type.
-                    Travel is worked out from the distance{{ $form['transport'] === 'tricycle' ? ', with rough special-trip fares' : '' }}{{ $form['transport'] === 'car' ? '. Fuel and parking aren\'t counted' : '' }}{{ $form['lat'] ? '' : '. The ride to the first stop isn\'t counted' }}.
+                    Costs are estimates{{ $people > 1 ? ' for ' . $people . ' people' : '' }}. “About” means the place hasn't listed its usual spend or visit length, so we guessed from its type.
+                    @if ($road)
+                        Rides follow the roads{{ $form['transport'] === 'car' ? ', with the usual traffic for that time' : '' }}{{ $form['transport'] === 'tricycle' ? ", at a tricycle's pace, with rough special-trip fares" : '' }}.
+                        @if ($form['transport'] !== 'walk' && $road['traffic_delay_minutes'] > 0)
+                            That includes about {{ $minutes($road['traffic_delay_minutes']) }} of traffic.
+                        @endif
+                    @else
+                        Rides are worked out from the distance{{ $form['transport'] === 'tricycle' ? ', with rough special-trip fares' : '' }}, so they're rough.
+                    @endif
+                    {{ $form['transport'] === 'car' ? "Fuel and parking aren't counted." : '' }}
+                    {{ $form['lat'] ? '' : "The ride to the first stop isn't counted." }}
                 </p>
             @endif
         </section>

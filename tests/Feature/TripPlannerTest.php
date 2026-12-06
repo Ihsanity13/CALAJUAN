@@ -10,6 +10,8 @@ use App\Services\TripOptions;
 use App\Services\TripPlanner;
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
 // THE TRIP PLANNER: stops fitted into a visitor's time and budget, with the
@@ -25,6 +27,8 @@ class TripPlannerTest extends TestCase
     {
         parent::setUp();
         $this->travelTo(CarbonImmutable::parse('2026-12-10 09:00', Destination::TIMEZONE));
+        // No TomTom unless a test sets it up: rides are estimated
+        config(['services.tomtom.key' => null]);
     }
 
     // ~0.009 degrees of latitude is about 1 km
@@ -200,6 +204,70 @@ class TripPlannerTest extends TestCase
 
         $this->assertSame(['Old Landmark'], $this->names($plan));
         $this->assertTrue($plan['stops'][0]['liked']);
+    }
+
+    // ---- Real roads (TomTom) ----
+
+    private function tomtomRoute(array $legs): array
+    {
+        return ['routes' => [[
+            'summary' => ['lengthInMeters' => array_sum(array_column($legs, 0)), 'travelTimeInSeconds' => array_sum(array_column($legs, 1))],
+            'legs' => array_map(fn ($leg) => [
+                'summary' => ['lengthInMeters' => $leg[0], 'travelTimeInSeconds' => $leg[1], 'trafficDelayInSeconds' => $leg[2] ?? 0],
+                'points' => [['latitude' => 14.15, 'longitude' => 121.30], ['latitude' => 14.16, 'longitude' => 121.31]],
+            ], $legs),
+        ]]];
+    }
+
+    public function test_rides_follow_the_real_roads_in_one_request(): void
+    {
+        config(['services.tomtom.key' => 'test-key']);
+        Http::fake(['api.tomtom.com/*' => Http::response($this->tomtomRoute([[2500, 300], [6000, 900, 120]]))]);
+        $grill = $this->place('Grill', 'Restaurant', 0);
+        $cafe = $this->place('Cafe', 'Café', 1);
+
+        $plan = app(TripPlanner::class)->plan($this->trip([
+            'placeIds' => [$grill->id, $cafe->id], 'keepOrder' => true, 'lat' => 14.14, 'lng' => 121.30,
+        ]));
+
+        // From where they are to the grill, then on to the café: TomTom's distances and times
+        $this->assertSame([2.5, 5], [$plan['stops'][0]['leg']['km'], $plan['stops'][0]['leg']['minutes']]);
+        $this->assertSame([6.0, 15], [$plan['stops'][1]['leg']['km'], $plan['stops'][1]['leg']['minutes']]);
+        $this->assertSame(2, $plan['road']['traffic_delay_minutes']);
+        $this->assertCount(4, $plan['road']['points']);
+
+        Http::assertSentCount(1);
+        Http::assertSent(fn (Request $request) => str_contains($request->url(), '14.14,121.3:14.15,121.3:14.159,121.3')
+            && $request['travelMode'] === 'car'
+            && str_starts_with($request['departAt'], '2026-12-12T10:00'));
+    }
+
+    public function test_a_tricycle_is_never_faster_than_its_usual_pace(): void
+    {
+        config(['services.tomtom.key' => 'test-key']);
+        // 6 km in 6 minutes by car; a tricycle at 20 km/h takes 18, plus 5 to find one
+        Http::fake(['api.tomtom.com/*' => Http::response($this->tomtomRoute([[6000, 360]]))]);
+        $grill = $this->place('Grill', 'Restaurant', 0);
+        $cafe = $this->place('Cafe', 'Café', 1);
+
+        $plan = app(TripPlanner::class)->plan($this->trip(['placeIds' => [$grill->id, $cafe->id], 'keepOrder' => true, 'transport' => 'tricycle']));
+
+        $this->assertSame(23, $plan['stops'][1]['leg']['minutes']);
+        // ₱50 for 2 km + ₱10 x 4 more km
+        $this->assertSame(90, $plan['stops'][1]['leg']['fare']);
+    }
+
+    public function test_without_tomtom_the_rides_are_estimated(): void
+    {
+        config(['services.tomtom.key' => 'test-key']);
+        Http::fake(['api.tomtom.com/*' => Http::response([], 500)]);
+        $grill = $this->place('Grill', 'Restaurant', 0);
+        $cafe = $this->place('Cafe', 'Café', 3);
+
+        $plan = app(TripPlanner::class)->plan($this->trip(['placeIds' => [$grill->id, $cafe->id], 'keepOrder' => true]));
+
+        $this->assertNull($plan['road']);
+        $this->assertSame(8, $plan['stops'][1]['leg']['minutes']);
     }
 
     // ---- The page ----
