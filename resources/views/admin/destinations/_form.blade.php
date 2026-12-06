@@ -113,6 +113,32 @@
              hint="e.g. Entrance ₱50 per adult, cottages from ₱500" />
 </div>
 
+{{-- TRIP PLANNER: what one person usually spends and how long a visit takes.
+     Left empty, the planner guesses from the type and price level. --}}
+<fieldset class="field trip-fieldset">
+    <legend class="field-label">For the trip planner <span class="optional">(optional)</span></legend>
+    <p class="field-hint">The trip planner uses these to fit visits into a visitor's time and budget. Leave them empty and it makes a rough guess.</p>
+    <div class="form-row">
+        <x-input name="spend_min" label="Usual spend per person, from (₱)" inputmode="numeric" maxlength="7" autocomplete="off"
+                 :value="old('spend_min', $destination->spend_min ?? '')" hint="e.g. 150. Enter 0 if it's free." />
+        <x-input name="spend_max" label="Up to (₱)" inputmode="numeric" maxlength="7" autocomplete="off"
+                 :value="old('spend_max', $destination->spend_max ?? '')" hint="e.g. 300. Leave empty for one fixed amount." />
+    </div>
+    <div class="field">
+        <label for="visit_minutes">Usual visit length</label>
+        <select id="visit_minutes" name="visit_minutes"
+                @error('visit_minutes') aria-invalid="true" aria-describedby="visit_minutes-error" @enderror>
+            <option value="">Not set</option>
+            @foreach (\App\Models\Destination::VISIT_LENGTHS as $minutes => $length)
+                <option value="{{ $minutes }}" @selected((string) old('visit_minutes', $destination->visit_minutes ?? '') === (string) $minutes)>{{ $length }}</option>
+            @endforeach
+        </select>
+        @error('visit_minutes')
+            <p class="field-error" id="visit_minutes-error"><x-icon name="alert" size="16" /> {{ $message }}</p>
+        @enderror
+    </div>
+</fieldset>
+
 {{-- CONTACT DETAILS --}}
 <div class="form-row">
     <x-input name="phone" label="Phone" type="tel" optional maxlength="30" autocomplete="off"

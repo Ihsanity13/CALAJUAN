@@ -52,6 +52,14 @@
                         @if ($destination->price_note) · {{ $destination->price_note }} @endif
                     </dd>
                 </div>
+                <div>
+                    <dt>Usual spend</dt>
+                    <dd>{{ $destination->spendLabel() ? $destination->spendLabel() . ' per person' : '—' }}</dd>
+                </div>
+                <div>
+                    <dt>Usual visit</dt>
+                    <dd>{{ $destination->visit_minutes ? \App\Models\Destination::formatMinutes($destination->visit_minutes) : '—' }}</dd>
+                </div>
                 <div><dt>Phone</dt><dd>{{ $destination->phone ?: '—' }}</dd></div>
                 <div><dt>Email</dt><dd>{{ $destination->email ?: '—' }}</dd></div>
                 <div><dt>Website</dt><dd>{{ $destination->website ?: '—' }}</dd></div>

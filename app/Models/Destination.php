@@ -30,6 +30,19 @@ class Destination extends Model
 
     // PRICE LEVELS: the number is saved (so the budget filter can compare them),
     // the symbol and words are shown.
+    // How long a visit usually takes (minutes => words), for the place form's list
+    public const VISIT_LENGTHS = [
+        15 => '15 minutes',
+        30 => '30 minutes',
+        45 => '45 minutes',
+        60 => '1 hour',
+        90 => '1½ hours',
+        120 => '2 hours',
+        180 => '3 hours',
+        240 => '4 hours (half a day)',
+        480 => '8 hours (a whole day)',
+    ];
+
     public const PRICE_LEVELS = [
         0 => ['symbol' => 'Free', 'label' => 'Free'],
         1 => ['symbol' => '₱', 'label' => 'Budget-friendly'],
@@ -63,6 +76,10 @@ class Destination extends Model
         'facebook',
         'price_level',
         'price_note',
+        // For the trip planner: usual spend per person (pesos) and visit length
+        'spend_min',
+        'spend_max',
+        'visit_minutes',
     ];
 
     // CASTS: convert database values into proper PHP types when reading.
@@ -74,6 +91,9 @@ class Destination extends Model
             'is_hot' => 'boolean',
             'is_new' => 'boolean',
             'price_level' => 'integer',
+            'spend_min' => 'integer',
+            'spend_max' => 'integer',
+            'visit_minutes' => 'integer',
             'reviewed_at' => 'datetime',
             'latitude' => 'decimal:7',
             'longitude' => 'decimal:7',
@@ -307,6 +327,36 @@ class Destination extends Model
     public function price(): ?array
     {
         return self::PRICE_LEVELS[$this->price_level] ?? null;
+    }
+
+    // "₱150–300", "₱200", "Free", or null when not entered
+    public function spendLabel(): ?string
+    {
+        return self::formatSpend($this->spend_min, $this->spend_max);
+    }
+
+    public static function formatSpend(?int $min, ?int $max): ?string
+    {
+        if ($min === null && $max === null) {
+            return null;
+        }
+        [$min, $max] = [$min ?? $max, $max ?? $min];
+        if ($max === 0) {
+            return 'Free';
+        }
+
+        return $min === $max
+            ? '₱' . number_format($min)
+            : '₱' . number_format($min) . '–' . number_format($max);
+    }
+
+    // 90 => "1 hr 30 min", 45 => "45 min"
+    public static function formatMinutes(int $minutes): string
+    {
+        $hours = intdiv($minutes, 60);
+        $rest = $minutes % 60;
+
+        return trim(($hours ? $hours . ' hr ' : '') . ($rest ? $rest . ' min' : ''));
     }
 
     // Replace all opening hours with the given ones.

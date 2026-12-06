@@ -125,7 +125,12 @@
                     </ul>
                 @endif
 
-                @if ($price || $destination->price_note)
+                @php
+                    // What the place itself entered for the trip planner (guesses aren't shown here)
+                    $spend = $destination->spendLabel();
+                    $visit = $destination->visit_minutes ? \App\Models\Destination::formatMinutes($destination->visit_minutes) : null;
+                @endphp
+                @if ($price || $destination->price_note || $spend || $visit)
                     <h3 class="detail-subhead">Prices</h3>
                     <p class="price-line">
                         @if ($price)
@@ -138,6 +143,19 @@
                             {{ $destination->price_note }}
                         @endif
                     </p>
+                    @if ($spend || $visit)
+                        <p class="price-line">
+                            @if ($spend)
+                                {{ $spend === 'Free' ? 'Usually free' : "Usually $spend per person" }}
+                            @endif
+                            @if ($spend && $visit)
+                                <span aria-hidden="true">·</span>
+                            @endif
+                            @if ($visit)
+                                {{ $spend ? 'most visits' : 'Most visits' }} take about {{ $visit }}
+                            @endif
+                        </p>
+                    @endif
                 @endif
             </section>
 
