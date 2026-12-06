@@ -10,7 +10,8 @@
 @php
     $foods = $banner['places'];
     $count = $foods->count();
-    $radius = rtrim(rtrim(number_format($banner['radius_km'], 1), '0'), '.');
+    // null radius: the visitor chose "Any distance"
+    $within = $banner['radius_km'] === null ? '' : ' within ' . rtrim(rtrim(number_format($banner['radius_km'], 1), '0'), '.') . ' km';
     $away = fn (float $km) => $km < 1 ? max(10, round($km * 1000, -1)) . ' m' : number_format($km, 1) . ' km';
     $spots = $count === 1 ? 'A food spot' : "$count food spots";
     $name = $destination->name;
@@ -18,15 +19,15 @@
     // [title, line under it, title when they're there, line when they're there]
     [$title, $sub, $hereTitle, $hereSub] = match (true) {
         $banner['mode'] === 'hungry' => [
-            'Hungry?', "$spots within $radius km of $name",
+            'Hungry?', "$spots$within of $name",
             "You're at $name. Hungry?", 'Food spots near you, nearest first',
         ],
         $banner['matched'] => [
-            'More food you\'d like', ($count === 1 ? 'A spot' : "$count spots") . " within $radius km that fit your preferences",
+            'More food you\'d like', $count === 1 ? "A spot$within that fits your preferences" : "$count spots$within that fit your preferences",
             "You're at $name. Want other options?", 'Picked for you, near you',
         ],
         default => [
-            'Other food nearby', "$spots within $radius km of $name",
+            'Other food nearby', "$spots$within of $name",
             "You're at $name. Other food nearby", 'Nearest first',
         ],
     };

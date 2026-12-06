@@ -116,6 +116,20 @@ class FoodNearbyTest extends TestCase
             ->assertDontSee('Set your preferences');
     }
 
+    public function test_any_distance_means_no_limit(): void
+    {
+        $visitor = User::factory()->create();
+        $visitor->preference()->create(['max_price_level' => null, 'max_distance_km' => null]);
+
+        $isdaan = $this->place('Isdaan', $this->restaurant, 0);
+        $this->place('Night Market', $this->restaurant, 3.3);
+
+        $this->actingAs($visitor)->get(route('destinations.show', $isdaan))
+            ->assertSee('More food you&#039;d like', false)
+            ->assertSee('A spot that fits your preferences')
+            ->assertSee('Night Market');
+    }
+
     public function test_without_preferences_it_shows_the_nearest_food_and_asks_for_them(): void
     {
         $isdaan = $this->place('Isdaan', $this->restaurant, 0);

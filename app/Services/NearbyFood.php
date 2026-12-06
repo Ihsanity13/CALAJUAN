@@ -58,7 +58,9 @@ class NearbyFood
      * ->match_reasons ("Café", "Family-friendly", "Fits your budget").
      * matched = false: no preferences, or nothing fits; the nearest food instead.
      *
-     * @return array{places: Collection<int, Destination>, matched: bool, radius_km: float, has_preferences: bool}
+     * radius_km = null: they chose "Any distance" (no limit, the nearest still first).
+     *
+     * @return array{places: Collection<int, Destination>, matched: bool, radius_km: ?float, has_preferences: bool}
      */
     public function alternatives(Destination $food, ?User $user): array
     {
@@ -70,7 +72,8 @@ class NearbyFood
         $preference = $user?->role === 'user' ? $user->preference : null;
 
         if ($preference) {
-            $radius = (float) ($preference->max_distance_km ?? self::RADIUS_KM);
+            // "Any distance" means no limit
+            $radius = $preference->max_distance_km !== null ? (float) $preference->max_distance_km : null;
             $budget = $preference->max_price_level;
             $typeIds = $user->preferredCategories->pluck('id');
             // "Food" itself says nothing here: every food spot has it
@@ -108,8 +111,8 @@ class NearbyFood
         ];
     }
 
-    // The live food spots within $radiusKm of a place (not the place itself), nearest first
-    private function foodAround(Destination $place, float $radiusKm): Collection
+    // The live food spots within $radiusKm of a place (null = any distance; not the place itself), nearest first
+    private function foodAround(Destination $place, ?float $radiusKm): Collection
     {
         if ($place->latitude === null || $place->longitude === null) {
             return collect();
@@ -133,7 +136,7 @@ class NearbyFood
                 $food->distance_km = RecommendationService::distanceKm($lat, $lng, (float) $food->latitude, (float) $food->longitude);
                 $food->open_now = $food->isOpenAt();
             })
-            ->filter(fn (Destination $food) => $food->distance_km <= $radiusKm)
+            ->filter(fn (Destination $food) => $radiusKm === null || $food->distance_km <= $radiusKm)
             ->sortBy('distance_km')
             ->values();
     }
