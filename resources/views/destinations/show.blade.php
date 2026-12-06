@@ -370,6 +370,10 @@
         </aside>
     </div>
 </div>
+
+@if ($nearbyFood->isNotEmpty())
+    @include('partials.food-nearby', ['foods' => $nearbyFood])
+@endif
 @endsection
 
 {{-- Leaflet from its official CDN, same version and fingerprints as the admin map picker --}}
@@ -384,5 +388,8 @@
     <script src="{{ asset('js/map-view.js') }}"></script>
     @if ($directionsEnabled)
         <script src="{{ asset('js/directions.js') }}"></script>
+    @endif
+    @if ($nearbyFood->isNotEmpty())
+        <script src="{{ asset('js/food-nearby.js') }}"></script>
     @endif
 @endpush

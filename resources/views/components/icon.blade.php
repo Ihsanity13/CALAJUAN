@@ -154,6 +154,15 @@
         @case('note')
             <path d="M5 4h14v10l-6 6H5z" /><path d="M13 20v-6h6" /><path d="M8.5 8.5h7M8.5 12h4" />
             @break
+        @case('utensils')
+            <path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10" /><path d="M17 21V3c-2.2 1.2-3.5 3.6-3.5 6.5V13H17" />
+            @break
+        @case('pause')
+            <path d="M9 5v14M15 5v14" />
+            @break
+        @case('play')
+            <path d="M8 5l11 7-11 7z" />
+            @break
         @case('lock')
             <rect x="5" y="10.5" width="14" height="9.5" rx="2" /><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" />
             @break

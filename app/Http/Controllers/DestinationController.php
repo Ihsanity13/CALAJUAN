@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\Destination;
 use App\Models\Interest;
+use App\Services\NearbyFood;
 use App\Services\RouteService;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
@@ -141,7 +142,7 @@ class DestinationController extends Controller
 
     // Show one destination: photos, details, map and reviews.
     // If the id in the URL doesn't exist, route model binding already answered 404.
-    public function show(Destination $destination): View
+    public function show(Destination $destination, NearbyFood $nearbyFood): View
     {
         // A place that isn't approved yet acts as if it doesn't exist (404),
         // except for its owner and the admins, who see a preview (DestinationPolicy::view).
@@ -185,6 +186,8 @@ class DestinationController extends Controller
             // In-app directions need a TomTom key (.env TOMTOM_API_KEY); without one,
             // the page keeps just the Google Maps button
             'directionsEnabled' => app(RouteService::class)->isConfigured(),
+            // Not a food place? The food spots within a short ride, for the "Hungry?" banner
+            'nearbyFood' => $destination->isApproved() ? $nearbyFood->near($destination) : collect(),
         ]);
     }
 }

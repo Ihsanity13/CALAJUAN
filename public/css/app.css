@@ -5091,3 +5091,290 @@ form:has(input[name=account_type][value=owner]:checked) .owner-fields {
         transform: none;
     }
 }
+
+/* =====================================================================
+   "HUNGRY?" FOOD BANNER (partials/food-nearby, js/food-nearby.js)
+   Bottom right on wide screens; above the tab bar on phones.
+   ===================================================================== */
+.food-pop[hidden],
+.food-pill[hidden],
+.food-pop-btn[hidden],
+.food-pop .icon[hidden] {
+    display: none !important;
+}
+
+.food-pop {
+    position: fixed;
+    z-index: 40;
+    right: var(--space-5);
+    bottom: var(--space-5);
+    width: min(420px, calc(100vw - 2 * var(--space-5)));
+    padding: var(--space-4) 0 var(--space-4);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-top: 4px solid var(--fruit-500);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-2);
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 250ms var(--ease), transform 250ms var(--ease);
+}
+
+.food-pop.is-open {
+    opacity: 1;
+    transform: none;
+}
+
+/* At the place: a warmer edge */
+.food-pop.is-here {
+    border-top-color: var(--fruit-700);
+}
+
+.food-pop-head {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    padding-inline: var(--space-4) var(--space-2);
+}
+
+.food-pop-icon {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--fruit-100);
+    color: var(--skin);
+}
+
+.food-pop-heading {
+    flex: 1;
+    min-width: 0;
+}
+
+.food-pop-title {
+    margin: 0;
+    font-size: var(--text-lg);
+    line-height: 1.25;
+}
+
+.food-pop-sub {
+    margin: 2px 0 0;
+    font-size: var(--text-sm);
+    color: var(--muted);
+}
+
+.food-pop-btn {
+    display: inline-grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: var(--touch);
+    height: var(--touch);
+    margin-top: -6px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+}
+
+.food-pop-btn:hover {
+    background: var(--leaf-050);
+    color: var(--ink);
+}
+
+/* The row: swipe or Tab through it; it moves by itself when it doesn't fit */
+.food-pop-viewport {
+    margin-top: var(--space-3);
+    overflow-x: auto;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+}
+
+.food-pop-viewport::-webkit-scrollbar {
+    display: none;
+}
+
+.food-pop-track {
+    display: flex;
+    gap: var(--space-3);
+    width: max-content;
+    margin: 0;
+    padding: 2px var(--space-4) 4px;
+    list-style: none;
+}
+
+.food-pop.is-moving .food-pop-viewport {
+    overflow: hidden;
+    /* the row fades in and out at the edges */
+    mask-image: linear-gradient(90deg, transparent, #000 var(--space-4), #000 calc(100% - var(--space-4)), transparent);
+}
+
+.food-pop.is-moving .food-pop-track {
+    /* no side padding: then half the row is exactly one copy plus one gap */
+    padding-inline: 0;
+    animation: food-loop var(--food-loop, 24s) linear infinite;
+}
+
+.food-pop.is-moving .food-pop-viewport:hover .food-pop-track,
+.food-pop.is-moving .food-pop-viewport:focus-within .food-pop-track,
+.food-pop.is-paused .food-pop-track {
+    animation-play-state: paused;
+}
+
+/* Two identical copies, so moving by half loops back to the start seamlessly */
+@keyframes food-loop {
+    to {
+        transform: translateX(calc(-50% - var(--space-3) / 2));
+    }
+}
+
+.food-item {
+    width: 160px;
+    flex-shrink: 0;
+}
+
+.food-item-link {
+    display: grid;
+    gap: 2px;
+    height: 100%;
+    padding: 0 0 var(--space-1);
+    border-radius: var(--radius-md);
+    color: inherit;
+    text-decoration: none;
+}
+
+.food-item-link:hover .food-item-name {
+    color: var(--leaf-700);
+    text-decoration: underline;
+}
+
+.food-item-photo {
+    display: grid;
+    place-items: center;
+    height: 96px;
+    margin-bottom: var(--space-1);
+    overflow: hidden;
+    border-radius: var(--radius-md);
+    background: linear-gradient(135deg, var(--leaf-050), var(--fruit-100));
+    color: var(--leaf-500);
+}
+
+.food-item-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.food-item-name {
+    display: -webkit-box;
+    overflow: hidden;
+    font-weight: 700;
+    line-height: 1.3;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+.food-item-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--text-sm);
+    color: var(--muted);
+}
+
+.food-item-rating {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    color: var(--ink);
+    font-weight: 600;
+}
+
+.food-item-rating .icon {
+    color: var(--skin);
+    fill: currentColor;
+}
+
+.food-item-open {
+    font-size: var(--text-xs);
+    font-weight: 700;
+    color: var(--leaf-700);
+}
+
+.food-item-open.is-closed {
+    color: var(--muted);
+}
+
+/* After closing: the small button that brings it back */
+.food-pill {
+    position: fixed;
+    z-index: 40;
+    right: var(--space-5);
+    bottom: var(--space-5);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--touch);
+    padding: 0 var(--space-4);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    box-shadow: var(--shadow-2);
+    color: var(--ink);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.food-pill .icon {
+    color: var(--skin);
+}
+
+.food-pill:hover {
+    border-color: var(--leaf-500);
+}
+
+.food-pill-count {
+    display: inline-grid;
+    place-items: center;
+    min-width: 22px;
+    height: 22px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: var(--fruit-100);
+    color: var(--skin);
+    font-size: var(--text-xs);
+}
+
+/* Phones: full width, just above the tab bar */
+@media (max-width: 767px) {
+    .food-pop {
+        right: var(--space-3);
+        left: var(--space-3);
+        bottom: calc(var(--tab-bar-h) + env(safe-area-inset-bottom) + var(--space-3));
+        width: auto;
+    }
+
+    .food-pill {
+        right: var(--space-3);
+        bottom: calc(var(--tab-bar-h) + env(safe-area-inset-bottom) + var(--space-3));
+    }
+
+    .food-item {
+        width: 140px;
+    }
+
+    .food-item-photo {
+        height: 84px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .food-pop {
+        transition: none;
+    }
+}
