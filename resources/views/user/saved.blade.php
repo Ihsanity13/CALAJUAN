@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Saved places')
+@section('title', 'Saved')
 @section('main_class', 'full')
 
 {{-- SAVED PLACES (SavedPlaceController@index): two lists, "Want to go" and
@@ -16,25 +16,7 @@
 @endphp
 
 <div class="container saved-page">
-    <header class="dir-head">
-        <p class="eyebrow">
-            <x-icon name="heart" size="16" />
-            My trip list
-        </p>
-        <h1>Saved places</h1>
-        <p class="dir-lead">Places you want to visit, and the ones you've been to. Your notes are private.</p>
-    </header>
-
-    {{-- THE TWO LISTS --}}
-    <nav class="list-tabs" aria-label="Saved lists">
-        @foreach (\App\Services\SavedPlaces::LISTS as $key => $label)
-            <a class="list-tab" href="{{ route('saved', ['list' => $key]) }}" @if ($list === $key) aria-current="page" @endif>
-                <x-icon :name="$key === 'want' ? 'heart' : 'flag'" size="18" />
-                {{ $label }}
-                <span class="list-tab-count">{{ $counts[$key] }}</span>
-            </a>
-        @endforeach
-    </nav>
+    @include('user._saved-head', ['active' => $list])
 
     @if ($counts['want'] + $counts['visited'] === 0)
         <div class="empty-state">

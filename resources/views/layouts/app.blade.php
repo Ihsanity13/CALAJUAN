@@ -82,7 +82,7 @@
                        @if (request()->routeIs('owner.*')) aria-current="page" @endif>My places</a>
                 @elseif ($isUser)
                     <a class="nav-link" href="{{ route('saved') }}"
-                       @if (request()->routeIs('saved')) aria-current="page" @endif>Saved</a>
+                       @if (request()->routeIs('saved', 'saved.plans')) aria-current="page" @endif>Saved</a>
                     <a class="nav-link" href="{{ route('user.profile') }}"
                        @if (request()->routeIs('user.profile')) aria-current="page" @endif>Profile</a>
                 @endif
@@ -206,7 +206,7 @@
                 <span>Plan</span>
             </a>
             <a class="tab" href="{{ $isUser ? route('saved') : route('login') }}"
-               @if (request()->routeIs('saved')) aria-current="page" @endif>
+               @if (request()->routeIs('saved', 'saved.plans')) aria-current="page" @endif>
                 <x-icon name="heart" />
                 <span>Saved</span>
             </a>
