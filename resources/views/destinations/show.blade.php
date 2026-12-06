@@ -100,6 +100,13 @@
             <x-icon name="map-pin" size="16" />
             {{ $destination->address ?? 'Calauan, Laguna' }}
         </p>
+
+        {{-- Opens the trip planner with this place as the first stop --}}
+        @if ($destination->isApproved())
+            <a class="btn btn-outline btn-sm detail-plan" href="{{ route('planner', ['places' => [$destination->id]]) }}">
+                <x-icon name="route" size="18" /> Plan a trip with this place
+            </a>
+        @endif
     </header>
 
     {{-- Desktop: About + Reviews on the left, Location on the right.

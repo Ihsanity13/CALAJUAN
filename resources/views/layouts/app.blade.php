@@ -64,6 +64,8 @@
                 {{-- Explore = the places directory (the logo goes to the home page) --}}
                 <a class="nav-link" href="{{ route('places.index') }}"
                    @if (request()->routeIs('places.index')) aria-current="page" @endif>Explore</a>
+                <a class="nav-link" href="{{ route('planner') }}"
+                   @if (request()->routeIs('planner')) aria-current="page" @endif>Plan a trip</a>
 
                 @if ($isAdmin)
                     <a class="nav-link" href="{{ route('admin.dashboard') }}"
@@ -198,6 +200,11 @@
                 <span>My places</span>
             </a>
         @else
+            <a class="tab" href="{{ route('planner') }}"
+               @if (request()->routeIs('planner')) aria-current="page" @endif>
+                <x-icon name="route" />
+                <span>Plan</span>
+            </a>
             <a class="tab" href="{{ $isUser ? route('saved') : route('login') }}"
                @if (request()->routeIs('saved')) aria-current="page" @endif>
                 <x-icon name="heart" />

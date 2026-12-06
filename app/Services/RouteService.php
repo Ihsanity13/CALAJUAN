@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -64,20 +65,59 @@ class RouteService
         return $result;
     }
 
-    private function ask(string $locations, string $mode): array
+    /**
+     * One route through several points in order (the trip planner's stops), in one request.
+     * departAt: when they leave; a time in the future uses the usual traffic for then.
+     *
+     * @param  list<array{0: float, 1: float}>  $stops  [[lat, lng], ...], at least 2
+     * @return array{ok: true, legs: list<array{distance_m: int, duration_s: int, traffic_delay_s: int}>, points: list<array{0: float, 1: float}>}|array{ok: false, reason: string}
+     */
+    public function trip(array $stops, string $mode, ?CarbonInterface $departAt = null): array
+    {
+        if (! $this->isConfigured() || ! isset(self::MODES[$mode]) || count($stops) < 2) {
+            return ['ok' => false, 'reason' => 'unavailable'];
+        }
+
+        $locations = implode(':', array_map(fn (array $p) => round($p[0], 5) . ',' . round($p[1], 5), $stops));
+        // TomTom refuses a departure in the past: then it's "now"
+        $depart = $departAt && $departAt->isFuture() ? $departAt->copy()->startOfMinute() : null;
+        // Plans for the same hour share the usual traffic, so they share the answer
+        $cacheKey = 'trip:v1:' . $mode . ':' . md5($locations) . ':' . ($depart ? $depart->format('Y-m-d-H') : 'now');
+
+        if (($cached = Cache::get($cacheKey)) !== null) {
+            return $cached;
+        }
+
+        $result = $this->ask($locations, $mode, [
+            'departAt' => $depart?->toIso8601String(),
+            'instructionsType' => null,   // no written steps: only the line and the times
+        ]);
+
+        if ($result['ok']) {
+            $result = ['ok' => true, 'legs' => $result['legs'], 'points' => $result['points']];
+        }
+        if ($result['ok'] || $result['reason'] === 'no_route') {
+            Cache::put($cacheKey, $result, now()->addMinutes($depart ? 60 : self::CACHE_MINUTES[$mode]));
+        }
+
+        return $result;
+    }
+
+    private function ask(string $locations, string $mode, array $extra = []): array
     {
         try {
             $response = Http::connectTimeout(5)
                 ->timeout(10)
                 ->acceptJson()
-                ->get(sprintf(self::URL, $locations), [
+                ->get(sprintf(self::URL, $locations), array_filter([
                     'key' => config('services.tomtom.key'),
                     'travelMode' => self::MODES[$mode],
                     'traffic' => $mode === 'car' ? 'true' : 'false',
                     'routeType' => 'fastest',
                     'instructionsType' => 'text',   // written steps ("Turn left onto ...")
                     'language' => 'en-US',
-                ]);
+                    ...$extra,
+                ], fn ($value) => $value !== null));
         } catch (Throwable $e) {
             Log::warning('TomTom route request failed: ' . $e->getMessage());
 
@@ -105,6 +145,12 @@ class RouteService
             'traffic_delay_s' => $mode === 'car' ? (int) ($route['summary']['trafficDelayInSeconds'] ?? 0) : 0,
             'points' => $this->points($route),
             'steps' => $this->steps($route['guidance']['instructions'] ?? []),
+            // Each part between two points (one for a plain A to B route)
+            'legs' => array_map(fn (array $leg) => [
+                'distance_m' => (int) ($leg['summary']['lengthInMeters'] ?? 0),
+                'duration_s' => (int) ($leg['summary']['travelTimeInSeconds'] ?? 0),
+                'traffic_delay_s' => $mode === 'car' ? (int) ($leg['summary']['trafficDelayInSeconds'] ?? 0) : 0,
+            ], $route['legs'] ?? []),
         ];
     }
 
