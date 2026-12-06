@@ -169,5 +169,20 @@
         @case('settings')
             <circle cx="12" cy="12" r="3" /><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8" />
             @break
+        @case('route')
+            <circle cx="6" cy="18" r="2.5" /><circle cx="18" cy="6" r="2.5" /><path d="M8.5 18H16a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h7.5" />
+            @break
+        @case('tricycle')
+            <circle cx="6" cy="17.5" r="2.5" /><circle cx="18" cy="17.5" r="2.5" /><path d="M8.5 17.5h7M3.5 17.5V9a2 2 0 0 1 2-2h6v10.5M11.5 7l3 0 2.5 5.5h3.5" /><path d="M3.5 11h8" />
+            @break
+        @case('users')
+            <circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c1-3.3 3.5-5 6.5-5s5.5 1.7 6.5 5" /><path d="M15.5 4.8a3.5 3.5 0 0 1 0 6.4M18 15.4c1.6.8 2.8 2.4 3.5 4.6" />
+            @break
+        @case('wallet')
+            <path d="M4 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" /><path d="M4 7l11-3v3" /><circle cx="16" cy="13.5" r="1.2" fill="currentColor" />
+            @break
+        @case('coffee')
+            <path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z" /><path d="M16 10h1.5a2.5 2.5 0 0 1 0 5H16" /><path d="M8.5 3.5v2.5M12 3.5v2.5" />
+            @break
     @endswitch
 </svg>

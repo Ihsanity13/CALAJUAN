@@ -1355,6 +1355,8 @@ input[type=number],
 input[type=search],
 input[type=url],
 input[type=tel],
+input[type=date],
+input[type=time],
 select,
 textarea {
     width: 100%;
@@ -5391,5 +5393,796 @@ form:has(input[name=account_type][value=owner]:checked) .owner-fields {
 @media (prefers-reduced-motion: reduce) {
     .food-pop {
         transition: none;
+    }
+}
+
+
+/* =====================================================================
+   TRIP PLANNER (/plan, planner/show + public/js/planner.js)
+   Desktop (960px+): the form on the left (sticky), the plan on the right.
+   Phones: the form, then the plan.
+   The plan is a timeline: a time column, a line with numbered stops, and
+   a card per stop, with the rides between them.
+   ===================================================================== */
+.planner {
+    padding-block: var(--space-6) var(--space-8);
+}
+
+.planner-head {
+    margin-bottom: var(--space-5);
+}
+
+.planner-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+}
+
+/* long option names mustn't widen the page */
+.planner-form,
+.planner-form select {
+    min-width: 0;
+    max-width: 100%;
+}
+
+@media (min-width: 960px) {
+    .planner-layout {
+        grid-template-columns: 380px minmax(0, 1fr);
+        align-items: start;
+    }
+
+    .planner-form {
+        position: sticky;
+        top: var(--space-4);
+    }
+}
+
+/* "Plan a trip with this place" on a place's page */
+.detail-plan {
+    margin-top: var(--space-3);
+}
+
+/* ---- The form ---- */
+.planner-form {
+    padding: var(--space-4) var(--space-5) var(--space-5);
+}
+
+.planner-mode {
+    margin-bottom: var(--space-1);
+}
+
+.planner-section {
+    min-width: 0;
+    margin: 0;
+    padding: var(--space-4) 0;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.planner-section[hidden] {
+    display: none;
+}
+
+.planner-label {
+    float: left;   /* an ordinary heading, not sitting on the fieldset border */
+    width: 100%;
+    padding: 0;
+    margin-bottom: var(--space-1);
+    font-weight: 700;
+}
+
+.planner-label + * {
+    clear: both;
+}
+
+.planner-hint {
+    margin: 0 0 var(--space-3);
+    color: var(--muted);
+    font-size: var(--text-sm);
+}
+
+.planner-section .field {
+    margin-top: 0;
+}
+
+.planner-section .field + .field {
+    margin-top: var(--space-3);
+}
+
+.planner-pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-3);
+    margin-bottom: var(--space-3);
+}
+
+.planner-pair .field + .field {
+    margin-top: 0;
+}
+
+.planner-pair-wide {
+    grid-template-columns: 1fr 96px;
+    margin-bottom: 0;
+}
+
+/* Rows of stops: number, select, remove */
+.plan-rows {
+    display: grid;
+    gap: var(--space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.plan-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.plan-row select {
+    flex: 1;
+    min-width: 0;
+}
+
+.plan-row-num {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--leaf-050);
+    color: var(--leaf-900);
+    font-size: var(--text-sm);
+    font-weight: 700;
+}
+
+.plan-row-remove {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: var(--touch);
+    height: var(--touch);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+}
+
+.plan-row-remove[hidden] {
+    display: none;
+}
+
+.plan-row-remove:hover {
+    background: var(--surface-alt);
+    color: var(--danger);
+}
+
+.plan-add {
+    margin-top: var(--space-2);
+    margin-left: 26px;
+}
+
+.plan-add[hidden] {
+    display: none;
+}
+
+.planner-check {
+    align-items: flex-start;
+    margin-top: var(--space-3);
+}
+
+.planner-check[hidden] {
+    display: none;
+}
+
+.planner-check input {
+    margin-top: 2px;
+}
+
+/* ₱ in front of the budget box */
+.peso-input {
+    position: relative;
+}
+
+.peso-input > span {
+    position: absolute;
+    top: 50%;
+    left: var(--space-3);
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-weight: 600;
+    pointer-events: none;
+}
+
+.peso-input input {
+    padding-left: calc(var(--space-3) + 1.1em);
+}
+
+/* Tricycle / Own car / Walking */
+.ride-options {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-2);
+}
+
+.ride-option {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-1);
+    padding: var(--space-2) var(--space-1);
+    border: 1.5px solid var(--line-strong);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    color: var(--muted);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    cursor: pointer;
+    transition: border-color var(--fast) var(--ease), background-color var(--fast) var(--ease);
+}
+
+.ride-option:hover {
+    border-color: var(--leaf-500);
+    color: var(--ink);
+}
+
+.ride-option:has(input:checked) {
+    border-color: var(--leaf-700);
+    background: var(--leaf-050);
+    color: var(--leaf-900);
+}
+
+.ride-option:has(input:focus-visible) {
+    outline: 3px solid var(--leaf-300);
+    outline-offset: 2px;
+}
+
+.planner-ride-hint {
+    margin: var(--space-2) 0 0;
+}
+
+.planner-ride-hint span {
+    display: block;
+}
+
+.planner-ride-hint span[hidden] {
+    display: none;
+}
+
+.planner-submit {
+    margin-top: var(--space-4);
+}
+
+/* ---- Before a plan ---- */
+.plan-empty {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-2);
+    padding: var(--space-7) var(--space-5);
+    border: 1.5px dashed var(--line-strong);
+    border-radius: var(--radius-lg);
+    text-align: center;
+}
+
+.plan-empty h2 {
+    margin: var(--space-2) 0 0;
+    font-size: var(--text-xl);
+}
+
+.plan-empty p {
+    max-width: 30rem;
+    margin: 0;
+    color: var(--muted);
+}
+
+.plan-empty-icon {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--fruit-100);
+    color: var(--skin-text);
+}
+
+/* ---- The plan ---- */
+.planner-result:focus {
+    outline: none;
+}
+
+.plan-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+}
+
+.plan-head h2 {
+    margin: 0;
+}
+
+.plan-when {
+    margin: var(--space-1) 0 0;
+    color: var(--muted);
+}
+
+.plan-status {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-pill);
+    font-size: var(--text-sm);
+    font-weight: 700;
+}
+
+.plan-status.is-ok {
+    background: var(--leaf-050);
+    color: var(--leaf-900);
+}
+
+.plan-status.is-warn {
+    background: var(--warn-050);
+    color: var(--skin-text);
+}
+
+/* Time and cost */
+.plan-meters {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+}
+
+.plan-meter {
+    padding: var(--space-3) var(--space-4) var(--space-4);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+}
+
+.plan-meter p {
+    margin: 0;
+}
+
+.plan-meter-label {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--muted);
+    font-size: var(--text-sm);
+    font-weight: 600;
+}
+
+.plan-meter-value {
+    margin-top: var(--space-1) !important;
+    font-family: var(--font-display);
+    font-size: var(--text-2xl);
+    line-height: 1.15;
+    color: var(--leaf-900);
+}
+
+.plan-meter-of {
+    color: var(--muted);
+    font-size: var(--text-sm);
+}
+
+.plan-bar {
+    height: 6px;
+    margin-top: var(--space-3);
+    border-radius: var(--radius-pill);
+    background: var(--surface-alt);
+    overflow: hidden;
+}
+
+.plan-bar span {
+    display: block;
+    width: var(--share);
+    height: 100%;
+    border-radius: inherit;
+    background: var(--leaf-500);
+}
+
+.plan-meter.is-over .plan-meter-value {
+    color: var(--danger);
+}
+
+.plan-meter.is-over .plan-bar span {
+    background: var(--danger);
+}
+
+.plan-alert {
+    margin-bottom: var(--space-3);
+}
+
+.plan-alert ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.plan-aside {
+    margin: 0 0 var(--space-3);
+    color: var(--muted);
+    font-size: var(--text-sm);
+}
+
+/* "Or leave one out" and "Try instead": a short list of fixes, each with a button */
+.plan-skips,
+.plan-swaps {
+    border-radius: var(--radius-md);
+    background: var(--surface-alt);
+}
+
+.plan-skips {
+    margin-bottom: var(--space-4);
+    padding: var(--space-3) var(--space-4);
+}
+
+.plan-skips-title,
+.plan-swaps-title {
+    margin: 0 0 var(--space-1);
+    color: var(--muted);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.plan-skips ul,
+.plan-swaps ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.plan-skips li,
+.plan-swaps li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding-block: var(--space-2);
+}
+
+.plan-skips li + li,
+.plan-swaps li + li {
+    border-top: 1px solid var(--line);
+}
+
+.plan-skips small,
+.plan-swaps small {
+    display: block;
+    color: var(--muted);
+    font-size: var(--text-sm);
+}
+
+.plan-skips .btn,
+.plan-swaps .btn {
+    flex-shrink: 0;
+}
+
+/* The timeline: time | line and number | card */
+.plan-timeline {
+    margin: 0 0 var(--space-5);
+    padding: 0;
+    list-style: none;
+}
+
+.plan-timeline > li {
+    display: grid;
+    grid-template-columns: 4.75rem 32px minmax(0, 1fr);
+    column-gap: var(--space-3);
+    position: relative;
+}
+
+/* the line down the middle column */
+.plan-timeline > li::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(4.75rem + var(--space-3) + 15px);
+    width: 2px;
+    background: var(--line);
+}
+
+.plan-timeline > li:first-child::before {
+    top: 50%;
+}
+
+.plan-timeline > li:last-child::before {
+    bottom: 50%;
+}
+
+.plan-timeline > .plan-stop:first-child::before {
+    top: 22px;
+}
+
+.plan-time {
+    padding-top: var(--space-1);
+    color: var(--muted);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.plan-num,
+.plan-dot {
+    position: relative;
+    z-index: 1;
+    justify-self: center;
+}
+
+.plan-num {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: #fff;
+    font-weight: 700;
+    box-shadow: 0 0 0 4px var(--page);
+}
+
+.plan-stop.has-trouble .plan-num {
+    background: var(--danger-solid);
+}
+
+.plan-point {
+    align-items: center;
+    min-height: 44px;
+}
+
+.plan-point .plan-time {
+    padding-top: 0;
+}
+
+.plan-dot {
+    width: 12px;
+    height: 12px;
+    border: 2px solid var(--leaf-700);
+    border-radius: 50%;
+    background: var(--page);
+}
+
+.plan-point-text {
+    color: var(--muted);
+    font-weight: 600;
+}
+
+/* a ride between stops */
+.plan-leg {
+    align-items: center;
+    min-height: 44px;
+}
+
+.plan-leg-line {
+    grid-column: 2;
+}
+
+.plan-leg-text {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    color: var(--muted);
+    font-size: var(--text-sm);
+}
+
+.plan-stop {
+    padding-block: var(--space-1);
+}
+
+.plan-card {
+    margin-bottom: var(--space-1);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow-1);
+    overflow: hidden;
+}
+
+.plan-stop.has-trouble .plan-card {
+    border-color: var(--danger-line);
+}
+
+.plan-card-main {
+    display: flex;
+    gap: var(--space-3);
+    padding: var(--space-3);
+}
+
+.plan-photo {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 72px;
+    height: 72px;
+    border-radius: var(--radius-md);
+    background: var(--surface-alt);
+    color: var(--muted);
+    overflow: hidden;
+}
+
+.plan-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.plan-card-text {
+    min-width: 0;
+}
+
+.plan-card-text p {
+    margin: 0;
+}
+
+.plan-card-type {
+    color: var(--skin-text);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.plan-card-name {
+    margin: 2px 0 var(--space-1);
+    font-size: var(--text-lg);
+}
+
+.plan-card-name a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.plan-card-name a:hover {
+    color: var(--leaf-700);
+    text-decoration: underline;
+}
+
+.plan-card-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-3);
+    font-size: var(--text-sm);
+}
+
+.plan-card-facts span + span::before {
+    content: "·";
+    margin-right: var(--space-3);
+    color: var(--muted);
+}
+
+.plan-open {
+    margin-top: var(--space-1) !important;
+    color: var(--muted);
+    font-size: var(--text-sm);
+    font-weight: 600;
+}
+
+.plan-open.is-open {
+    color: var(--leaf-700);
+}
+
+.plan-open.is-closed {
+    color: var(--danger);
+}
+
+.plan-liked {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    margin-top: var(--space-1) !important;
+    color: var(--skin-text);
+    font-size: var(--text-sm);
+}
+
+.plan-swaps {
+    margin: 0 var(--space-3) var(--space-3);
+    padding: var(--space-2) var(--space-3);
+}
+
+/* the map */
+.plan-map {
+    height: 300px;
+    margin-bottom: var(--space-4);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+}
+
+.plan-map[hidden] {
+    display: none;
+}
+
+.plan-pin span {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    background: #3f633b;
+    color: #fff;
+    font: 700 14px/1 var(--font-body);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+
+.plan-pin-start span {
+    width: 18px;
+    height: 18px;
+    background: #ea9e30;
+}
+
+.plan-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-bottom: var(--space-4);
+}
+
+.plan-actions .btn[hidden] {
+    display: none;
+}
+
+.plan-small {
+    margin: 0;
+    color: var(--muted);
+    font-size: var(--text-sm);
+}
+
+@media (max-width: 480px) {
+    .planner-form {
+        padding-inline: var(--space-4);
+    }
+
+    .plan-meters {
+        grid-template-columns: 1fr;
+    }
+
+    .plan-timeline > li {
+        grid-template-columns: 3.9rem 28px minmax(0, 1fr);
+        column-gap: var(--space-2);
+    }
+
+    .plan-timeline > li::before {
+        left: calc(3.9rem + var(--space-2) + 13px);
+    }
+
+    .plan-time {
+        font-size: var(--text-xs);
+    }
+
+    .plan-num {
+        width: 28px;
+        height: 28px;
+    }
+
+    .plan-photo {
+        width: 56px;
+        height: 56px;
+    }
+
+    .plan-skips li,
+    .plan-swaps li {
+        flex-wrap: wrap;
+    }
+
+    .plan-card-facts {
+        flex-direction: column;
+    }
+
+    .plan-card-facts span + span::before {
+        content: none;
     }
 }

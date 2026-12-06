@@ -16,6 +16,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Owner\PlaceController;
 use App\Http\Controllers\Owner\PlaceImageController;
 use App\Http\Controllers\Owner\VerificationController;
+use App\Http\Controllers\PlannerController;
 use App\Http\Controllers\PreferenceController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RecommendationController;
@@ -33,6 +34,10 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 // PUBLIC: the directory of every approved place, with search and filters.
 // Anyone can browse it; opening one place still needs an account (below).
 Route::get('/places', [PublicDestinationController::class, 'index'])->name('places.index');
+
+// PUBLIC: the trip planner. Fits places into the time and budget a visitor has.
+// Logged-in visitors get places that fit their preferences first.
+Route::get('/plan', [PlannerController::class, 'show'])->name('planner');
 
 // LOGGED-IN ONLY: one destination's page. Guests can only see the home page;
 // clicking a place sends them to log in ('auth' middleware), and after logging in
