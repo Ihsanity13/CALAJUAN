@@ -29,6 +29,13 @@ class DestinationRequest extends FormRequest
             'is_new' => $this->boolean('is_new'),
         ];
 
+        // "₱1,500" or "1 500" typed in the spend boxes means 1500
+        foreach (['spend_min', 'spend_max'] as $field) {
+            if (is_string($this->input($field))) {
+                $merge[$field] = preg_replace('/[₱,\s]/u', '', $this->input($field)) ?: null;
+            }
+        }
+
         // Same for each day's "Open" checkbox in the opening hours
         $hours = $this->input('hours', []);
         if (is_array($hours)) {
@@ -76,6 +83,11 @@ class DestinationRequest extends FormRequest
             'price_level' => ['nullable', 'integer', Rule::in(array_keys(Destination::PRICE_LEVELS))],
             'price_note' => ['nullable', 'string', 'max:255'],
 
+            // TRIP PLANNER: usual spend per person in pesos, and how long a visit takes
+            'spend_min' => ['nullable', 'integer', 'min:0', 'max:100000'],
+            'spend_max' => ['nullable', 'integer', 'min:0', 'max:100000'],
+            'visit_minutes' => ['nullable', 'integer', Rule::in(array_keys(Destination::VISIT_LENGTHS))],
+
             // CONTACT. The phone allows digits, spaces, +, -, ( ) and / (for two numbers).
             'phone' => ['nullable', 'string', 'max:30', 'regex:/^[0-9+()\-\s\/]+$/'],
             'email' => ['nullable', 'email', 'max:255'],
@@ -118,6 +130,13 @@ class DestinationRequest extends FormRequest
                         ? 'This place already has ' . self::MAX_PHOTOS . ' photos. Delete one before adding more.'
                         : "This place can have {$left} more " . ($left === 1 ? 'photo' : 'photos') . ' (' . self::MAX_PHOTOS . ' in total).');
                 }
+
+                // The spend range can't run backwards (₱300 to ₱150)
+                $min = $this->input('spend_min');
+                $max = $this->input('spend_max');
+                if (is_numeric($min) && is_numeric($max) && (int) $max < (int) $min && ! $validator->errors()->has('spend_max')) {
+                    $validator->errors()->add('spend_max', 'The "up to" amount must be the same as or more than the "from" amount.');
+                }
             },
         ];
     }
@@ -157,6 +176,11 @@ class DestinationRequest extends FormRequest
             'website.url' => 'Enter a full web address, like https://example.com.',
             'facebook.url' => 'Enter the Facebook page address, like facebook.com/yourpage.',
             'price_level.in' => 'Choose one of the price levels.',
+            'spend_min.integer' => 'Enter a whole peso amount, like 150.',
+            'spend_max.integer' => 'Enter a whole peso amount, like 300.',
+            'spend_min.max' => 'That amount looks too high. Enter pesos per person.',
+            'spend_max.max' => 'That amount looks too high. Enter pesos per person.',
+            'visit_minutes.in' => 'Choose one of the visit lengths.',
             'interests.*.exists' => 'One of the chosen interests no longer exists. Reload the page.',
             'hours.*.opens_at.required' => 'Set an opening time, or untick this day.',
             'hours.*.closes_at.required' => 'Set a closing time, or untick this day.',

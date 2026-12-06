@@ -27,6 +27,7 @@ class DestinationChange extends Model
     public const OWNER_FIELDS = [
         'category_id', 'name', 'description', 'address', 'latitude', 'longitude',
         'phone', 'email', 'website', 'facebook', 'price_level', 'price_note',
+        'spend_min', 'spend_max', 'visit_minutes',
     ];
 
     // How each field is named on the review page
@@ -43,6 +44,9 @@ class DestinationChange extends Model
         'facebook' => 'Facebook page',
         'price_level' => 'Price level',
         'price_note' => 'Price details',
+        'spend_min' => 'Usual spend per person (from)',
+        'spend_max' => 'Usual spend per person (up to)',
+        'visit_minutes' => 'Usual visit length',
     ];
 
     protected $fillable = ['destination_id', 'user_id', 'payload'];
@@ -152,6 +156,8 @@ class DestinationChange extends Model
             })(),
             // Compare coordinates at the same precision as the database (7 decimals)
             'latitude', 'longitude' => number_format((float) $value, 7, '.', ''),
+            'spend_min', 'spend_max' => '₱' . number_format((int) $value),
+            'visit_minutes' => Destination::formatMinutes((int) $value),
             default => (string) $value,
         };
     }

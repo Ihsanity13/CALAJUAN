@@ -259,6 +259,8 @@ Owners can't set the Featured, Hot or New labels; the server ignores them.
 | `description`, `address` | |
 | `price_level` | 0–3 |
 | `price_note` | |
+| `spend_min`, `spend_max` | Usual spend per person in pesos, 0–100000. One alone counts as a fixed amount. `spend_max` can't be below `spend_min`. |
+| `visit_minutes` | Usual visit length: 15, 30, 45, 60, 90, 120, 180, 240 or 480 |
 | `phone`, `email`, `website`, `facebook` | |
 | `interests[]` | Interest ids |
 | `hours[<day>][open]`, `hours[<day>][opens_at]`, `hours[<day>][closes_at]` | `day`: 0 = Sunday … 6 = Saturday. Times as `HH:mm`. Leave a day out, or send `open=0`, when it's closed. Same opening and closing time = open 24 hours. |
@@ -303,6 +305,8 @@ Owners have `verification_status` instead of `has_preferences`.
 | Field | Notes |
 |---|---|
 | `description`, `price_note` | |
+| `spend_min`, `spend_max`, `visit_minutes` | What the place entered for the trip planner; null when not set |
+| `visit_estimate` | `{ spend_min, spend_max, spend_guessed, minutes, minutes_guessed }`: the planner's figures, with gaps guessed from the type and price level. `spend_min` is null when nothing is known. |
 | `contact` | `{ phone, email, website, facebook }` |
 | `hours` | `[{ day, day_name, opens_at, closes_at, label }]`, Monday first. Missing days are closed. An empty list means the hours aren't listed. |
 | `open_now` | true, false, or null when the hours aren't listed |

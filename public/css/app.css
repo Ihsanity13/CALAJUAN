@@ -1354,6 +1354,7 @@ input[type=password],
 input[type=number],
 input[type=search],
 input[type=url],
+input[type=tel],
 select,
 textarea {
     width: 100%;
@@ -1555,14 +1556,16 @@ input[type=checkbox] {
     outline-offset: 2px;
 }
 
-/* ---- Opening hours on the destination form ---- */
-.hours-fieldset {
+/* ---- Opening hours and trip planner details on the destination form ---- */
+.hours-fieldset,
+.trip-fieldset {
     margin-inline: 0;
     padding: 0;
     border: 0;
 }
 
-.hours-fieldset legend {
+.hours-fieldset legend,
+.trip-fieldset legend {
     padding: 0;
 }
 

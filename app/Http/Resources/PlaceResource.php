@@ -3,6 +3,7 @@
 namespace App\Http\Resources;
 
 use App\Models\DestinationHour;
+use App\Services\VisitEstimate;
 use Illuminate\Http\Request;
 
 // ONE PLACE IN FULL (the place screen, and the owner and admin screens):
@@ -19,6 +20,22 @@ class PlaceResource extends PlaceSummaryResource
         return parent::toArray($request) + [
             'description' => $this->description,
             'price_note' => $this->price_note,
+            // For the trip planner: what the place entered (null = not set) and the
+            // planner's figures, with any gaps guessed from the type and price level
+            'spend_min' => $this->spend_min,
+            'spend_max' => $this->spend_max,
+            'visit_minutes' => $this->visit_minutes,
+            'visit_estimate' => (function () {
+                $estimate = VisitEstimate::for($this->resource);
+
+                return [
+                    'spend_min' => $estimate->spendMin,
+                    'spend_max' => $estimate->spendMax,
+                    'spend_guessed' => $estimate->spendGuessed,
+                    'minutes' => $estimate->minutes,
+                    'minutes_guessed' => $estimate->minutesGuessed,
+                ];
+            })(),
             'contact' => [
                 'phone' => $this->phone,
                 'email' => $this->email,
