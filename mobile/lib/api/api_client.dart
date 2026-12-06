@@ -74,9 +74,15 @@ class ApiClient {
   Future<Map<String, dynamic>> put(String path, [Map<String, dynamic>? body]) =>
       _send(() => _http.put(_uri(path), headers: {..._headers, 'Content-Type': 'application/json'}, body: jsonEncode(body ?? {})));
 
-  Future<Map<String, dynamic>> patch(String path) => _send(() => _http.patch(_uri(path), headers: _headers));
+  Future<Map<String, dynamic>> patch(String path, [Map<String, dynamic>? body]) =>
+      _send(() => _http.patch(_uri(path), headers: {..._headers, 'Content-Type': 'application/json'}, body: jsonEncode(body ?? {})));
 
-  Future<Map<String, dynamic>> delete(String path) => _send(() => _http.delete(_uri(path), headers: _headers));
+  // A body only when the server needs one (deleting the account asks for the password)
+  Future<Map<String, dynamic>> delete(String path, [Map<String, dynamic>? body]) => _send(
+    () => body == null
+        ? _http.delete(_uri(path), headers: _headers)
+        : _http.delete(_uri(path), headers: {..._headers, 'Content-Type': 'application/json'}, body: jsonEncode(body)),
+  );
 
   // A form with files (multipart/form-data). PHP can't read files sent with PUT,
   // so edits go as POST with _method=PUT (method: 'PUT').

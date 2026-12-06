@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\AccountController;
 use App\Http\Controllers\Api\AdminController;
 use App\Http\Controllers\Api\ApprovalController;
 use App\Http\Controllers\Api\AuthController;
@@ -45,6 +46,13 @@ Route::prefix('v1')->name('api.')->middleware('throttle:120,1')->group(function 
         Route::get('me', [AuthController::class, 'me'])->name('me');
         Route::post('auth/logout', [AuthController::class, 'logout'])->name('logout');
 
+        // Account settings: name and email, password, profile photo; visitors can delete their account
+        Route::put('me', [AccountController::class, 'update'])->name('me.update');
+        Route::put('me/password', [AccountController::class, 'updatePassword'])->name('me.password');
+        Route::post('me/photo', [AccountController::class, 'updatePhoto'])->name('me.photo');
+        Route::delete('me/photo', [AccountController::class, 'destroyPhoto'])->name('me.photo.destroy');
+        Route::delete('me', [AccountController::class, 'destroy'])->name('me.destroy');
+
         // One place in full, its reviews, and directions (TomTom has a monthly limit)
         Route::get('places/{destination}', [PlaceController::class, 'show'])->name('places.show');
         Route::get('places/{destination}/reviews', [PlaceController::class, 'reviews'])->name('places.reviews');
@@ -53,7 +61,10 @@ Route::prefix('v1')->name('api.')->middleware('throttle:120,1')->group(function 
 
         // ---- VISITORS ----
         Route::middleware('role:user')->group(function () {
+            Route::get('profile', [VisitorController::class, 'profile'])->name('profile');
+
             Route::get('saved', [VisitorController::class, 'saved'])->name('saved');
+            Route::patch('saved/{destination}', [VisitorController::class, 'updateSaved'])->name('saved.update');
             Route::put('places/{destination}/save', [VisitorController::class, 'save'])->name('places.save');
             Route::delete('places/{destination}/save', [VisitorController::class, 'unsave'])->name('places.unsave');
 

@@ -19,6 +19,8 @@ class UserResource extends JsonResource
             'name' => $this->name,
             'email' => $this->email,
             'role' => $this->role,
+            // Profile photo (null = show the initials)
+            'avatar_url' => $this->avatar_url,
             // Visitors: has the preferences setup been done? (the app offers it after sign-up)
             'has_preferences' => $this->when($this->role === 'user', fn () => $this->hasPreferences()),
             // Owners: draft / pending / approved / rejected (null = nothing sent yet)

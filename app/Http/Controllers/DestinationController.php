@@ -155,7 +155,7 @@ class DestinationController extends Controller
             'interests',
             'hours',
             // newest reviews first, each with its author's name
-            'reviews' => fn ($query) => $query->latest()->with('user:id,name'),
+            'reviews' => fn ($query) => $query->latest()->with('user:id,name,avatar_path'),
         ]);
 
         // Average rating from our PostgreSQL function destination_avg_rating()

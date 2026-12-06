@@ -54,6 +54,57 @@ class VisitorApiTest extends TestCase
         $this->getJson('/api/v1/saved')->assertJsonCount(0, 'data');
     }
 
+    public function test_the_saved_lists_filters_and_counts(): void
+    {
+        $want = Destination::factory()->create(['name' => 'Dampalit Falls', 'latitude' => 14.15, 'longitude' => 121.30]);
+        $been = Destination::factory()->create(['name' => 'Bunot Lake', 'latitude' => 14.20, 'longitude' => 121.30]);
+        $this->visitor->favorites()->attach($want, ['note' => 'Bring a towel']);
+        $this->visitor->favorites()->attach($been, ['visited_at' => now()]);
+
+        $this->getJson('/api/v1/saved')
+            ->assertOk()
+            ->assertJsonCount(2, 'data')
+            ->assertJsonPath('meta.counts', ['want' => 1, 'visited' => 1])
+            ->assertJsonCount(2, 'meta.categories');
+
+        $this->getJson('/api/v1/saved?list=want')
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.saved.note', 'Bring a towel')
+            ->assertJsonPath('data.0.saved.visited_at', null)
+            ->assertJsonPath('data.0.saved.reviewed', false);
+
+        $this->getJson('/api/v1/saved?list=visited&q=bunot')->assertJsonPath('data.0.id', $been->id);
+        $this->getJson('/api/v1/saved?q=nothing-like-this')->assertJsonCount(0, 'data');
+
+        $this->getJson('/api/v1/saved?sort=distance&lat=14.21&lng=121.30')
+            ->assertJsonPath('data.0.id', $been->id)
+            ->assertJsonPath('data.1.id', $want->id);
+        $this->assertNotNull($this->getJson('/api/v1/saved?lat=14.21&lng=121.30')->json('data.0.saved.distance_km'));
+
+        $this->getJson('/api/v1/saved?sort=sideways')->assertUnprocessable();
+    }
+
+    public function test_moving_between_lists_and_writing_notes(): void
+    {
+        $place = Destination::factory()->create();
+        $this->visitor->favorites()->attach($place);
+
+        $this->patchJson("/api/v1/saved/{$place->id}", ['visited' => true])
+            ->assertOk()
+            ->assertJsonPath('message', 'Moved to Been there.')
+            ->assertJsonPath('meta.counts', ['want' => 0, 'visited' => 1]);
+        $this->assertNotNull($this->visitor->favorites()->first()->pivot->visited_at);
+
+        $this->patchJson("/api/v1/saved/{$place->id}", ['note' => 'Go early'])
+            ->assertOk()
+            ->assertJsonPath('data.saved.note', 'Go early');
+
+        $this->patchJson("/api/v1/saved/{$place->id}", ['note' => null])->assertJsonPath('data.saved.note', null);
+
+        // Not saved: nothing to change
+        $this->patchJson('/api/v1/saved/' . Destination::factory()->create()->id, ['visited' => true])->assertNotFound();
+    }
+
     // ---- Preferences ----
 
     public function test_setting_preferences(): void

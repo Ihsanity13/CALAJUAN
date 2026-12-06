@@ -64,7 +64,7 @@ class PlaceController extends Controller
 
         $user = $request->user();
         $isVisitor = $user->role === 'user';
-        $myReview = $isVisitor ? $destination->reviews()->where('user_id', $user->id)->with('user:id,name')->first() : null;
+        $myReview = $isVisitor ? $destination->reviews()->where('user_id', $user->id)->with('user:id,name,avatar_path')->first() : null;
 
         return (new PlaceResource($destination))->additional(['meta' => [
             // Only visitors save and review (owners and admins have their own screens)
@@ -81,7 +81,7 @@ class PlaceController extends Controller
         abort_unless(Gate::forUser($request->user())->allows('view', $destination), 404);
 
         return ReviewResource::collection(
-            $destination->reviews()->with('user:id,name')->latest()->latest('id')->paginate(20)
+            $destination->reviews()->with('user:id,name,avatar_path')->latest()->latest('id')->paginate(20)
         );
     }
 

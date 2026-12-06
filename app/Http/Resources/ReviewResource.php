@@ -15,7 +15,7 @@ class ReviewResource extends JsonResource
             'id' => $this->id,
             'rating' => $this->rating,
             'comment' => $this->comment,
-            'author' => ['id' => $this->user_id, 'name' => $this->user?->name],
+            'author' => ['id' => $this->user_id, 'name' => $this->user?->name, 'avatar_url' => $this->user?->avatar_url],
             'is_mine' => $request->user()?->id === $this->user_id,
             'created_at' => $this->created_at?->toIso8601String(),
             'updated_at' => $this->updated_at?->toIso8601String(),

@@ -220,14 +220,13 @@ ThemeData buildTheme() {
       checkmarkColor: Palette.onBright,
       side: BorderSide(color: Palette.line, width: 1.5),
       shape: pill,
-      // Dark ink on the bright selected chip, in both modes
-      labelStyle: WidgetStateTextStyle.resolveWith(
-        (s) => TextStyle(
-          fontFamily: bodyFont,
-          fontWeight: FontWeight.w600,
-          fontSize: 14,
-          color: s.contains(WidgetState.selected) ? Palette.onBright : Palette.ink,
-        ),
+      // Dark ink on the bright selected chip, in both modes. (Chips resolve the
+      // label's color by state, not a whole state-dependent text style.)
+      labelStyle: TextStyle(
+        fontFamily: bodyFont,
+        fontWeight: FontWeight.w600,
+        fontSize: 14,
+        color: WidgetStateColor.resolveWith((s) => s.contains(WidgetState.selected) ? Palette.onBright : Palette.ink),
       ),
       padding: const EdgeInsets.symmetric(horizontal: Space.s2, vertical: Space.s2),
     ),

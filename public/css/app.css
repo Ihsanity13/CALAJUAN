@@ -465,9 +465,36 @@ main:focus {
 }
 
 .nav-user {
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--touch);
     padding: 0 var(--space-2);
+    border-radius: var(--radius-pill);
     font-size: var(--text-sm);
     color: var(--on-dark);
+    text-decoration: none;
+}
+
+.nav-user:hover {
+    background: rgba(255, 255, 255, 0.10);
+    color: #fff;
+}
+
+.nav-user[aria-current="page"] {
+    color: #fff;
+}
+
+/* Owners and admins have no Profile tab: on phones their photo stays in the
+   header (without the name) to reach the account settings */
+@media (max-width: 767px) {
+    .nav-user.nav-user-phone {
+        display: inline-flex;
+        padding: 0 var(--space-1);
+    }
+
+    .nav-user.nav-user-phone > span:not(.sr-only) {
+        display: none;
+    }
 }
 
 /* ---- The pineapple switch: light on the left, dark on the right ----
@@ -887,6 +914,18 @@ main:focus {
 .btn-danger:hover {
     background: var(--danger-solid-hover);
     color: #fff;
+}
+
+/* Outlined in red: the door to something that can't be undone */
+.btn-outline.btn-danger {
+    background: transparent;
+    color: var(--danger);
+    box-shadow: inset 0 0 0 1.5px var(--danger);
+}
+
+.btn-outline.btn-danger:hover {
+    background: var(--danger-050);
+    color: var(--danger-dark);
 }
 
 /* Ghost button in red: quiet delete action in table rows */
@@ -4001,6 +4040,420 @@ a.page-step:hover {
 .pref-nudge-text p {
     margin: 0;
     color: var(--muted);
+}
+
+/* ---- AVATAR: a profile photo in a circle, or the initials ---- */
+.avatar {
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: var(--avatar-size, 40px);
+    height: var(--avatar-size, 40px);
+    border-radius: 50%;
+    object-fit: cover;
+    background: var(--fruit-100);
+    color: var(--skin-text);
+    font-size: calc(var(--avatar-size, 40px) * 0.38);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.02em;
+}
+
+/* in the header: a thin light ring so it stands off the green */
+.nav-user .avatar {
+    box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.55);
+}
+
+/* ---- Profile: who, and the numbers ---- */
+.profile-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4) var(--space-5);
+    margin-bottom: var(--space-5);
+}
+
+.profile-avatar {
+    box-shadow: 0 0 0 4px var(--surface), 0 0 0 5px var(--line);
+}
+
+.profile-id {
+    flex: 1 1 14rem;
+    min-width: 0;
+}
+
+.profile-id h1 {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.profile-id p {
+    margin: var(--space-1) 0 0;
+    overflow-wrap: anywhere;
+}
+
+.profile-since {
+    font-size: var(--text-sm);
+    color: var(--skin-text);
+    font-weight: 600;
+}
+
+.profile-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.profile-stats .stat {
+    display: flex;   /* .card would make it a block: number above label on every card */
+    height: 100%;
+    padding: var(--space-4);
+}
+
+@media (max-width: 479px) {
+    .profile-settings {
+        width: 100%;
+    }
+
+    .profile-stats {
+        gap: var(--space-2);
+    }
+
+    .profile-stats .stat {
+        padding: var(--space-3);
+    }
+
+    .profile-stats .stat-label {
+        font-size: var(--text-xs);
+    }
+}
+
+/* ---- Profile: my reviews ---- */
+.my-reviews {
+    display: grid;
+    gap: var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.my-review {
+    display: grid;
+    grid-template-columns: 120px minmax(0, 1fr);
+    overflow: hidden;
+}
+
+.my-review-photo {
+    position: relative;
+    min-height: 100%;
+    background: var(--fruit-100);
+}
+
+.my-review-photo img,
+.my-review-photo .img-placeholder {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.my-review-body {
+    padding: var(--space-4);
+}
+
+.my-review-place {
+    margin: 0 0 var(--space-1);
+    font-size: var(--text-lg);
+}
+
+.my-review-place a {
+    text-decoration: none;
+}
+
+.my-review-place a:hover {
+    text-decoration: underline;
+}
+
+.my-review-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    margin: 0 0 var(--space-2);
+    font-size: var(--text-sm);
+    color: var(--muted);
+}
+
+.my-review-comment {
+    margin: 0 0 var(--space-3);
+}
+
+.my-review-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+.my-review-actions form {
+    margin: 0;
+}
+
+@media (max-width: 479px) {
+    .my-review {
+        grid-template-columns: 1fr;
+    }
+
+    .my-review-photo {
+        aspect-ratio: 16 / 7;
+    }
+}
+
+/* ---- Saved: the two lists ---- */
+.saved-page {
+    padding-block: var(--space-6) var(--space-8);
+}
+
+.list-tabs {
+    display: flex;
+    gap: var(--space-2);
+    margin-bottom: var(--space-5);
+    border-bottom: 1px solid var(--line);
+}
+
+.list-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: var(--touch);
+    padding: 0 var(--space-4);
+    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+    color: var(--muted);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.list-tab:hover {
+    color: var(--ink);
+    background: var(--surface-alt);
+}
+
+.list-tab[aria-current="page"] {
+    color: var(--leaf-900);
+    box-shadow: inset 0 -3px 0 var(--leaf-300);
+}
+
+.list-tab-count {
+    min-width: 1.6em;
+    padding: 1px 7px;
+    border-radius: var(--radius-pill);
+    background: var(--surface-alt);
+    font-size: var(--text-sm);
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+
+.list-tab[aria-current="page"] .list-tab-count {
+    background: var(--leaf-300);
+    color: var(--on-bright);
+}
+
+@media (max-width: 479px) {
+    .list-tab {
+        flex: 1;
+        justify-content: center;
+        padding: 0 var(--space-2);
+    }
+}
+
+.saved-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-4);
+    margin-bottom: var(--space-4);
+}
+
+.saved-tools .search-bar {
+    flex: 1 1 20rem;
+    max-width: 34rem;
+}
+
+.saved-selects {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3) var(--space-4);
+}
+
+.saved-count {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    margin-bottom: var(--space-4);
+}
+
+/* The saved card's own part: above the card's stretched link, so its
+   buttons and the note form can be used */
+.saved-extra {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    gap: var(--space-2);
+}
+
+.saved-when {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1);
+    margin: 0;
+    font-size: var(--text-sm);
+    color: var(--muted);
+}
+
+.saved-when .icon {
+    color: var(--leaf-700);
+}
+
+.saved-note {
+    display: flex;
+    gap: var(--space-2);
+    margin: 0;
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-sm);
+    background: var(--warn-025);
+    color: var(--ink);
+    font-size: var(--text-sm);
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+}
+
+.saved-note .icon {
+    flex-shrink: 0;
+    margin-top: 2px;
+    color: var(--skin);
+}
+
+.saved-note-edit > summary {
+    width: fit-content;
+    list-style: none;
+    cursor: pointer;
+}
+
+.saved-note-edit > summary::-webkit-details-marker {
+    display: none;
+}
+
+.saved-note-edit[open] > summary {
+    margin-bottom: var(--space-2);
+}
+
+.saved-note-edit textarea {
+    width: 100%;
+    min-height: 5rem;
+}
+
+.saved-note-actions,
+.saved-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+.saved-note-actions {
+    margin-top: var(--space-2);
+}
+
+/* Note and Remove share one quiet line; an open note form takes the full width.
+   The ghost buttons' text lines up with the card text (the negative margin). */
+.saved-secondary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-2);
+    margin-inline: calc(var(--space-4) * -1);
+}
+
+.saved-note-edit[open] {
+    flex-basis: 100%;
+    padding-inline: var(--space-4);
+}
+
+.saved-note-edit[open] > summary {
+    margin-inline: calc(var(--space-4) * -1);
+}
+
+.saved-note-edit[open] + .saved-remove {
+    margin-left: auto;
+}
+
+.empty-state .h3 {
+    font-size: var(--text-xl);
+}
+
+/* ---- Account settings ---- */
+.settings-section {
+    padding-block: var(--space-5);
+    border-top: 1px solid var(--line);
+}
+
+.settings-section:first-of-type {
+    border-top: 0;
+    padding-top: 0;
+}
+
+.settings-section h2 {
+    margin-bottom: var(--space-4);
+    font-size: var(--text-xl);
+}
+
+.photo-setting {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: var(--space-5);
+}
+
+.photo-setting-forms {
+    display: grid;
+    flex: 1 1 16rem;
+    gap: var(--space-2);
+}
+
+.photo-setting-forms .field {
+    margin-top: 0;
+}
+
+.photo-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-top: var(--space-3);
+}
+
+.settings-danger h2 {
+    color: var(--danger);
+}
+
+.delete-account > summary {
+    width: fit-content;
+    list-style: none;
+    cursor: pointer;
+}
+
+.delete-account > summary::-webkit-details-marker {
+    display: none;
+}
+
+.delete-account[open] > summary {
+    margin-bottom: var(--space-4);
+}
+
+.delete-account form {
+    padding: var(--space-4);
+    border: 1px solid var(--danger-line);
+    border-radius: var(--radius-md);
+    background: var(--danger-050);
 }
 
 /* ---- Business owner: My places ---- */

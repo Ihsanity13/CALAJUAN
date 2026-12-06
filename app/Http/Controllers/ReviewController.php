@@ -49,8 +49,12 @@ class ReviewController extends Controller
     {
         $this->ownReview($request, $destination)->delete();
 
-        return $this->backToReviews($destination)
-            ->with('success', 'Your review is deleted.');
+        // Deleted from the profile's "My reviews": stay there
+        $back = $request->input('from') === 'profile'
+            ? redirect()->to(route('user.profile') . '#my-reviews')
+            : $this->backToReviews($destination);
+
+        return $back->with('success', 'Your review is deleted.');
     }
 
     // ADMINS: remove anyone's review

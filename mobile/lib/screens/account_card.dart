@@ -3,9 +3,12 @@ import 'package:provider/provider.dart';
 
 import '../state/app_state.dart';
 import '../theme.dart';
+import '../widgets/avatar.dart';
 import '../widgets/common.dart';
+import 'account_settings_screen.dart';
 
-// WHO'S LOGGED IN, with Log out. On every role's account tab.
+// WHO'S LOGGED IN, with Account settings and Log out. On the owner's and admin's
+// account tab (visitors have their own profile header).
 class AccountCard extends StatelessWidget {
   const AccountCard({super.key});
 
@@ -15,7 +18,6 @@ class AccountCard extends StatelessWidget {
     final user = state.user;
     if (user == null) return const SizedBox.shrink();
     final theme = Theme.of(context);
-    final initials = user.name.trim().split(RegExp(r'\s+')).take(2).map((w) => w.isEmpty ? '' : w[0].toUpperCase()).join();
     final role = switch (user.role) {
       'admin' => 'Calajuan team',
       'owner' => 'Business owner',
@@ -29,14 +31,7 @@ class AccountCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                CircleAvatar(
-                  radius: 26,
-                  backgroundColor: Palette.primary,
-                  child: Text(
-                    initials,
-                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 18),
-                  ),
-                ),
+                UserAvatar(name: user.name, url: user.avatarUrl, size: 52),
                 const SizedBox(width: Space.s3),
                 Expanded(
                   child: Column(
@@ -55,6 +50,15 @@ class AccountCard extends StatelessWidget {
             SizedBox(
               width: double.infinity,
               child: OutlinedButton.icon(
+                icon: const Icon(Icons.settings_outlined),
+                label: const Text('Account settings'),
+                onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const AccountSettingsScreen())),
+              ),
+            ),
+            const SizedBox(height: Space.s2),
+            SizedBox(
+              width: double.infinity,
+              child: TextButton.icon(
                 icon: const Icon(Icons.logout),
                 label: const Text('Log out'),
                 onPressed: () async {

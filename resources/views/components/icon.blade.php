@@ -148,5 +148,17 @@
         @case('flag')
             <path d="M5 21V4M5 4h11l-2 4 2 4H5" />
             @break
+        @case('camera')
+            <path d="M4 8h3l1.5-2h7L17 8h3v11H4z" /><circle cx="12" cy="13" r="3.5" />
+            @break
+        @case('note')
+            <path d="M5 4h14v10l-6 6H5z" /><path d="M13 20v-6h6" /><path d="M8.5 8.5h7M8.5 12h4" />
+            @break
+        @case('lock')
+            <rect x="5" y="10.5" width="14" height="9.5" rx="2" /><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" />
+            @break
+        @case('settings')
+            <circle cx="12" cy="12" r="3" /><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8" />
+            @break
     @endswitch
 </svg>

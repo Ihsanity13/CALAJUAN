@@ -201,9 +201,7 @@
                         @foreach ($otherReviews as $review)
                             <li class="review">
                                 <div class="review-head">
-                                    <span class="review-avatar" aria-hidden="true">
-                                        {{ mb_strtoupper(mb_substr($review->user->name, 0, 1)) }}
-                                    </span>
+                                    <x-avatar :user="$review->user" size="40" class="review-avatar" />
                                     <div>
                                         <p class="review-name">{{ $review->user->name }}</p>
                                         <p class="review-date">

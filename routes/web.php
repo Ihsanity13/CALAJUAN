@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AccountController;
 use App\Http\Controllers\Admin\ApprovalController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\DashboardController;
@@ -16,6 +17,7 @@ use App\Http\Controllers\Owner\PlaceController;
 use App\Http\Controllers\Owner\PlaceImageController;
 use App\Http\Controllers\Owner\VerificationController;
 use App\Http\Controllers\PreferenceController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RecommendationController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\RouteController;
@@ -171,10 +173,26 @@ Route::middleware(['auth', 'role:owner', 'owner.verified'])
         });
     });
 
-// VISITORS ONLY: their profile with their saved places, and the Save button.
+// ACCOUNT SETTINGS, for everyone logged in: photo, name and email, password.
+// Deleting the account is for visitors only (DeleteAccountRequest).
+Route::middleware('auth')->prefix('account')->name('account.')->group(function () {
+    Route::get('/', [AccountController::class, 'edit'])->name('edit');
+    Route::put('/', [AccountController::class, 'update'])->name('update');
+    Route::put('/password', [AccountController::class, 'updatePassword'])->name('password');
+    Route::post('/photo', [AccountController::class, 'updatePhoto'])->name('photo');
+    Route::delete('/photo', [AccountController::class, 'destroyPhoto'])->name('photo.destroy');
+    Route::delete('/', [AccountController::class, 'destroy'])->name('destroy');
+});
+
+// VISITORS ONLY: their profile, their saved places, and the Save button.
 // (Saving is a visitor feature; owners and admins have their own pages.)
 Route::middleware(['auth', 'role:user'])->group(function () {
-    Route::get('/profile', [SavedPlaceController::class, 'index'])->name('user.profile');
+    // PROFILE: who they are, their numbers, preferences and reviews
+    Route::get('/profile', [ProfileController::class, 'show'])->name('user.profile');
+
+    // SAVED: "Want to go" and "Been there", with search, filter, sort and notes
+    Route::get('/saved', [SavedPlaceController::class, 'index'])->name('saved');
+    Route::patch('/saved/{destination}', [SavedPlaceController::class, 'update'])->name('saved.update');
 
     // PREFERENCES: what they enjoy, budget and distance (for the recommendations).
     // New visitors are sent here right after signing up; "Skip for now" uses the skip route.
