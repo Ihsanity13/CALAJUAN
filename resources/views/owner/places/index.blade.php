@@ -79,9 +79,10 @@
                             <x-icon name="eye" size="16" /> {{ $place->isApproved() ? 'View' : 'Preview' }}
                         </a>
                         @unless ($place->isApproved())
-                            @php $confirm = 'Delete your submission "' . $place->name . '"? This cannot be undone.'; @endphp
+                            @php $confirm = "Your submission is deleted for good. This can't be undone."; @endphp
                             <form method="POST" action="{{ route('owner.places.destroy', $place) }}"
-                                  onsubmit="return confirm(@js($confirm))">
+                                  data-confirm-title="Delete &ldquo;{{ $place->name }}&rdquo;?" data-confirm="{{ $confirm }}"
+                                  data-confirm-button="Delete submission">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="btn btn-ghost btn-danger btn-sm"

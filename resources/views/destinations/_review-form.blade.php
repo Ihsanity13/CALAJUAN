@@ -17,7 +17,7 @@
         @method('PUT')
     @endif
 
-    <fieldset class="star-input" @error('rating') aria-describedby="{{ $id }}-rating-error" @enderror>
+    <fieldset class="star-input" id="{{ $id }}-rating" @error('rating') aria-describedby="{{ $id }}-rating-error" @enderror>
         <legend class="field-label">Your rating</legend>
         <div class="star-choices">
             @foreach ($words as $value => $word)

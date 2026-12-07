@@ -79,9 +79,10 @@
             @csrf
             @method('PUT')
             <x-input name="current_password" label="Current password" type="password" required autocomplete="current-password" />
-            <x-input name="password" label="New password" type="password" required autocomplete="new-password"
+            <x-input name="password" label="New password" type="password" required minlength="8" autocomplete="new-password"
                      hint="At least 8 characters. You'll need to log in again on the phone app." />
-            <x-input name="password_confirmation" label="New password again" type="password" required autocomplete="new-password" />
+            <x-input name="password_confirmation" label="New password again" type="password" required autocomplete="new-password"
+                     data-match="password" data-required="Type the new password again." />
             <div class="form-actions">
                 <button type="submit" class="btn"><x-icon name="lock" size="18" /> Change password</button>
             </div>
@@ -103,6 +104,7 @@
                     <div class="field">
                         <label for="delete-password">Type your password to confirm</label>
                         <input type="password" id="delete-password" name="password" required autocomplete="current-password"
+                               data-required="Type your password to delete the account."
                                @if ($deleteErrors->has('password')) aria-invalid="true" aria-describedby="delete-password-error" @endif>
                         @if ($deleteErrors->has('password'))
                             <p class="field-error" id="delete-password-error"><x-icon name="alert" size="16" /> {{ $deleteErrors->first('password') }}</p>

@@ -28,13 +28,14 @@
                  autocomplete="email" required />
 
         <x-input name="password" label="Password" type="password"
-                 hint="At least 8 characters." autocomplete="new-password" required />
+                 hint="At least 8 characters." autocomplete="new-password" required minlength="8" />
 
         {{-- The field must be named password_confirmation, because the
              'confirmed' rule in the controller looks for that exact name.
              A mismatch is reported under the Password field above. --}}
         <x-input name="password_confirmation" label="Confirm password" type="password"
-                 autocomplete="new-password" required />
+                 autocomplete="new-password" required data-match="password"
+                 data-required="Type the password again." />
 
         {{-- ACCOUNT TYPE: two radio buttons styled as cards. "visitor" is ticked by default. --}}
         <fieldset class="field account-type">

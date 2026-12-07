@@ -61,7 +61,9 @@
 
     @if ($pendingChange)
         <form id="withdraw-changes" method="POST" action="{{ route('owner.places.withdraw', $live) }}"
-              onsubmit="return confirm(@js('Withdraw your waiting changes? Any new photos in them are deleted too.'))" hidden>
+              data-confirm-title="Withdraw your changes?"
+              data-confirm="The changes waiting for approval are dropped, and any new photos in them are deleted. Your live listing stays as it is."
+              data-confirm-button="Withdraw changes" hidden>
             @csrf
             @method('DELETE')
         </form>
@@ -76,10 +78,11 @@
             @method('PATCH')
         </form>
 
-        @php $confirm = 'Delete photo ' . $loop->iteration . ' of "' . $live->name . '"? This cannot be undone.'; @endphp
+        @php $confirm = 'Photo ' . $loop->iteration . ' of ' . $live->name . " is deleted for good. This can't be undone."; @endphp
         <form id="photo-delete-{{ $photo->id }}" method="POST"
               action="{{ route('owner.places.images.destroy', [$live, $photo]) }}"
-              onsubmit="return confirm(@js($confirm))" hidden>
+              data-confirm-title="Delete this photo?" data-confirm="{{ $confirm }}"
+              data-confirm-button="Delete photo" hidden>
             @csrf
             @method('DELETE')
         </form>

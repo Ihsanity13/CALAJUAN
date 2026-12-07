@@ -149,7 +149,9 @@
                                     </a>
                                 @endif
                                 <form method="POST" action="{{ route('reviews.destroy', $place) }}"
-                                      onsubmit="return confirm(@js('Delete your review of ' . $place->name . '? This cannot be undone.'))">
+                                      data-confirm-title="Delete your review?"
+                                      data-confirm="Your review of {{ $place->name }} comes off the place for good. This can't be undone."
+                                      data-confirm-button="Delete review">
                                     @csrf
                                     @method('DELETE')
                                     <input type="hidden" name="from" value="profile">

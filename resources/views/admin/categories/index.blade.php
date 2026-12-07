@@ -51,10 +51,12 @@
 
                                 {{-- Browsers can only send GET and POST from forms, so @method('DELETE')
                                      adds a hidden field telling Laravel to treat it as DELETE.
-                                     confirm(...) asks "OK?" before the form is sent;
-                                     @js() safely puts the name inside the JavaScript text. --}}
+                                     data-confirm opens the "Are you sure?" dialog (public/js/forms.js)
+                                     before the form is sent. --}}
                                 <form method="POST" action="{{ route('admin.categories.destroy', $category) }}"
-                                      onsubmit="return confirm(@js('Delete the category "' . $category->name . '"? This cannot be undone.'))">
+                                      data-confirm-title="Delete the category &ldquo;{{ $category->name }}&rdquo;?"
+                                      data-confirm="It's removed for good. This can't be undone."
+                                      data-confirm-button="Delete category">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn btn-ghost btn-danger btn-sm"

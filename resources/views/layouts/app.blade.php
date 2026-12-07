@@ -257,6 +257,23 @@
         })();
     </script>
 
+    {{-- The "Are you sure?" box for deleting things. Forms ask for it with data-confirm;
+         public/js/forms.js fills in the words and opens it. Cancel comes first and has the focus,
+         so a stray Enter never deletes anything. --}}
+    <dialog class="confirm-dialog" data-confirm-dialog aria-labelledby="confirm-title" aria-describedby="confirm-message">
+        <form method="dialog" class="confirm-card">
+            <span class="confirm-icon" aria-hidden="true"><x-icon name="trash" size="22" /></span>
+            <h2 class="confirm-title" id="confirm-title" data-confirm-title>Are you sure?</h2>
+            <p class="confirm-message" id="confirm-message" data-confirm-message></p>
+            <div class="confirm-actions">
+                <button type="submit" value="cancel" class="btn btn-outline" autofocus>Cancel</button>
+                <button type="button" class="btn btn-danger" data-confirm-ok>Delete</button>
+            </div>
+        </form>
+    </dialog>
+
+    <script src="{{ asset('js/forms.js') }}"></script>
+
     {{-- Pages can add their own JavaScript here with @push('scripts') --}}
     @stack('scripts')
 </body>

@@ -218,7 +218,9 @@
                         </details>
 
                         <form method="POST" action="{{ route('reviews.destroy', $destination) }}" class="review-delete"
-                              onsubmit="return confirm('Delete your review of this place? This cannot be undone.')">
+                              data-confirm-title="Delete your review?"
+                              data-confirm="Your stars and words come off this place for good. This can't be undone."
+                              data-confirm-button="Delete review">
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="btn btn-ghost btn-danger btn-sm">
@@ -250,7 +252,9 @@
                                 {{-- ADMINS: take down spam or insults --}}
                                 @if (auth()->user()?->isAdmin())
                                     <form method="POST" action="{{ route('admin.reviews.destroy', $review) }}" class="review-remove"
-                                          onsubmit="return confirm(@js('Remove the review by ' . $review->user->name . '? This cannot be undone.'))">
+                                          data-confirm-title="Remove this review?"
+                                          data-confirm="The review by {{ $review->user->name }} comes off this place for good. This can't be undone."
+                                          data-confirm-button="Remove review">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="btn btn-ghost btn-danger btn-sm">
