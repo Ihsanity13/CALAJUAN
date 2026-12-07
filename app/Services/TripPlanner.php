@@ -40,8 +40,11 @@ final class TripPlanner
     ];
 
     // Ways of getting around. kmh: usual speed in town; wait: minutes to find a ride.
+    // A regular tricycle ride is shared and paid per person; a "special" ride is
+    // the whole tricycle for your group.
     public const TRANSPORT = [
-        'tricycle' => ['label' => 'Tricycle', 'hint' => 'Fares added to the cost', 'icon' => 'tricycle', 'kmh' => 20, 'wait' => 5],
+        'tricycle' => ['label' => 'Tricycle', 'hint' => '₱15 a person for each ride', 'icon' => 'tricycle', 'kmh' => 20, 'wait' => 5],
+        'special' => ['label' => 'Special ride', 'hint' => '₱60 a tricycle for each ride, just your group', 'icon' => 'tricycle', 'kmh' => 20, 'wait' => 5],
         'car' => ['label' => 'Own car', 'hint' => 'Fuel and parking not counted', 'icon' => 'car', 'kmh' => 30, 'wait' => 0],
         'walk' => ['label' => 'Walking', 'hint' => 'Free, but slow for far places', 'icon' => 'walk', 'kmh' => 4.5, 'wait' => 0],
     ];
@@ -57,13 +60,11 @@ final class TripPlanner
     // Roads are about a third longer than a straight line
     public const ROAD_FACTOR = 1.3;
 
-    // A tricycle "special trip", per tricycle: ₱50 up to 2 km, then ₱10 for each
-    // km after that. Up to 4 riders share one. Rough on purpose: fares vary.
-    public const FARE_BASE = 50;
+    // Tricycle fares in Calauan, the same for any ride in town:
+    // a regular ride per person, a special ride per tricycle (up to 4 riders each).
+    public const FARE_REGULAR = 15;
 
-    public const FARE_BASE_KM = 2;
-
-    public const FARE_PER_KM = 10;
+    public const FARE_SPECIAL = 60;
 
     public const RIDERS_PER_TRICYCLE = 4;
 
@@ -445,6 +446,12 @@ final class TripPlanner
         return $this->rideFor($km, null, $options);
     }
 
+    // Regular and special rides are both tricycles: same pace, same wait
+    public static function isTricycle(string $transport): bool
+    {
+        return $transport === 'tricycle' || $transport === 'special';
+    }
+
     /**
      * A ride of $km. $roadMinutes: TomTom's time by car or on foot (null = estimate it).
      * A tricycle is slower than a car: TomTom's car time, or the tricycle's usual
@@ -464,14 +471,15 @@ final class TripPlanner
         $usual = $km / $transport['kmh'] * 60;
         $minutes = match (true) {
             $roadMinutes === null => $usual * $this->travelScale,
-            $options->transport === 'tricycle' => max($roadMinutes, $usual),
+            self::isTricycle($options->transport) => max($roadMinutes, $usual),
             default => $roadMinutes,
         };
 
-        $fare = $options->transport === 'tricycle'
-            ? (int) ceil($options->people / self::RIDERS_PER_TRICYCLE)
-                * (self::FARE_BASE + max(0, (int) ceil($km - self::FARE_BASE_KM)) * self::FARE_PER_KM)
-            : 0;
+        $fare = match ($options->transport) {
+            'tricycle' => $options->people * self::FARE_REGULAR,
+            'special' => (int) ceil($options->people / self::RIDERS_PER_TRICYCLE) * self::FARE_SPECIAL,
+            default => 0,
+        };
 
         return [
             'km' => round($km, 1),

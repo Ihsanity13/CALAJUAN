@@ -544,14 +544,19 @@
                 <p class="plan-small">
                     Costs are estimates{{ $people > 1 ? ' for ' . $people . ' people' : '' }}. “About” means the place hasn't listed its usual spend or visit length, so we guessed from its type.
                     @if ($road)
-                        Rides follow the roads{{ $form['transport'] === 'car' ? ', with the usual traffic for that time' : '' }}{{ $form['transport'] === 'tricycle' ? ", at a tricycle's pace, with rough special-trip fares" : '' }}.
+                        Rides follow the roads{{ $form['transport'] === 'car' ? ', with the usual traffic for that time' : '' }}{{ TripPlanner::isTricycle($form['transport']) ? ", at a tricycle's pace" : '' }}.
                         @if ($form['transport'] !== 'walk' && $road['traffic_delay_minutes'] > 0)
                             That includes about {{ $minutes($road['traffic_delay_minutes']) }} of traffic.
                         @endif
                     @else
-                        Rides are worked out from the distance{{ $form['transport'] === 'tricycle' ? ', with rough special-trip fares' : '' }}, so they're rough.
+                        Rides are worked out from the distance, so they're rough.
                     @endif
                     {{ $form['transport'] === 'car' ? "Fuel and parking aren't counted." : '' }}
+                    @if ($form['transport'] === 'tricycle')
+                        Fares are ₱{{ TripPlanner::FARE_REGULAR }} a person for each ride.
+                    @elseif ($form['transport'] === 'special')
+                        Fares are ₱{{ TripPlanner::FARE_SPECIAL }} a tricycle for each ride, {{ TripPlanner::RIDERS_PER_TRICYCLE }} people to a tricycle.
+                    @endif
                     {{ $form['lat'] ? '' : "The ride to the first stop isn't counted." }}
                 </p>
             @endif
