@@ -98,7 +98,10 @@
 
             <details class="delete-account" @if ($deleteErrors->any()) open @endif>
                 <summary class="btn btn-outline btn-danger btn-sm">Delete my account…</summary>
-                <form method="POST" action="{{ route('account.destroy') }}" novalidate>
+                <form method="POST" action="{{ route('account.destroy') }}" novalidate
+                      data-confirm-title="Delete your account?"
+                      data-confirm="Your reviews, saved places and plans are deleted with it. This can't be undone."
+                      data-confirm-button="Delete my account">
                     @csrf
                     @method('DELETE')
                     <div class="field">

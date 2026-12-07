@@ -658,6 +658,39 @@ main:focus {
     margin-bottom: var(--space-4);
 }
 
+/* Leaving: fades and folds up so the page slides up smoothly (js/flash.js) */
+.flash.is-leaving {
+    overflow: hidden;
+    margin-bottom: 0;
+    opacity: 0;
+    transition: height 240ms var(--ease), margin var(--slow) var(--ease), opacity var(--fast) var(--ease);
+}
+
+/* The × on a dismissible message */
+.alert-close {
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: var(--touch);
+    height: var(--touch);
+    margin: -10px -12px -10px auto;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    transition: background-color var(--fast) var(--ease);
+}
+
+.alert-close:hover {
+    background: rgba(31, 42, 28, 0.08);
+}
+
+[data-theme="dark"] .alert-close:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
 /* A page's title row: heading on the left, actions on the right */
 .page-head {
     display: flex;
@@ -1803,6 +1836,11 @@ input[type=checkbox] {
 
 .alert .icon {
     margin-top: 2px;
+}
+
+.alert-body {
+    flex: 1;
+    min-width: 0;
 }
 
 .alert-body > :last-child {

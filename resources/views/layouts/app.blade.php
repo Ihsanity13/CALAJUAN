@@ -151,7 +151,7 @@
         {{-- One-time message from a controller's ->with('success', ...) --}}
         @if (session('success'))
             <div class="flash">
-                <x-alert type="success">{{ session('success') }}</x-alert>
+                <x-alert type="success" dismissible>{{ session('success') }}</x-alert>
             </div>
         @endif
 
@@ -273,6 +273,7 @@
     </dialog>
 
     <script src="{{ asset('js/forms.js') }}"></script>
+    <script src="{{ asset('js/flash.js') }}"></script>
 
     {{-- Pages can add their own JavaScript here with @push('scripts') --}}
     @stack('scripts')

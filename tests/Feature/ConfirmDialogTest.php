@@ -45,4 +45,21 @@ class ConfirmDialogTest extends TestCase
             ->assertSee('data-confirm-title="Delete &ldquo;Tom &amp; Jerry&#039;s &quot;Grill&quot;&rdquo;?"', false)
             ->assertSee('data-confirm-button="Delete place"', false);
     }
+
+    public function test_deleting_an_account_asks_first(): void
+    {
+        $this->actingAs(User::factory()->create())
+            ->get(route('account.edit'))
+            ->assertSee('data-confirm-title="Delete your account?"', false);
+    }
+
+    public function test_the_saved_message_can_be_closed(): void
+    {
+        $this->actingAs(User::factory()->create())
+            ->withSession(['success' => 'Saved.'])
+            ->get(route('home'))
+            ->assertSee('Saved.')
+            ->assertSee('data-flash-close', false)
+            ->assertSee('js/flash.js', false);
+    }
 }

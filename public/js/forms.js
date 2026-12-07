@@ -179,6 +179,17 @@
     function recheck(event) {
         var field = event.target;
         if (!field.form || !checkable(field.form) || !field.willValidate) return;
+
+        // Changing a password updates the "don't match" message on its repeat too
+        if (field.name) {
+            field.form.querySelectorAll('[data-match="' + field.name + '"]').forEach(function (repeat) {
+                if (repeat.getAttribute('aria-invalid') !== 'true') return;
+                matchCheck(repeat);
+                if (repeat.checkValidity()) clearError(repeat);
+                else showError(repeat, messageFor(repeat));
+            });
+        }
+
         if (field.getAttribute('aria-invalid') !== 'true') return;
         matchCheck(field);
         if (field.checkValidity()) {
