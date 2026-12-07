@@ -80,6 +80,12 @@
                         </td>
                         <td class="cell-actions">
                             <div class="row-actions">
+                                {{-- The place page as visitors see it (a preview while it isn't live),
+                                     where admins also read and delete reviews --}}
+                                <a class="btn btn-ghost btn-sm" href="{{ route('destinations.show', $destination) }}"
+                                   aria-label="{{ $destination->isApproved() ? 'View' : 'Preview' }} {{ $destination->name }}">
+                                    <x-icon name="eye" size="16" /> {{ $destination->isApproved() ? 'View' : 'Preview' }}
+                                </a>
                                 <a class="btn btn-ghost btn-sm" href="{{ route('admin.destinations.edit', $destination) }}"
                                    aria-label="Edit {{ $destination->name }}">
                                     <x-icon name="pencil" size="16" /> Edit

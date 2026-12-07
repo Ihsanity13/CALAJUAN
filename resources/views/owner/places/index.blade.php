@@ -76,7 +76,7 @@
                         </a>
                         <a class="btn btn-ghost btn-sm" href="{{ route('destinations.show', $place) }}"
                            aria-label="{{ $place->isApproved() ? 'View' : 'Preview' }} {{ $place->name }}">
-                            {{ $place->isApproved() ? 'View' : 'Preview' }}
+                            <x-icon name="eye" size="16" /> {{ $place->isApproved() ? 'View' : 'Preview' }}
                         </a>
                         @unless ($place->isApproved())
                             @php $confirm = 'Delete your submission "' . $place->name . '"? This cannot be undone.'; @endphp

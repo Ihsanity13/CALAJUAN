@@ -61,6 +61,18 @@ class WorkAccountsTest extends TestCase
         $this->get(route('destinations.show', $someoneElses))->assertRedirect(route('owner.places.index'));
     }
 
+    public function test_admins_open_places_from_the_destinations_list(): void
+    {
+        $live = Destination::factory()->create(['name' => 'Live Spring']);
+        $waiting = Destination::factory()->pending()->create(['name' => 'New Cafe']);
+
+        $this->actingAs(User::factory()->admin()->create())
+            ->get(route('admin.destinations.index'))
+            ->assertSee('href="' . route('destinations.show', $live) . '"', false)
+            ->assertSee('View Live Spring')
+            ->assertSee('Preview New Cafe');
+    }
+
     public function test_the_place_page_has_no_visitor_extras_for_work_accounts(): void
     {
         $restaurant = Category::firstOrCreate(['name' => 'Restaurant']);
