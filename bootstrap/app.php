@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\EnsureOwnerIsVerified;
 use App\Http\Middleware\EnsureUserHasRole;
+use App\Http\Middleware\VisitorPagesOnly;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -21,6 +22,8 @@ return Application::configure(basePath: dirname(__DIR__))
             'role' => EnsureUserHasRole::class,
             // 'owner.verified': business owners whose business an admin has checked
             'owner.verified' => EnsureOwnerIsVerified::class,
+            // 'visitor.pages': visitors and guests only; owners and admins go to their own start page
+            'visitor.pages' => VisitorPagesOnly::class,
         ]);
 
         // Logged-in people who open /login or /register (the 'guest' pages)

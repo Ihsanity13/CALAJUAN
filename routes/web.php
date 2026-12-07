@@ -34,15 +34,21 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 
 // PUBLIC: the directory of every approved place, with search and filters.
 // Anyone can browse it; opening one place still needs an account (below).
-Route::get('/places', [PublicDestinationController::class, 'index'])->name('places.index');
+// Owners and admins are sent to their own start page ('visitor.pages').
+Route::get('/places', [PublicDestinationController::class, 'index'])
+    ->middleware('visitor.pages')
+    ->name('places.index');
 
 // PUBLIC: the trip planner. Fits places into the time and budget a visitor has.
 // Logged-in visitors get places that fit their preferences first.
-Route::get('/plan', [PlannerController::class, 'show'])->name('planner');
+// Owners and admins are sent to their own start page ('visitor.pages').
+Route::get('/plan', [PlannerController::class, 'show'])
+    ->middleware('visitor.pages')
+    ->name('planner');
 
 // "Log in to save this plan": guests log in, then land back on the same plan
 Route::get('/plan/log-in-to-save', [TripPlanController::class, 'loginToSave'])
-    ->middleware('auth')
+    ->middleware(['auth', 'visitor.pages'])
     ->name('planner.login');
 
 // LOGGED-IN ONLY: one destination's page. Guests can only see the home page;

@@ -8,6 +8,7 @@ use App\Models\Interest;
 use App\Services\NearbyFood;
 use App\Services\RouteService;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -142,11 +143,18 @@ class DestinationController extends Controller
 
     // Show one destination: photos, details, map and reviews.
     // If the id in the URL doesn't exist, route model binding already answered 404.
-    public function show(Destination $destination, NearbyFood $nearbyFood): View
+    public function show(Destination $destination, NearbyFood $nearbyFood): View|RedirectResponse
     {
         // A place that isn't approved yet acts as if it doesn't exist (404),
         // except for its owner and the admins, who see a preview (DestinationPolicy::view).
         abort_unless(Gate::allows('view', $destination), 404);
+
+        // Business owners' accounts are for their own places: other places send
+        // them back to My places. (Admins open every place, to moderate it.)
+        $user = auth()->user();
+        if ($user?->isOwner() && $destination->owner_id !== $user->id) {
+            return redirect()->route('owner.places.index');
+        }
 
         // load() = eager loading: everything the page needs, in a few queries
         // instead of one query per photo or review (the N+1 problem).
@@ -166,7 +174,6 @@ class DestinationController extends Controller
         // REVIEWS: only visitors write them, and only for live places.
         // Their own review (if any) shows on its own, with Edit and Delete,
         // so it's left out of the list of everyone else's.
-        $user = auth()->user();
         $canReview = $user?->role === 'user' && $destination->isApproved();
         $myReview = $canReview ? $destination->reviews->firstWhere('user_id', $user->id) : null;
 
@@ -192,10 +199,12 @@ class DestinationController extends Controller
         ]);
     }
 
-    // null = no pop-up (a place in review, or no food around)
+    // null = no pop-up (a place in review, no food around, or an owner or admin
+    // looking: the pop-up is for visitors)
     private function foodBanner(Destination $destination, NearbyFood $nearbyFood): ?array
     {
-        if (! $destination->isApproved()) {
+        $user = auth()->user();
+        if (! $destination->isApproved() || $user?->isAdmin() || $user?->isOwner()) {
             return null;
         }
 

@@ -20,8 +20,16 @@
 @endphp
 
 <div class="container detail">
-    <a class="back-link" href="{{ route('home') }}">
-        <x-icon name="arrow-left" size="18" /> Explore
+    {{-- Back to where they came from: visitors to Explore, admins and owners to their list --}}
+    @php
+        [$backUrl, $backLabel] = match (true) {
+            (bool) auth()->user()?->isAdmin() => [route('admin.destinations.index'), 'Destinations'],
+            (bool) auth()->user()?->isOwner() => [route('owner.places.index'), 'My places'],
+            default => [route('home'), 'Explore'],
+        };
+    @endphp
+    <a class="back-link" href="{{ $backUrl }}">
+        <x-icon name="arrow-left" size="18" /> {{ $backLabel }}
     </a>
 
     {{-- PREVIEW: only the owner and admins can open a place that isn't approved --}}
@@ -101,8 +109,8 @@
             {{ $destination->address ?? 'Calauan, Laguna' }}
         </p>
 
-        {{-- Opens the trip planner with this place as the first stop --}}
-        @if ($destination->isApproved())
+        {{-- Opens the trip planner with this place as the first stop (visitors and guests) --}}
+        @if ($destination->isApproved() && ! auth()->user()?->isAdmin() && ! auth()->user()?->isOwner())
             <a class="btn btn-outline btn-sm detail-plan" href="{{ route('planner', ['places' => [$destination->id]]) }}">
                 <x-icon name="route" size="18" /> Plan a trip with this place
             </a>
