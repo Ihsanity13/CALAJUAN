@@ -173,7 +173,9 @@
                                 </details>
 
                                 <form method="POST" action="{{ route('destinations.save', $destination) }}" class="saved-remove"
-                                      onsubmit="return confirm(@js('Remove ' . $destination->name . ' from your saved places? Your note goes too.'))">
+                                      data-confirm-title="Remove {{ $destination->name }}?"
+                                      data-confirm="It comes off your saved places, and your note about it goes too."
+                                      data-confirm-button="Remove">
                                     @csrf
                                     <button type="submit" class="btn btn-ghost btn-danger btn-sm">
                                         <x-icon name="trash" size="16" /> Remove<span class="sr-only"> {{ $destination->name }}</span>

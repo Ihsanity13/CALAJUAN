@@ -664,6 +664,39 @@ main:focus {
     margin-bottom: var(--space-4);
 }
 
+/* Leaving: fades and folds up so the page slides up smoothly (js/flash.js) */
+.flash.is-leaving {
+    overflow: hidden;
+    margin-bottom: 0;
+    opacity: 0;
+    transition: height 240ms var(--ease), margin var(--slow) var(--ease), opacity var(--fast) var(--ease);
+}
+
+/* The × on a dismissible message */
+.alert-close {
+    display: inline-grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: var(--touch);
+    height: var(--touch);
+    margin: -10px -12px -10px auto;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    transition: background-color var(--fast) var(--ease);
+}
+
+.alert-close:hover {
+    background: rgba(31, 42, 28, 0.08);
+}
+
+[data-theme="dark"] .alert-close:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
 /* A page's title row: heading on the left, actions on the right */
 .page-head {
     display: flex;
@@ -1811,6 +1844,11 @@ input[type=checkbox] {
     margin-top: 2px;
 }
 
+.alert-body {
+    flex: 1;
+    min-width: 0;
+}
+
 .alert-body > :last-child {
     margin-bottom: 0;
 }
@@ -1869,6 +1907,113 @@ input[type=checkbox] {
     margin-top: var(--space-3);
 }
 
+
+/* ---- "Are you sure?" dialog (layouts/app, opened by js/forms.js) ----
+   A card in the middle with the page dimmed behind; a sheet from the bottom on phones. */
+.confirm-dialog {
+    width: min(26rem, calc(100% - 2 * var(--space-4)));
+    max-width: none;
+    margin: auto;
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: var(--shadow-2);
+}
+
+.confirm-dialog[open] {
+    animation: confirm-in var(--slow) var(--ease);
+}
+
+.confirm-dialog::backdrop {
+    background: rgba(31, 42, 28, 0.45);
+}
+
+/* Dark: the card is lifted off the page with a lighter edge and a deeper dim */
+[data-theme="dark"] .confirm-dialog {
+    background: var(--surface-alt);
+    box-shadow: 0 0 0 1px var(--line-strong), 0 16px 40px rgba(0, 0, 0, 0.55);
+}
+
+[data-theme="dark"] .confirm-dialog::backdrop {
+    background: rgba(0, 0, 0, 0.6);
+}
+
+html:has(.confirm-dialog[open]) {
+    overflow: hidden;
+}
+
+.confirm-card {
+    padding: var(--space-5);
+}
+
+.confirm-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-bottom: var(--space-3);
+    border-radius: 50%;
+    background: var(--danger-050);
+    color: var(--danger);
+}
+
+.confirm-title {
+    margin: 0;
+    font-size: var(--text-xl);
+    line-height: 1.25;
+}
+
+.confirm-message {
+    margin: var(--space-2) 0 0;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+}
+
+.confirm-actions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-top: var(--space-5);
+}
+
+@keyframes confirm-in {
+    from { opacity: 0; transform: translateY(8px) scale(0.98); }
+}
+
+@media (max-width: 480px) {
+    .confirm-dialog {
+        width: 100%;
+        margin: auto 0 0;
+        border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+        box-shadow: var(--shadow-3);
+    }
+
+    .confirm-dialog[open] {
+        animation-name: sheet-up;
+    }
+
+    .confirm-card {
+        padding-bottom: calc(var(--space-5) + env(safe-area-inset-bottom));
+    }
+
+    /* Full-width buttons: Delete on top, Cancel at the bottom edge */
+    .confirm-actions {
+        flex-direction: column-reverse;
+    }
+
+    .confirm-actions .btn {
+        width: 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .confirm-dialog[open] {
+        animation: none;
+    }
+}
 
 /* =====================================================================
    10. TABLES (admin lists)
@@ -5609,9 +5754,10 @@ form:has(input[name=account_type][value=owner]:checked) .owner-fields {
 }
 
 /* Tricycle / Own car / Walking */
+/* Two by two: the form column is narrow, and "Special ride" needs the room */
 .ride-options {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-2);
 }
 

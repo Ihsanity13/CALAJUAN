@@ -80,13 +80,21 @@
                         </td>
                         <td class="cell-actions">
                             <div class="row-actions">
+                                {{-- The place page as visitors see it (a preview while it isn't live),
+                                     where admins also read and delete reviews --}}
+                                <a class="btn btn-ghost btn-sm" href="{{ route('destinations.show', $destination) }}"
+                                   aria-label="{{ $destination->isApproved() ? 'View' : 'Preview' }} {{ $destination->name }}">
+                                    <x-icon name="eye" size="16" /> {{ $destination->isApproved() ? 'View' : 'Preview' }}
+                                </a>
                                 <a class="btn btn-ghost btn-sm" href="{{ route('admin.destinations.edit', $destination) }}"
                                    aria-label="Edit {{ $destination->name }}">
                                     <x-icon name="pencil" size="16" /> Edit
                                 </a>
 
                                 <form method="POST" action="{{ route('admin.destinations.destroy', $destination) }}"
-                                      onsubmit="return confirm(@js('Delete "' . $destination->name . '"? This cannot be undone.'))">
+                                      data-confirm-title="Delete &ldquo;{{ $destination->name }}&rdquo;?"
+                                      data-confirm="The place is removed from the site for good. This can't be undone."
+                                      data-confirm-button="Delete place">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn btn-ghost btn-danger btn-sm"

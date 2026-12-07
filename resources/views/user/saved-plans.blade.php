@@ -94,7 +94,9 @@
                                 </details>
 
                                 <form method="POST" action="{{ route('plans.destroy', $plan) }}" class="trip-delete"
-                                      onsubmit="return confirm(@js('Delete the plan "' . $plan->title() . '"?'))">
+                                      data-confirm-title="Delete &ldquo;{{ $plan->title() }}&rdquo;?"
+                                      data-confirm="The plan comes off your Saved page. The places in it aren't affected."
+                                      data-confirm-button="Delete plan">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn btn-ghost btn-danger btn-sm">

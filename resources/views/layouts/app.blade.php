@@ -61,11 +61,15 @@
             {{-- DESKTOP NAV: hidden on phones, where the bottom tab bar takes over.
                  aria-current="page" marks the link for the page you're on. --}}
             <nav class="top-nav" aria-label="Main">
-                {{-- Explore = the places directory (the logo goes to the home page) --}}
-                <a class="nav-link" href="{{ route('places.index') }}"
-                   @if (request()->routeIs('places.index')) aria-current="page" @endif>Explore</a>
-                <a class="nav-link" href="{{ route('planner') }}"
-                   @if (request()->routeIs('planner')) aria-current="page" @endif>Plan a trip</a>
+                {{-- Explore = the places directory (the logo goes to the home page).
+                     Explore and the planner are for visitors: owners' and admins'
+                     accounts are for their work (the pages send them back too). --}}
+                @unless ($isAdmin || $isOwner)
+                    <a class="nav-link" href="{{ route('places.index') }}"
+                       @if (request()->routeIs('places.index')) aria-current="page" @endif>Explore</a>
+                    <a class="nav-link" href="{{ route('planner') }}"
+                       @if (request()->routeIs('planner')) aria-current="page" @endif>Plan a trip</a>
+                @endunless
 
                 @if ($isAdmin)
                     <a class="nav-link" href="{{ route('admin.dashboard') }}"
@@ -147,7 +151,7 @@
         {{-- One-time message from a controller's ->with('success', ...) --}}
         @if (session('success'))
             <div class="flash">
-                <x-alert type="success">{{ session('success') }}</x-alert>
+                <x-alert type="success" dismissible>{{ session('success') }}</x-alert>
             </div>
         @endif
 
@@ -166,11 +170,13 @@
     {{-- PHONE TAB BAR: fixed to the bottom of the screen, hidden on desktop.
          Guests are sent to log in for Saved and Profile. --}}
     <nav class="tab-bar" aria-label="Main">
-        <a class="tab" href="{{ route('places.index') }}"
-           @if (request()->routeIs('places.index')) aria-current="page" @endif>
-            <x-icon name="compass" />
-            <span>Explore</span>
-        </a>
+        @unless ($isAdmin || $isOwner)
+            <a class="tab" href="{{ route('places.index') }}"
+               @if (request()->routeIs('places.index')) aria-current="page" @endif>
+                <x-icon name="compass" />
+                <span>Explore</span>
+            </a>
+        @endunless
 
         @if ($isAdmin)
             <a class="tab" href="{{ route('admin.dashboard') }}"
@@ -250,6 +256,24 @@
             });
         })();
     </script>
+
+    {{-- The "Are you sure?" box for deleting things. Forms ask for it with data-confirm;
+         public/js/forms.js fills in the words and opens it. Cancel comes first and has the focus,
+         so a stray Enter never deletes anything. --}}
+    <dialog class="confirm-dialog" data-confirm-dialog aria-labelledby="confirm-title" aria-describedby="confirm-message">
+        <form method="dialog" class="confirm-card">
+            <span class="confirm-icon" aria-hidden="true"><x-icon name="trash" size="22" /></span>
+            <h2 class="confirm-title" id="confirm-title" data-confirm-title>Are you sure?</h2>
+            <p class="confirm-message" id="confirm-message" data-confirm-message></p>
+            <div class="confirm-actions">
+                <button type="submit" value="cancel" class="btn btn-outline" autofocus>Cancel</button>
+                <button type="button" class="btn btn-danger" data-confirm-ok>Delete</button>
+            </div>
+        </form>
+    </dialog>
+
+    <script src="{{ asset('js/forms.js') }}"></script>
+    <script src="{{ asset('js/flash.js') }}"></script>
 
     {{-- Pages can add their own JavaScript here with @push('scripts') --}}
     @stack('scripts')

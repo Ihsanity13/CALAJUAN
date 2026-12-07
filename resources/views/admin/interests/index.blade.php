@@ -45,14 +45,15 @@
                                 </a>
 
                                 @php
-                                    $confirm = 'Delete the interest "' . $interest->name . '"?'
-                                        . ($interest->destinations_count > 0
-                                            ? ' It will be removed from ' . $interest->destinations_count . ' ' . \Illuminate\Support\Str::plural('place', $interest->destinations_count) . '.'
+                                    $confirm = ($interest->destinations_count > 0
+                                            ? 'It will be taken off ' . $interest->destinations_count . ' ' . \Illuminate\Support\Str::plural('place', $interest->destinations_count) . '. '
                                             : '')
-                                        . ' This cannot be undone.';
+                                        . "This can't be undone.";
                                 @endphp
                                 <form method="POST" action="{{ route('admin.interests.destroy', $interest) }}"
-                                      onsubmit="return confirm(@js($confirm))">
+                                      data-confirm-title="Delete the interest &ldquo;{{ $interest->name }}&rdquo;?"
+                                      data-confirm="{{ $confirm }}"
+                                      data-confirm-button="Delete interest">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn btn-ghost btn-danger btn-sm"

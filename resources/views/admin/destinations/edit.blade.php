@@ -36,10 +36,12 @@
             @method('PATCH')
         </form>
 
-        {{-- confirm(...) asks before deleting; @js() safely puts the text into JavaScript --}}
+        {{-- data-confirm asks before deleting (the dialog in the layout, public/js/forms.js) --}}
         <form id="photo-delete-{{ $photo->id }}" method="POST"
               action="{{ route('admin.destinations.images.destroy', [$destination, $photo]) }}"
-              onsubmit="return confirm(@js('Delete photo ' . $loop->iteration . ' of "' . $destination->name . '"? This cannot be undone.'))" hidden>
+              data-confirm-title="Delete this photo?"
+              data-confirm="Photo {{ $loop->iteration }} of {{ $destination->name }} is deleted for good. This can't be undone."
+              data-confirm-button="Delete photo" hidden>
             @csrf
             @method('DELETE')
         </form>

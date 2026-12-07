@@ -153,12 +153,25 @@ class TripPlannerTest extends TestCase
             'placeIds' => [$grill->id, $cafe->id], 'keepOrder' => true, 'people' => 5, 'transport' => 'tricycle', 'budget' => 1000,
         ]));
 
-        // 3.9 km: ₱50 for 2 km + ₱10 x 2 more km = ₱70 a tricycle; 5 people need 2
-        $this->assertSame(140, $plan['stops'][1]['leg']['fare']);
-        // (150 + 50) x 5 + 140
-        $this->assertSame(1140, $plan['cost_typical']);
-        $this->assertSame(140, $plan['over_budget']);
+        // A regular ride is ₱15 a person, however far: 5 x 15
+        $this->assertSame(75, $plan['stops'][1]['leg']['fare']);
+        // (150 + 50) x 5 + 75
+        $this->assertSame(1075, $plan['cost_typical']);
+        $this->assertSame(75, $plan['over_budget']);
         $this->assertSame(1, $plan['problems']);
+    }
+
+    public function test_a_special_ride_is_paid_per_tricycle(): void
+    {
+        $grill = $this->place('Grill', 'Restaurant', 0, ['spend_min' => 100, 'spend_max' => 100]);
+        $cafe = $this->place('Cafe', 'Café', 3, ['spend_min' => 50, 'spend_max' => 50]);
+        $trip = ['placeIds' => [$grill->id, $cafe->id], 'keepOrder' => true, 'transport' => 'special', 'budget' => 5000];
+
+        // ₱60 a tricycle: 4 people fit in one, 5 need two
+        $four = app(TripPlanner::class)->plan($this->trip($trip + ['people' => 4]));
+        $five = app(TripPlanner::class)->plan($this->trip($trip + ['people' => 5]));
+        $this->assertSame(60, $four['stops'][1]['leg']['fare']);
+        $this->assertSame(120, $five['stops'][1]['leg']['fare']);
     }
 
     public function test_over_budget_suggests_a_cheaper_swap_and_a_stop_to_skip(): void
@@ -253,8 +266,8 @@ class TripPlannerTest extends TestCase
         $plan = app(TripPlanner::class)->plan($this->trip(['placeIds' => [$grill->id, $cafe->id], 'keepOrder' => true, 'transport' => 'tricycle']));
 
         $this->assertSame(23, $plan['stops'][1]['leg']['minutes']);
-        // ₱50 for 2 km + ₱10 x 4 more km
-        $this->assertSame(90, $plan['stops'][1]['leg']['fare']);
+        // The fare doesn't grow with the distance
+        $this->assertSame(TripPlanner::FARE_REGULAR, $plan['stops'][1]['leg']['fare']);
     }
 
     public function test_without_tomtom_the_rides_are_estimated(): void
