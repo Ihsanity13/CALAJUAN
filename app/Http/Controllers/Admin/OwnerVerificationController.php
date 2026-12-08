@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Support\Media;
 use App\Http\Controllers\Controller;
 use App\Models\OwnerVerification;
 use App\Services\OwnerVerificationService;
@@ -28,9 +29,9 @@ class OwnerVerificationController extends Controller
     // so this admin-only route is the ONLY way to open it.
     public function document(OwnerVerification $verification): StreamedResponse
     {
-        abort_unless($verification->document_path && Storage::disk('local')->exists($verification->document_path), 404);
+        abort_unless($verification->document_path && Media::documents()->exists($verification->document_path), 404);
 
-        return Storage::disk('local')->response($verification->document_path);
+        return Media::documents()->response($verification->document_path);
     }
 
     public function approve(Request $request, OwnerVerification $verification): RedirectResponse

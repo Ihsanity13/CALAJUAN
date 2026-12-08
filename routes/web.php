@@ -73,10 +73,11 @@ Route::middleware('guest')->group(function () {
     // GET = the browser asks to SEE a page (the empty form)
     Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
     // POST = the browser SUBMITS data (the filled-in form)
-    Route::post('/register', [AuthController::class, 'register']);
+    // throttle:10,1 = at most 10 tries a minute, so passwords can't be guessed quickly
+    Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:10,1');
 
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
-    Route::post('/login', [AuthController::class, 'login']);
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
 });
 
 // LOGGED-IN ONLY: the 'auth' middleware sends visitors who aren't logged in

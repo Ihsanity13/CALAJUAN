@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Support\Media;
 use App\Models\Destination;
 use App\Models\DestinationChange;
 use App\Models\DestinationImage;
@@ -38,7 +39,7 @@ class DestinationPhotoService
                 foreach ($files as $file) {
                     // store() picks a random, unique file name, so two uploads
                     // called "photo.jpg" never overwrite each other
-                    $path = $file->store('destinations/' . $destination->id, 'public');
+                    $path = $file->store('destinations/' . $destination->id, Media::photosDisk());
                     $storedPaths[] = $path;
 
                     DestinationImage::create([
@@ -53,7 +54,7 @@ class DestinationPhotoService
             });
         } catch (Throwable $e) {
             // The rows were rolled back, so remove the files we already wrote
-            Storage::disk('public')->delete($storedPaths);
+            Media::photos()->delete($storedPaths);
             throw $e;
         }
 

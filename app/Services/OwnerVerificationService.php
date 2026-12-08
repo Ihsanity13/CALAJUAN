@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Support\Media;
 use App\Models\OwnerVerification;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
@@ -11,11 +12,10 @@ use Illuminate\Support\Facades\Storage;
 use Throwable;
 
 // Business owner verification: sending the business details, and the admin's decision.
-// Documents go on the PRIVATE disk ('local' = storage/app/private), never the public one.
+// Documents go on the PRIVATE disk, never the public one: storage/app/private here,
+// the private Supabase bucket in production (App\Support\Media::documents()).
 class OwnerVerificationService
 {
-    private const DISK = 'local';
-
     // STEP 1 (sign-up): save the basics as a draft. Nothing for admins to check yet.
     public function startDraft(User $owner, array $basics): OwnerVerification
     {
@@ -34,7 +34,7 @@ class OwnerVerificationService
     // $document may be null when re-sending: the earlier upload is kept.
     public function submit(User $owner, array $data, ?UploadedFile $document): OwnerVerification
     {
-        $newPath = $document?->store('owner-documents/' . $owner->id, self::DISK);
+        $newPath = $document?->store('owner-documents/' . $owner->id, Media::documentsDisk());
 
         $oldPath = null;
 
@@ -59,14 +59,14 @@ class OwnerVerificationService
         } catch (Throwable $e) {
             // Nothing was saved, so don't leave the new file behind
             if ($newPath) {
-                Storage::disk(self::DISK)->delete($newPath);
+                Media::documents()->delete($newPath);
             }
             throw $e;
         }
 
         // A new upload replaces the old file (deleted only now that the save worked)
         if ($newPath && $oldPath) {
-            Storage::disk(self::DISK)->delete($oldPath);
+            Media::documents()->delete($oldPath);
         }
 
         $owner->setRelation('ownerVerification', $verification);
