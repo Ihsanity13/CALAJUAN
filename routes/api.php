@@ -31,6 +31,11 @@ Route::prefix('v1')->name('api.')->middleware('throttle:120,1')->group(function 
         Route::post('auth/login', [AuthController::class, 'login'])->name('login');
     });
 
+    // Forgot password: emails a link that opens the website's "Choose a new password" page.
+    // Always the same answer, so nobody can find out which emails have accounts.
+    Route::post('auth/forgot-password', [AuthController::class, 'forgotPassword'])
+        ->middleware('throttle:reset-links')->name('password.email');
+
     // The lists forms and filters need, and the weather
     Route::get('categories', [CatalogController::class, 'categories'])->name('categories');
     Route::get('interests', [CatalogController::class, 'interests'])->name('interests');
@@ -45,6 +50,9 @@ Route::prefix('v1')->name('api.')->middleware('throttle:120,1')->group(function 
     Route::middleware('auth:sanctum')->group(function () {
         Route::get('me', [AuthController::class, 'me'])->name('me');
         Route::post('auth/logout', [AuthController::class, 'logout'])->name('logout');
+        // Send the "confirm your email" link again
+        Route::post('auth/verify-email', [AuthController::class, 'resendVerification'])
+            ->middleware('throttle:verification-links')->name('verification.send');
 
         // Account settings: name and email, password, profile photo; visitors can delete their account
         Route::put('me', [AccountController::class, 'update'])->name('me.update');
@@ -64,8 +72,12 @@ Route::prefix('v1')->name('api.')->middleware('throttle:120,1')->group(function 
             Route::get('profile', [VisitorController::class, 'profile'])->name('profile');
 
             Route::get('saved', [VisitorController::class, 'saved'])->name('saved');
-            Route::patch('saved/{destination}', [VisitorController::class, 'updateSaved'])->name('saved.update');
-            Route::put('places/{destination}/save', [VisitorController::class, 'save'])->name('places.save');
+            // Saving and reviewing need a confirmed email: otherwise 403
+            // "Your email address is not verified." (user.email_verified says which)
+            Route::patch('saved/{destination}', [VisitorController::class, 'updateSaved'])
+                ->middleware('verified')->name('saved.update');
+            Route::put('places/{destination}/save', [VisitorController::class, 'save'])
+                ->middleware('verified')->name('places.save');
             Route::delete('places/{destination}/save', [VisitorController::class, 'unsave'])->name('places.unsave');
 
             Route::get('preferences', [VisitorController::class, 'preferences'])->name('preferences');
@@ -74,8 +86,10 @@ Route::prefix('v1')->name('api.')->middleware('throttle:120,1')->group(function 
             Route::get('recommendations', [VisitorController::class, 'recommendations'])->name('recommendations');
 
             // Your own review of a place (one per place, so the place is enough to find it)
-            Route::post('places/{destination}/review', [VisitorController::class, 'storeReview'])->name('reviews.store');
-            Route::put('places/{destination}/review', [VisitorController::class, 'updateReview'])->name('reviews.update');
+            Route::post('places/{destination}/review', [VisitorController::class, 'storeReview'])
+                ->middleware('verified')->name('reviews.store');
+            Route::put('places/{destination}/review', [VisitorController::class, 'updateReview'])
+                ->middleware('verified')->name('reviews.update');
             Route::delete('places/{destination}/review', [VisitorController::class, 'destroyReview'])->name('reviews.destroy');
         });
 

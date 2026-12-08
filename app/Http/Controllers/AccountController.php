@@ -23,9 +23,13 @@ class AccountController extends Controller
 
     public function update(AccountDetailsRequest $request): RedirectResponse
     {
-        $request->user()->update($request->validated());
+        $user = $request->user();
+        $user->update($request->validated());
 
-        return back()->with('success', 'Your name and email are saved.');
+        // A new email has to be confirmed again (User::booted sends the link)
+        return back()->with('success', $user->wasChanged('email')
+            ? 'Saved. We sent a link to ' . $user->email . ': open it to confirm your new email.'
+            : 'Your name and email are saved.');
     }
 
     public function updatePassword(PasswordUpdateRequest $request): RedirectResponse

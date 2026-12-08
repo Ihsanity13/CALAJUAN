@@ -2,9 +2,10 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use App\Support\Media;
 use Database\Factories\UserFactory;
+use Illuminate\Auth\Notifications\VerifyEmail;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -24,7 +25,9 @@ use Laravel\Sanctum\HasApiTokens;
 // HIDDEN: these columns are left out whenever a user is converted to JSON,
 // so passwords never leak through the API.
 #[Hidden(['password', 'remember_token'])]
-class User extends Authenticatable
+// MustVerifyEmail: new accounts get a "confirm your email" link (see AppServiceProvider).
+// Visitors confirm before saving places or writing reviews (the 'verified' middleware).
+class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
     use HasApiTokens, HasFactory, Notifiable;
@@ -56,9 +59,32 @@ class User extends Authenticatable
             ->join('');
     }
 
+    // The "confirm your email" link. If the email service is down, signing up or
+    // changing email still works: the error is logged, and "Send the link again" retries.
+    public function sendEmailVerificationNotification(): void
+    {
+        try {
+            $this->notify(new VerifyEmail);
+        } catch (\Throwable $e) {
+            report($e);
+        }
+    }
+
     // When an account is deleted, its photo goes too
     protected static function booted(): void
     {
+        // A new email address has to be confirmed again; the link goes to the new one
+        static::updating(function (User $user) {
+            if ($user->isDirty('email')) {
+                $user->email_verified_at = null;
+            }
+        });
+        static::updated(function (User $user) {
+            if ($user->wasChanged('email')) {
+                $user->sendEmailVerificationNotification();
+            }
+        });
+
         static::deleted(function (User $user) {
             if ($user->avatar_path) {
                 Media::photos()->deleteDirectory('avatars/' . $user->id);

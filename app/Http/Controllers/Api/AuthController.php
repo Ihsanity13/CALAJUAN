@@ -2,17 +2,20 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\LoginRequest;
 use App\Http\Requests\RegisterRequest;
 use App\Http\Resources\UserResource;
 use App\Models\User;
 use App\Services\OwnerVerificationService;
+use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Password;
 use Illuminate\Validation\ValidationException;
 
 // MOBILE APP LOGIN with Sanctum tokens. The app keeps the token (in secure storage)
@@ -39,6 +42,9 @@ class AuthController extends Controller
             return $user;
         });
 
+        // The "confirm your email" link (the same email as the website's)
+        event(new Registered($user));
+
         return $this->withToken($user, $request, 201);
     }
 
@@ -53,6 +59,38 @@ class AuthController extends Controller
         }
 
         return $this->withToken($user, $request);
+    }
+
+    // FORGOT PASSWORD: emails a link to the website's "Choose a new password" page.
+    // The answer is the same whether or not the email has an account.
+    public function forgotPassword(Request $request): JsonResponse
+    {
+        $request->validate(['email' => ['required', 'email']], [
+            'email.required' => 'Enter the email you signed up with.',
+            'email.email' => 'Enter a valid email, like name@example.com.',
+        ]);
+
+        try {
+            Password::sendResetLink($request->only('email'));
+        } catch (\Throwable $e) {
+            report($e);
+        }
+
+        return response()->json(['message' => PasswordResetController::SENT]);
+    }
+
+    // Send the "confirm your email" link again
+    public function resendVerification(Request $request): JsonResponse
+    {
+        $user = $request->user();
+
+        if ($user->hasVerifiedEmail()) {
+            return response()->json(['message' => 'Your email is already confirmed.']);
+        }
+
+        $user->sendEmailVerificationNotification();
+
+        return response()->json(['message' => 'A new link is on its way to ' . $user->email . '.']);
     }
 
     // Log out THIS phone (its token stops working)

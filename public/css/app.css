@@ -670,7 +670,7 @@ main:focus {
 /* "full" pages wrap the flash message in the page width */
 .site-main.full .flash {
     max-width: calc(var(--content-max) + 2 * var(--gutter));
-    margin: var(--space-5) auto 0;
+    margin: var(--space-5) auto;
     padding-inline: var(--gutter);
 }
 
@@ -3741,6 +3741,82 @@ a.page-step:hover {
 
 .auth-foot a {
     font-weight: 600;
+}
+
+/* Login: "Remember me" on the left, "Forgot password?" on the right */
+.auth-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 var(--space-4);
+    margin-top: var(--space-2);
+}
+
+.auth-row .check {
+    margin: 0;
+}
+
+.auth-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch);
+    font-size: var(--text-sm);
+    font-weight: 600;
+}
+
+/* "Confirm your email": an envelope in a soft circle instead of the logo */
+.auth-icon {
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    margin-bottom: var(--space-4);
+    border-radius: 50%;
+    background: var(--leaf-050);
+    color: var(--leaf-700);
+}
+
+.auth-steps {
+    margin: var(--space-4) 0 0;
+    padding: var(--space-4) var(--space-4) var(--space-4) var(--space-6);
+    border-radius: var(--radius-md);
+    background: var(--surface-alt);
+    color: var(--muted);
+    font-size: var(--text-sm);
+}
+
+.auth-steps li + li {
+    margin-top: var(--space-1);
+}
+
+/* The "Confirm your email" reminder at the top of visitors' pages */
+.verify-banner {
+    align-items: center;
+}
+
+.verify-banner .alert-body {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
+}
+
+.verify-banner p {
+    flex: 1 1 18rem;
+    margin: 0;
+    font-weight: 400;
+}
+
+.verify-banner .btn {
+    color: inherit;
+    box-shadow: inset 0 0 0 1.5px currentColor;
+}
+
+.verify-banner .btn:hover {
+    background: rgba(31, 42, 28, 0.06);
+    color: inherit;
 }
 
 /* ---- Home: sections ---- */

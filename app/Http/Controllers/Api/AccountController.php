@@ -20,9 +20,15 @@ class AccountController extends Controller
     // PUT /me { name, email }
     public function update(AccountDetailsRequest $request): JsonResponse
     {
-        $request->user()->update($request->validated());
+        $user = $request->user();
+        $user->update($request->validated());
 
-        return response()->json(['message' => 'Your name and email are saved.', 'data' => new UserResource($request->user()->fresh())]);
+        // A new email has to be confirmed again (User::booted sends the link)
+        $message = $user->wasChanged('email')
+            ? 'Saved. We sent a link to ' . $user->email . ': open it to confirm your new email.'
+            : 'Your name and email are saved.';
+
+        return response()->json(['message' => $message, 'data' => new UserResource($user->fresh())]);
     }
 
     // PUT /me/password { current_password, password, password_confirmation }.
