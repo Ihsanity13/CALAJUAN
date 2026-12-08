@@ -91,7 +91,31 @@ class CopyToSupabase extends Command
             if (! $this->confirm('Delete every table in the Supabase database and copy the local data again?')) {
                 return false;
             }
-            $this->psql($bin, $target, "do \$\$ declare t text; begin for t in select tablename from pg_tables where schemaname = 'public' loop execute format('drop table if exists public.%I cascade', t); end loop; end \$\$");
+            // Everything the app made in "public": views, tables, sequences, its own SQL
+            // functions (not ones that belong to extensions) and types
+            // (No % signs in this SQL: Windows would read them as its own variables.)
+            $dropped = $this->psql($bin, $target, <<<'SQL'
+                do $$ declare r record; begin
+                    for r in select viewname from pg_views where schemaname = 'public' loop
+                        execute 'drop view if exists public.' || quote_ident(r.viewname) || ' cascade'; end loop;
+                    for r in select tablename from pg_tables where schemaname = 'public' loop
+                        execute 'drop table if exists public.' || quote_ident(r.tablename) || ' cascade'; end loop;
+                    for r in select sequence_name from information_schema.sequences where sequence_schema = 'public' loop
+                        execute 'drop sequence if exists public.' || quote_ident(r.sequence_name) || ' cascade'; end loop;
+                    for r in select p.oid::regprocedure as fn from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+                             where n.nspname = 'public'
+                               and not exists (select 1 from pg_depend d where d.objid = p.oid and d.deptype = 'e') loop
+                        execute 'drop function if exists ' || r.fn::text || ' cascade'; end loop;
+                    for r in select t.typname from pg_type t join pg_namespace n on n.oid = t.typnamespace
+                             where n.nspname = 'public' and t.typtype in ('e', 'd') loop
+                        execute 'drop type if exists public.' || quote_ident(r.typname) || ' cascade'; end loop;
+                end $$
+                SQL);
+            if ($dropped === null) {
+                $this->error("Couldn't clear the Supabase database.");
+
+                return false;
+            }
         }
 
         // 1. Back up the local database
@@ -113,23 +137,44 @@ class CopyToSupabase extends Command
         }
         $this->line('    Saved ' . basename($backup) . ' (' . round(filesize($backup) / 1024) . ' KB)');
 
-        // 2. Restore it into Supabase
+        // 2. Restore it into Supabase. Supabase already has the "public" schema, so the
+        // backup's own "CREATE SCHEMA public" step (and its comment) is left out of the list to restore.
         $this->info('2/4 Restoring it into Supabase...');
+        $contents = Process::run(["{$bin}/pg_restore", '-l', $backup]);
+        if ($contents->failed() || trim($contents->output()) === '') {
+            $this->error("Couldn't read the backup's contents: " . trim($contents->errorOutput()));
+
+            return false;
+        }
+        $steps = collect(preg_split('/\R/', $contents->output()))
+            ->reject(fn ($line) => preg_match('/(SCHEMA - public|COMMENT - SCHEMA public)/', $line));
+        $list = $backup . '.list';
+        file_put_contents($list, $steps->implode(PHP_EOL));
         $restore = Process::env(['PGPASSWORD' => $target['password'], 'PGSSLMODE' => 'require'])->timeout(1200)->run([
             "{$bin}/pg_restore", '-h', $target['host'], '-p', (string) $target['port'], '-U', $target['username'],
-            '-d', $target['database'], '--no-owner', '--no-privileges', '--single-transaction', $backup,
+            '-d', $target['database'], '--no-owner', '--no-privileges', '--single-transaction', '-L', $list, $backup,
         ]);
+        @unlink($list);
         if ($restore->failed()) {
             $this->error('Restore failed: ' . trim($restore->errorOutput()));
 
             return false;
         }
 
-        // 3. Migrations Supabase doesn't have yet
+        // 3. Migrations Supabase doesn't have yet, on a connection made just for this
+        // (a separate "php artisan migrate --env=production" would inherit this
+        // command's local settings and reach the wrong database)
         $this->info('3/4 Running new migrations on Supabase...');
-        $migrate = Process::path(base_path())->timeout(600)->run(['php', 'artisan', 'migrate', '--env=production', '--force']);
-        $this->line('    ' . trim($migrate->output() ?: $migrate->errorOutput()));
-        if ($migrate->failed()) {
+        config(['database.connections.supabase' => array_merge(config('database.connections.pgsql'), [
+            'host' => $target['host'],
+            'port' => $target['port'],
+            'database' => $target['database'],
+            'username' => $target['username'],
+            'password' => $target['password'],
+            'sslmode' => 'require',
+        ])]);
+        $failed = $this->call('migrate', ['--database' => 'supabase', '--force' => true]);
+        if ($failed) {
             return false;
         }
 
