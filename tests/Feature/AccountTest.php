@@ -64,7 +64,7 @@ class AccountTest extends TestCase
             ->assertSessionHasErrors(['email' => 'Another account already uses this email.']);
 
         $this->put('/account', ['name' => 'New Name', 'email' => 'new@example.com'])
-            ->assertSessionHas('success', 'Your name and email are saved.');
+            ->assertSessionHas('success', 'Saved. We sent a link to new@example.com: open it to confirm your new email.');
         $this->assertSame('new@example.com', $user->fresh()->email);
 
         // Keeping your own email is fine

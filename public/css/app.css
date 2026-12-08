@@ -670,7 +670,7 @@ main:focus {
 /* "full" pages wrap the flash message in the page width */
 .site-main.full .flash {
     max-width: calc(var(--content-max) + 2 * var(--gutter));
-    margin: var(--space-5) auto 0;
+    margin: var(--space-5) auto;
     padding-inline: var(--gutter);
 }
 
@@ -1473,6 +1473,61 @@ textarea:focus {
     box-shadow: 0 0 0 3px rgba(108, 140, 64, 0.35);
 }
 
+/* Show / hide password: the eye button sits inside the field, on the right */
+.password-field {
+    position: relative;
+}
+
+.password-field input:has(+ .password-toggle:not([hidden])) {
+    padding-right: calc(var(--touch) + var(--space-1));
+}
+
+/* Edge draws its own eye in password fields: one is enough */
+.password-field input::-ms-reveal {
+    display: none;
+}
+
+.password-toggle {
+    position: absolute;
+    top: 50%;
+    right: 2px;
+    display: grid;
+    place-items: center;
+    width: var(--touch);
+    height: var(--touch);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transform: translateY(-50%);
+    transition: color var(--fast) var(--ease);
+}
+
+.password-toggle[hidden] {
+    display: none;
+}
+
+.password-toggle:hover,
+.password-toggle[aria-pressed="true"] {
+    color: var(--ink);
+}
+
+.password-toggle:focus-visible {
+    outline: 2px solid var(--leaf-700);
+    outline-offset: -4px;
+}
+
+.password-toggle .when-shown,
+.password-toggle[aria-pressed="true"] .when-hidden {
+    display: none;
+}
+
+.password-toggle[aria-pressed="true"] .when-shown {
+    display: block;
+}
+
 input:disabled,
 select:disabled,
 textarea:disabled {
@@ -1920,6 +1975,70 @@ input[type=checkbox] {
     margin-top: var(--space-3);
 }
 
+
+/* ---- Error pages (resources/views/errors) ----
+   The big number is decoration in the brand's serif; the heading says what happened. */
+/* The card fills the screen's height: the message sits in its middle */
+.site-main:has(> .error-page) {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.error-page {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-block: var(--space-4);
+    text-align: center;
+}
+
+.error-code {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(4.5rem, 18vw, 6.5rem);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    background: var(--grad-fruit);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.error-page h1 {
+    margin: var(--space-4) 0 var(--space-2);
+    font-size: var(--text-2xl);
+}
+
+.error-message {
+    max-width: 38ch;
+    margin: 0;
+    color: var(--muted);
+}
+
+.error-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-3);
+    margin-top: var(--space-6);
+}
+
+/* Server errors: no header or footer, so the card sits in the middle of the screen */
+.error-plain {
+    display: grid;
+    place-items: center;
+    min-height: 100vh;
+    min-height: 100dvh;
+}
+
+.error-plain .site-main {
+    width: 100%;
+}
+
+.error-plain .brand-logo {
+    margin-bottom: var(--space-5);
+}
 
 /* ---- "Are you sure?" dialog (layouts/app, opened by js/forms.js) ----
    A card in the middle with the page dimmed behind; a sheet from the bottom on phones. */
@@ -3741,6 +3860,82 @@ a.page-step:hover {
 
 .auth-foot a {
     font-weight: 600;
+}
+
+/* Login: "Remember me" on the left, "Forgot password?" on the right */
+.auth-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 var(--space-4);
+    margin-top: var(--space-2);
+}
+
+.auth-row .check {
+    margin: 0;
+}
+
+.auth-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--touch);
+    font-size: var(--text-sm);
+    font-weight: 600;
+}
+
+/* "Confirm your email": an envelope in a soft circle instead of the logo */
+.auth-icon {
+    display: grid;
+    place-items: center;
+    width: 64px;
+    height: 64px;
+    margin-bottom: var(--space-4);
+    border-radius: 50%;
+    background: var(--leaf-050);
+    color: var(--leaf-700);
+}
+
+.auth-steps {
+    margin: var(--space-4) 0 0;
+    padding: var(--space-4) var(--space-4) var(--space-4) var(--space-6);
+    border-radius: var(--radius-md);
+    background: var(--surface-alt);
+    color: var(--muted);
+    font-size: var(--text-sm);
+}
+
+.auth-steps li + li {
+    margin-top: var(--space-1);
+}
+
+/* The "Confirm your email" reminder at the top of visitors' pages */
+.verify-banner {
+    align-items: center;
+}
+
+.verify-banner .alert-body {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
+}
+
+.verify-banner p {
+    flex: 1 1 18rem;
+    margin: 0;
+    font-weight: 400;
+}
+
+.verify-banner .btn {
+    color: inherit;
+    box-shadow: inset 0 0 0 1.5px currentColor;
+}
+
+.verify-banner .btn:hover {
+    background: rgba(31, 42, 28, 0.06);
+    color: inherit;
 }
 
 /* ---- Home: sections ---- */

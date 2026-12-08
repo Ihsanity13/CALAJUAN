@@ -7,6 +7,7 @@ use App\Http\Requests\RegisterRequest;
 use App\Models\Category;
 use App\Models\User;
 use App\Services\OwnerVerificationService;
+use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
@@ -48,6 +49,9 @@ class AuthController extends Controller
 
             return $user;
         });
+
+        // Sends the "confirm your email" link (User::sendEmailVerificationNotification)
+        event(new Registered($user));
 
         // Log the new user in right away
         Auth::login($user);

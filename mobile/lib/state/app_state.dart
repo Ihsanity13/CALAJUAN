@@ -122,6 +122,19 @@ class AppState extends ChangeNotifier {
     await _remember(body);
   }
 
+  // FORGOT PASSWORD: the server emails a link to the website's "Choose a new password"
+  // page. It answers the same whether or not the email has an account.
+  Future<String> forgotPassword(String email) async {
+    final body = await api.post('/auth/forgot-password', {'email': email});
+    return body['message'] as String? ?? 'Check your email for a link.';
+  }
+
+  // "Send it again" for the Confirm your email link
+  Future<String> resendConfirmation() async {
+    final body = await api.post('/auth/verify-email');
+    return body['message'] as String? ?? 'A new link is on its way.';
+  }
+
   Future<void> logout() async {
     try {
       await api.post('/auth/logout');

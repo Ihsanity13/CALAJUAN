@@ -8,6 +8,8 @@ use App\Http\Controllers\Admin\DestinationController;
 use App\Http\Controllers\Admin\DestinationImageController;
 use App\Http\Controllers\Admin\InterestController;
 use App\Http\Controllers\Admin\OwnerVerificationController;
+use App\Http\Controllers\Auth\EmailVerificationController;
+use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\AuthController;
 // "as PublicDestinationController": the admin one above is also called
 // DestinationController, and one file can't import two classes with the same name.
@@ -73,7 +75,28 @@ Route::middleware('guest')->group(function () {
 
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
+
+    // FORGOT PASSWORD: ask for a link, then choose a new password (the link works 60 minutes)
+    Route::get('/forgot-password', [PasswordResetController::class, 'request'])->name('password.request');
+    Route::post('/forgot-password', [PasswordResetController::class, 'email'])
+        ->middleware('throttle:5,1')->name('password.email');
+    Route::get('/reset-password/{token}', [PasswordResetController::class, 'edit'])->name('password.reset');
+    Route::post('/reset-password', [PasswordResetController::class, 'update'])
+        ->middleware('throttle:10,1')->name('password.update');
 });
+
+// CONFIRM YOUR EMAIL: the "check your inbox" page and its resend button need a login.
+Route::middleware('auth')->group(function () {
+    Route::get('/email/verify', [EmailVerificationController::class, 'notice'])->name('verification.notice');
+    Route::post('/email/verify/resend', [EmailVerificationController::class, 'send'])
+        ->middleware('throttle:6,1')->name('verification.send');
+});
+
+// The link in the email doesn't: it's signed (can't be changed or reused after it expires),
+// so it also works when opened on a phone where they aren't logged in.
+Route::get('/email/verify/{id}/{hash}', [EmailVerificationController::class, 'verify'])
+    ->middleware(['signed', 'throttle:6,1'])
+    ->name('verification.verify');
 
 // LOGGED-IN ONLY: the 'auth' middleware sends visitors who aren't logged in
 // to the route named 'login'. Logout uses POST because it changes the
@@ -205,13 +228,14 @@ Route::middleware(['auth', 'role:user'])->group(function () {
 
     // SAVED: "Want to go" and "Been there", with search, filter, sort and notes
     Route::get('/saved', [SavedPlaceController::class, 'index'])->name('saved');
-    Route::patch('/saved/{destination}', [SavedPlaceController::class, 'update'])->name('saved.update');
+    Route::patch('/saved/{destination}', [SavedPlaceController::class, 'update'])
+        ->middleware('verified')->name('saved.update');
 
     // SAVED TRIP PLANS (Saved > Plans). Opening one plans it again in the planner.
     Route::get('/saved/plans', [TripPlanController::class, 'index'])->name('saved.plans');
-    Route::post('/plans', [TripPlanController::class, 'store'])->name('plans.store');
+    Route::post('/plans', [TripPlanController::class, 'store'])->middleware('verified')->name('plans.store');
     Route::get('/plans/{plan}', [TripPlanController::class, 'show'])->name('plans.show');
-    Route::patch('/plans/{plan}', [TripPlanController::class, 'update'])->name('plans.update');
+    Route::patch('/plans/{plan}', [TripPlanController::class, 'update'])->middleware('verified')->name('plans.update');
     Route::delete('/plans/{plan}', [TripPlanController::class, 'destroy'])->name('plans.destroy');
 
     // PREFERENCES: what they enjoy, budget and distance (for the recommendations).
@@ -224,13 +248,21 @@ Route::middleware(['auth', 'role:user'])->group(function () {
     // browser shares the visitor's location, and swaps in the returned section
     Route::get('/recommendations', [RecommendationController::class, 'index'])->name('recommendations');
 
-    // One button saves or un-saves (POST, because it changes data)
-    Route::post('/destinations/{destination}/save', [SavedPlaceController::class, 'toggle'])
-        ->name('destinations.save');
+    // SAVING AND REVIEWS need a confirmed email ('verified'): unconfirmed visitors are
+    // sent to the "Confirm your email" page. Deleting their own things never does.
+    Route::middleware('verified')->group(function () {
+        // One button saves or un-saves (POST, because it changes data)
+        Route::post('/destinations/{destination}/save', [SavedPlaceController::class, 'toggle'])
+            ->name('destinations.save');
 
-    // REVIEWS: write, edit or delete your own review of a place.
-    // One review per visitor per place, so the place is enough to find it.
-    Route::post('/destinations/{destination}/review', [ReviewController::class, 'store'])->name('reviews.store');
-    Route::put('/destinations/{destination}/review', [ReviewController::class, 'update'])->name('reviews.update');
+        // REVIEWS: write or edit your own review of a place.
+        // One review per visitor per place, so the place is enough to find it.
+        Route::post('/destinations/{destination}/review', [ReviewController::class, 'store'])->name('reviews.store');
+        Route::put('/destinations/{destination}/review', [ReviewController::class, 'update'])->name('reviews.update');
+    });
     Route::delete('/destinations/{destination}/review', [ReviewController::class, 'destroy'])->name('reviews.destroy');
 });
+
+// ANY OTHER ADDRESS: "We can't find that page". Going through here (instead of
+// Laravel's built-in 404) keeps the visitor's login, so the header stays theirs.
+Route::fallback(fn () => abort(404));

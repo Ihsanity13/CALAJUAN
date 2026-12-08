@@ -37,6 +37,13 @@ return [
 
     'mailers' => [
 
+        // BREVO: sends through Brevo's web API (HTTPS). Render's free plan blocks
+        // the usual email ports (SMTP), so the live site needs this.
+        // The key comes from Brevo > SMTP & API > API keys (BREVO_API_KEY).
+        'brevo' => [
+            'transport' => 'brevo',
+        ],
+
         'smtp' => [
             'transport' => 'smtp',
             'scheme' => env('MAIL_SCHEME'),

@@ -244,6 +244,32 @@
     }
 
     // ---------------------------------------------------------------
+    // Show / hide password: the eye button in each password field
+    // ---------------------------------------------------------------
+
+    function showPassword(button, show) {
+        var field = document.getElementById(button.getAttribute('aria-controls'));
+        if (!field) return;
+        field.type = show ? 'text' : 'password';
+        button.setAttribute('aria-pressed', show ? 'true' : 'false');
+        button.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+    }
+
+    document.querySelectorAll('[data-password-toggle]').forEach(function (button) {
+        button.hidden = false;
+        button.addEventListener('click', function () {
+            showPassword(button, button.getAttribute('aria-pressed') !== 'true');
+        });
+    });
+
+    // Passwords go back to dots before the form is sent, so browsers offer to save them
+    document.addEventListener('submit', function (event) {
+        event.target.querySelectorAll('[data-password-toggle][aria-pressed="true"]').forEach(function (button) {
+            showPassword(button, false);
+        });
+    });
+
+    // ---------------------------------------------------------------
     // On submit: check first, then ask. Runs before the pages' own scripts.
     // ---------------------------------------------------------------
 

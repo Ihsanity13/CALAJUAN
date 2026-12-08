@@ -151,6 +151,23 @@
     {{-- main_class: "narrow" (default, a centered card for forms),
          "wide" (a wider card for tables), "full" (no card, the page lays itself out) --}}
     <main id="main" class="site-main @yield('main_class', 'narrow')" tabindex="-1">
+        {{-- Visitors who haven't opened the "confirm your email" link yet.
+             They can browse; saving, planning and reviews wait until they confirm. --}}
+        @if ($isUser && ! auth()->user()->hasVerifiedEmail() && ! request()->routeIs('verification.notice'))
+            <div class="flash">
+                <x-alert type="warning" class="verify-banner">
+                    <p>
+                        <strong>Confirm your email</strong> to save places and write reviews.
+                        We sent a link to {{ auth()->user()->email }}.
+                    </p>
+                    <form method="POST" action="{{ route('verification.send') }}">
+                        @csrf
+                        <button type="submit" class="btn btn-ghost btn-sm">Send it again</button>
+                    </form>
+                </x-alert>
+            </div>
+        @endif
+
         {{-- One-time message from a controller's ->with('success', ...) --}}
         @if (session('success'))
             <div class="flash">

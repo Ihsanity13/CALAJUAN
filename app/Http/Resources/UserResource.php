@@ -21,6 +21,9 @@ class UserResource extends JsonResource
             'role' => $this->role,
             // Profile photo (null = show the initials)
             'avatar_url' => $this->avatar_url,
+            // false = they haven't opened the "confirm your email" link yet;
+            // saving places and reviews answer 403 until they do
+            'email_verified' => $this->hasVerifiedEmail(),
             // Visitors: has the preferences setup been done? (the app offers it after sign-up)
             'has_preferences' => $this->when($this->role === 'user', fn () => $this->hasPreferences()),
             // Owners: draft / pending / approved / rejected (null = nothing sent yet)

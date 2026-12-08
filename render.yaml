@@ -54,8 +54,15 @@ services:
         value: database
       - key: QUEUE_CONNECTION
         value: sync
+      # Email through Brevo's web API (Render's free plan blocks SMTP); see docs/email.md
       - key: MAIL_MAILER
-        value: log
+        value: brevo
+      - key: BREVO_API_KEY
+        sync: false
+      - key: MAIL_FROM_ADDRESS
+        sync: false
+      - key: MAIL_FROM_NAME
+        value: Calajuan
 
       # Supabase Storage buckets
       - key: MEDIA_DISK

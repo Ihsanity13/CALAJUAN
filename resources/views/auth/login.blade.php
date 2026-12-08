@@ -32,10 +32,13 @@
         <x-input name="password" label="Password" type="password"
                  autocomplete="current-password" required />
 
-        <label class="check">
-            <input type="checkbox" name="remember" @checked(old('remember'))>
-            <span>Remember me</span>
-        </label>
+        <div class="auth-row">
+            <label class="check">
+                <input type="checkbox" name="remember" @checked(old('remember'))>
+                <span>Remember me</span>
+            </label>
+            <a class="auth-link" href="{{ route('password.request') }}">Forgot password?</a>
+        </div>
 
         <button type="submit" class="btn btn-gold btn-block auth-submit">Log in</button>
     </form>

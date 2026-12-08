@@ -30,13 +30,15 @@ validation, the same approval queue and the same permissions.
 | POST | `/auth/register` | `name`, `email`, `password`, `password_confirmation`, `device_name`?, `account_type`? (`visitor` default, or `owner`) | **201** `{ token, user }` |
 | POST | `/auth/login` | `email`, `password`, `device_name`? | `{ token, user }` |
 | POST | `/auth/logout` | none | Ends this device's token only |
+| POST | `/auth/forgot-password` | `email` | `{ message }`, the same whether or not the email has an account. Emails a link to the website's "Choose a new password" page (works 60 minutes). 5 a minute. Setting the new password logs out every token. |
+| POST | `/auth/verify-email` | none (logged in) | Sends the "Confirm your email" link again. 6 a minute. |
 | GET | `/me` | none | `{ data: user }`. Call it on start-up to check the saved token. |
 
 **Account settings** (every role). Each answers with a `message`; the first three also return the updated `{ data: user }`.
 
 | Method | Path | Body | Notes |
 |---|---|---|---|
-| PUT | `/me` | `name`, `email` | The email must not belong to another account. |
+| PUT | `/me` | `name`, `email` | The email must not belong to another account. A new email has to be confirmed again (`user.email_verified` turns false and a link is sent). |
 | POST | `/me/photo` | multipart: `photo` | JPG, PNG or WebP, up to 2 MB, at least 96×96. Replaces the old photo. `user.avatar_url` is null when there is none: show the initials. |
 | DELETE | `/me/photo` | none | Removes the photo. |
 | PUT | `/me/password` | `current_password`, `password`, `password_confirmation` | At least 8 characters. This token keeps working; every other token and website login ends. |
@@ -179,6 +181,11 @@ If there's no route, the answer has `reason` and a `message` to show:
 | PUT | `/places/{id}/review` | same | Edits their own review |
 | DELETE | `/places/{id}/review` | | Deletes their own review |
 
+**Confirm your email first:** saving, editing a saved place and writing or editing a review answer
+**403** `{ "message": "Your email address is not verified." }` while `user.email_verified` is false.
+Show "We sent a link to your email" with a "Send it again" button (`POST /auth/verify-email`).
+New sign-ups start unconfirmed; the link opens on the website.
+
 **Been there without a review** (`saved.visited_at` set, `saved.reviewed` false): ask for a rating.
 
 **After sign-up:** when `user.has_preferences` is false, offer the preferences setup with a "Skip for now" button.
@@ -278,7 +285,7 @@ Owners can't set the Featured, Hot or New labels; the server ignores them.
 
 ```json
 { "id": 1, "name": "Ana", "email": "ana@example.com", "role": "user",
-  "avatar_url": null, "has_preferences": false, "created_at": "..." }
+  "avatar_url": null, "email_verified": true, "has_preferences": false, "created_at": "..." }
 ```
 
 Owners have `verification_status` instead of `has_preferences`.

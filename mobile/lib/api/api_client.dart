@@ -18,6 +18,8 @@ class ApiException implements Exception {
 
   bool get isOffline => status == 0;
   bool get isUnauthorized => status == 401;
+  // Saving or reviewing before opening the "Confirm your email" link
+  bool get isUnconfirmedEmail => status == 403 && body?['message'] == ApiClient.unconfirmedEmail;
 
   // The error for one form field; also matches "photos.0" for "photos"
   String? field(String name) =>
@@ -48,6 +50,9 @@ class ApiClient {
   void Function()? onUnauthorized;
 
   static const _timeout = Duration(seconds: 20);
+
+  // The server's answer when a visitor hasn't confirmed their email yet
+  static const unconfirmedEmail = 'Your email address is not verified.';
 
   Uri _uri(String path, [Map<String, dynamic>? query]) {
     final params = <String, dynamic>{};
@@ -182,6 +187,8 @@ class ApiClient {
     final message = switch (status) {
       422 => fieldErrors.values.firstOrNull ?? serverMessage ?? 'Please check the form.',
       401 => 'Please log in again.',
+      403 when serverMessage == unconfirmedEmail =>
+        'Confirm your email first: open the link we sent you. You can send it again from Home.',
       403 =>
         (serverMessage != null && serverMessage != 'Forbidden' && serverMessage != 'This action is unauthorized.')
             ? serverMessage
