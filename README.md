@@ -5,6 +5,11 @@ read and write reviews, and plan a day out with real opening hours, costs and ro
 routes. Local business owners list and update their own places; the municipal admin
 approves what goes live.
 
+**Live site: [calajuan.onrender.com](https://calajuan.onrender.com)**
+
+> It runs on free hosting, which sleeps when nobody has visited for 15 minutes.
+> The first page after that can take up to a minute to load; after that it's quick.
+
 - **Website and API:** Laravel 13 (PHP 8.3), Blade, plain CSS and JavaScript
 - **Database:** PostgreSQL on this computer for development, **Supabase** for production
 - **Phone app:** Flutter, in [`mobile/`](mobile/), using the API in [`docs/api.md`](docs/api.md)
@@ -14,15 +19,31 @@ approves what goes live.
 | [docs/erd.md](docs/erd.md) | The database diagram, keys, constraints and indexes |
 | [docs/supabase.md](docs/supabase.md) | Production on Supabase, row level security, storage buckets |
 | [docs/api.md](docs/api.md) | The REST API used by the phone app |
+| [docs/email.md](docs/email.md) | The two account emails (reset password, confirm email) and Brevo |
 
 ---
+
+## Try it
+
+1. Open [calajuan.onrender.com](https://calajuan.onrender.com). As a guest you can browse
+   **Explore** and search the places.
+2. **Register** as a *Visitor* with an email you can open. Calajuan emails you a link to
+   confirm it (check Spam if it isn't in your inbox). Until you open it you can look
+   around, but saving places and writing reviews wait.
+3. As a visitor: open a place, save it, write a review, set your preferences for
+   recommendations, and build a day out in **Plan a trip**.
+4. To see the business side, register as a *Business owner* and send a business permit;
+   an admin approves it before you can add places.
+5. Forgot your password? Use **Forgot password?** on the log-in page; the link works for 60 minutes.
+
+Admin accounts aren't public. Ask the Calajuan team for a demo admin login.
 
 ## Who uses it
 
 | Account | Can do | Lands on |
 |---|---|---|
-| **Guest** | Browse Explore and the trip planner | Home |
-| **Visitor** (`user`) | Everything a guest can, plus open place pages, save places (want to go / been there, with notes), review (1 to 5 stars), save trip plans, get recommendations from their preferences | Home |
+| **Guest** | Browse Explore and search places | Home |
+| **Visitor** (`user`) | Everything a guest can, plus open place pages, plan trips, save places (want to go / been there, with notes), review (1 to 5 stars), save trip plans, get recommendations from their preferences. Saving and reviews need a confirmed email | Home |
 | **Business owner** (`owner`) | Apply with a business permit; once verified, submit places and suggest edits to their own places. Edits wait for approval | My places |
 | **Admin** (`admin`) | Approve or reject places, edits and owners; manage places, categories and interests; remove reviews | Dashboard |
 
@@ -39,7 +60,9 @@ back to their own pages.
 - **Saved:** want to go / been there, notes, and saved trip plans
 - **Recommendations** from each visitor's preferred categories, interests, price and distance
 - **Owner and admin workflow:** submissions, edit approvals, owner verification with private permit files
-- Light and dark mode, phone layout with a tab bar, the site's own confirm dialogs and field errors
+- **Accounts:** forgot password by email, confirm your email on sign-up, show/hide password
+- Light and dark mode, phone layout with a tab bar, the site's own confirm dialogs, field errors
+  and error pages (404, 403, 419, 429, 500, 503)
 
 ---
 
@@ -81,7 +104,7 @@ Example: posting a review on a place page.
 
 1. **Route** (`routes/web.php`): `POST /destinations/{destination}/review`, named `reviews.store`.
 2. **Middleware:** `web` (session, cookies, **CSRF** check), `auth` (must be logged in),
-   `role:user` (`EnsureUserHasRole`: only visitors review).
+   `role:user` (`EnsureUserHasRole`: only visitors review), `verified` (the email is confirmed).
 3. **Controller:** `ReviewController@store`.
 4. **Validation:** `ReviewRequest` (`rating` 1 to 5, `comment` up to 1,000 characters) runs
    before anything is saved; errors go back to the form and show in red under each field.
@@ -108,8 +131,10 @@ same models and services, with Sanctum tokens.
 | **Mass assignment** | Every model lists `$fillable`; `role`, `status` and owners are never fillable |
 | **Who may do what** | `role` and `owner.verified` middleware, `DestinationPolicy`, owner checks (an owner edits only their own places) |
 | **Passwords** | Bcrypt hashes; changing it requires the current one; deleting an account requires it too |
+| **Forgotten passwords** | One-time reset link, stored only as a hash, works 60 minutes; the answer never says whether an email has an account; resetting logs out every phone and browser |
+| **Fake sign-ups** | Saving and reviews need a confirmed email (signed link, works 3 days) |
 | **Uploads** | Type and size checked (photos: JPG/PNG/WebP up to 4 MB; permits: also PDF, up to 5 MB); permits are stored privately |
-| **Abuse** | Rate limits: 10 log-in or sign-up tries a minute, the API, and route lookups |
+| **Abuse** | Rate limits: 10 log-in or sign-up tries a minute, 5 reset emails a minute, the API, and route lookups |
 | **Database API** | Row level security on every table (see [docs/supabase.md](docs/supabase.md)) |
 
 ---
@@ -121,10 +146,13 @@ same models and services, with Sanctum tokens.
 | Settings | `.env` | `.env.production` (template: `.env.production.example`) |
 | Database | Local PostgreSQL `calajuan` | Supabase PostgreSQL |
 | Uploads | `storage/app` on this computer | Supabase Storage buckets |
-| Start | `php artisan serve` | `php artisan serve --env=production` |
+| Emails | Written to `storage/logs/laravel.log` | Sent through Brevo |
+| Runs on | `php artisan serve` | [Render](https://render.com) (Docker), from `main` |
 
-Both settings files are git-ignored, so passwords never reach GitHub. The same
-migrations run on both: `php artisan migrate` and `php artisan migrate --env=production`.
+Both settings files are git-ignored, so passwords never reach GitHub; on Render the
+same settings are environment variables. Every push to `main` redeploys the live site
+(`render.yaml`, `Dockerfile`, `docker/start.sh`), and the deploy runs new migrations.
+Locally, `php artisan serve --env=production` runs the app against Supabase.
 
 ## Backup and restore
 
@@ -157,5 +185,6 @@ resources/views        Blade pages and components
 public/css, public/js  the site's styles and scripts
 tests/Feature          PHPUnit tests
 mobile/                the Flutter app
-docs/                  ERD, Supabase, API
+docs/                  ERD, Supabase, API, email
+Dockerfile, render.yaml how Render builds and runs the live site
 ```
