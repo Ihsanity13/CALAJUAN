@@ -44,6 +44,19 @@
 
     @if ($type === 'textarea')
         <textarea {{ $inputAttributes }}>{{ $value }}</textarea>
+    @elseif ($type === 'password')
+        {{-- SHOW / HIDE: the eye button switches the field between dots and letters,
+             so people can check what they typed (handy on phones). It stays hidden
+             without JavaScript (js/forms.js reveals it), since it would do nothing.
+             The value is never sent back to the page. --}}
+        <div class="password-field">
+            <input type="password" {{ $inputAttributes }}>
+            <button type="button" class="password-toggle" data-password-toggle
+                    aria-controls="{{ $id }}" aria-pressed="false" aria-label="Show password" hidden>
+                <x-icon name="eye" size="20" class="when-hidden" />
+                <x-icon name="eye-off" size="20" class="when-shown" />
+            </button>
+        </div>
     @else
         {{-- Password fields never get their value sent back to the page --}}
         <input type="{{ $type }}" {{ $inputAttributes }}

@@ -1473,6 +1473,61 @@ textarea:focus {
     box-shadow: 0 0 0 3px rgba(108, 140, 64, 0.35);
 }
 
+/* Show / hide password: the eye button sits inside the field, on the right */
+.password-field {
+    position: relative;
+}
+
+.password-field input:has(+ .password-toggle:not([hidden])) {
+    padding-right: calc(var(--touch) + var(--space-1));
+}
+
+/* Edge draws its own eye in password fields: one is enough */
+.password-field input::-ms-reveal {
+    display: none;
+}
+
+.password-toggle {
+    position: absolute;
+    top: 50%;
+    right: 2px;
+    display: grid;
+    place-items: center;
+    width: var(--touch);
+    height: var(--touch);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transform: translateY(-50%);
+    transition: color var(--fast) var(--ease);
+}
+
+.password-toggle[hidden] {
+    display: none;
+}
+
+.password-toggle:hover,
+.password-toggle[aria-pressed="true"] {
+    color: var(--ink);
+}
+
+.password-toggle:focus-visible {
+    outline: 2px solid var(--leaf-700);
+    outline-offset: -4px;
+}
+
+.password-toggle .when-shown,
+.password-toggle[aria-pressed="true"] .when-hidden {
+    display: none;
+}
+
+.password-toggle[aria-pressed="true"] .when-shown {
+    display: block;
+}
+
 input:disabled,
 select:disabled,
 textarea:disabled {
