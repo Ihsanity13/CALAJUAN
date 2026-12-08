@@ -1,58 +1,161 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Calajuan
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A tourism guide for **Calauan, Laguna**: find places to go, save the ones you like,
+read and write reviews, and plan a day out with real opening hours, costs and road
+routes. Local business owners list and update their own places; the municipal admin
+approves what goes live.
 
-## About Laravel
+- **Website and API:** Laravel 13 (PHP 8.3), Blade, plain CSS and JavaScript
+- **Database:** PostgreSQL on this computer for development, **Supabase** for production
+- **Phone app:** Flutter, in [`mobile/`](mobile/), using the API in [`docs/api.md`](docs/api.md)
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+| Document | What's in it |
+|---|---|
+| [docs/erd.md](docs/erd.md) | The database diagram, keys, constraints and indexes |
+| [docs/supabase.md](docs/supabase.md) | Production on Supabase, row level security, storage buckets |
+| [docs/api.md](docs/api.md) | The REST API used by the phone app |
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+---
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Who uses it
 
-## Learning Laravel
+| Account | Can do | Lands on |
+|---|---|---|
+| **Guest** | Browse Explore and the trip planner | Home |
+| **Visitor** (`user`) | Everything a guest can, plus open place pages, save places (want to go / been there, with notes), review (1 to 5 stars), save trip plans, get recommendations from their preferences | Home |
+| **Business owner** (`owner`) | Apply with a business permit; once verified, submit places and suggest edits to their own places. Edits wait for approval | My places |
+| **Admin** (`admin`) | Approve or reject places, edits and owners; manage places, categories and interests; remove reviews | Dashboard |
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+Owner and admin accounts are kept to their work: Explore and the trip planner send them
+back to their own pages.
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Features
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+- **Explore:** search, categories, experiences, budget and sort; place cards with ratings and price
+- **Place pages:** photos, hours and "open now", contact details, map, reviews, weather, nearby food
+- **Directions:** road routes and turn-by-turn steps (TomTom) by car or on foot
+- **Trip planner:** "build it for me" or "I know where"; checks opening hours, time and budget,
+  warns and suggests swaps; tricycle fares (₱15 a person, or ₱60 a special ride)
+- **Saved:** want to go / been there, notes, and saved trip plans
+- **Recommendations** from each visitor's preferred categories, interests, price and distance
+- **Owner and admin workflow:** submissions, edit approvals, owner verification with private permit files
+- Light and dark mode, phone layout with a tab bar, the site's own confirm dialogs and field errors
 
-## Agentic Development
+---
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+## Run it on your computer
+
+Needs PHP 8.3+, Composer and PostgreSQL (Laragon works).
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+composer install
+cp .env.example .env            # then set DB_PASSWORD (and TOMTOM_API_KEY for routes)
+php artisan key:generate
+php artisan migrate --seed      # tables + starter categories, interests and places
+php artisan storage:link        # makes uploaded photos reachable at /storage
+php artisan serve               # http://127.0.0.1:8000
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+The seeders create sample places; register an account to use the visitor features.
 
-## Contributing
+### Run the tests
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+```bash
+php artisan test
+```
 
-## Code of Conduct
+The tests (PHPUnit, `tests/Feature`) run on a separate `calajuan_test` database and
+cover every main feature: create, read, update and delete for places, reviews, saved
+places and plans; validation and mass assignment; who may do what for each role; the
+trip planner; the API; and row level security.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+---
 
-## Security Vulnerabilities
+## How a request flows (MVC)
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```
+Browser ─► routes/web.php ─► middleware ─► controller ─► form request ─► model / service ─► Blade view ─► JS
+```
 
-## License
+Example: posting a review on a place page.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+1. **Route** (`routes/web.php`): `POST /destinations/{destination}/review`, named `reviews.store`.
+2. **Middleware:** `web` (session, cookies, **CSRF** check), `auth` (must be logged in),
+   `role:user` (`EnsureUserHasRole`: only visitors review).
+3. **Controller:** `ReviewController@store`.
+4. **Validation:** `ReviewRequest` (`rating` 1 to 5, `comment` up to 1,000 characters) runs
+   before anything is saved; errors go back to the form and show in red under each field.
+5. **Model:** `$request->user()->reviews()->create([... $request->validated()])`. Only the
+   validated rating and comment are passed in, and the review is attached to the logged-in
+   user and this place, so a form can't post as someone else or for another place
+   (**mass assignment**; `Review::$fillable` lists the allowed columns).
+6. **Database:** one review per person per place is enforced by a unique index too.
+7. **Redirect + view:** back to the place page with a "saved" message; Blade escapes all text.
+8. **JavaScript** (`public/js/forms.js`): checks fields before sending and asks before deleting.
+
+Other pieces: `app/Services` holds the logic that isn't a single model's (trip planner,
+routes, weather, recommendations, photos); `app/Policies/DestinationPolicy` decides who
+may edit which place; the API (`routes/api.php`, `app/Http/Controllers/Api`) uses the
+same models and services, with Sanctum tokens.
+
+## Security
+
+| Threat | Protection |
+|---|---|
+| **CSRF** | `@csrf` in every form; Laravel rejects posts without the session's token |
+| **XSS** | Blade `{{ }}` escapes all output; the few `{!! !!}` only wrap text already passed through `e()` (to keep line breaks) |
+| **SQL injection** | Eloquent and the query builder bind every value; the only raw SQL is fixed text with no user input |
+| **Mass assignment** | Every model lists `$fillable`; `role`, `status` and owners are never fillable |
+| **Who may do what** | `role` and `owner.verified` middleware, `DestinationPolicy`, owner checks (an owner edits only their own places) |
+| **Passwords** | Bcrypt hashes; changing it requires the current one; deleting an account requires it too |
+| **Uploads** | Type and size checked (photos: JPG/PNG/WebP up to 4 MB; permits: also PDF, up to 5 MB); permits are stored privately |
+| **Abuse** | Rate limits: 10 log-in or sign-up tries a minute, the API, and route lookups |
+| **Database API** | Row level security on every table (see [docs/supabase.md](docs/supabase.md)) |
+
+---
+
+## Development and production
+
+| | Development | Production |
+|---|---|---|
+| Settings | `.env` | `.env.production` (template: `.env.production.example`) |
+| Database | Local PostgreSQL `calajuan` | Supabase PostgreSQL |
+| Uploads | `storage/app` on this computer | Supabase Storage buckets |
+| Start | `php artisan serve` | `php artisan serve --env=production` |
+
+Both settings files are git-ignored, so passwords never reach GitHub. The same
+migrations run on both: `php artisan migrate` and `php artisan migrate --env=production`.
+
+## Backup and restore
+
+| Task | How |
+|---|---|
+| Back up the local database | `database/scripts/backup.bat` (`pg_dump`, custom format, timestamped file in `database/scripts/backups/`) |
+| Restore a backup to check it | `database/scripts/restore.bat` (restores into `calajuan_restore_test`) |
+| Copy everything to production | `php artisan calajuan:copy-to-supabase` |
+
+`calajuan:copy-to-supabase` backs up the local database, restores it into Supabase in
+one transaction (all or nothing), runs new migrations, uploads the photos and permits,
+and **compares the row counts of both databases** to prove the restore. Add
+`--replace` to clear Supabase and copy again.
+
+---
+
+## Project layout
+
+```
+app/Http/Controllers   web pages (Admin/, Owner/ for those areas) and Api/ for the phone app
+app/Http/Middleware    role checks, verified owners, work accounts
+app/Http/Requests      validation rules
+app/Models             Eloquent models
+app/Services           trip planner, routes, weather, recommendations, photos, moderation
+app/Support/Media.php  where uploads are stored (local disk or Supabase bucket)
+database/migrations    the schema, in order
+database/seeders       starter categories, interests and places
+database/scripts       backup and restore
+resources/views        Blade pages and components
+public/css, public/js  the site's styles and scripts
+tests/Feature          PHPUnit tests
+mobile/                the Flutter app
+docs/                  ERD, Supabase, API
+```
