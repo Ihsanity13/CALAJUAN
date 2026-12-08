@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#2c4a2a">
+
+    
+    <script>
+        (function () {
+            var saved = null;
+            try { saved = localStorage.getItem('theme'); } catch (e) {}
+            var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+            document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        })();
+    </script>
+    <title>Plan a trip · Calajuan</title>
+
+    
+    <link rel="icon" type="image/png" sizes="32x32" href="../images/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="../images/icon-512.png">
+    <link rel="apple-touch-icon" href="../images/apple-touch-icon.png">
+
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Young+Serif&display=swap" rel="stylesheet">
+
+    
+    <link rel="stylesheet" href="../css/app.css">
+
+    
+        </head>
+
+
+
+<body>
+<div class="static-demo-note" role="note">
+  <strong>Demo copy.</strong> Browse the places freely. Logging in, saving, reviews and
+  the trip planner need the full app.
+</div>
+<style>
+.static-demo-note{padding:.6rem 1rem;background:var(--fruit-100,#fdf3d1);color:var(--skin-text,#5b3a12);
+  font-size:.875rem;text-align:center;border-bottom:1px solid var(--fruit-300,#f0c766)}
+[data-theme="dark"] .static-demo-note{background:#3a3115;color:#f4e3b0;border-color:#5c4a1c}
+</style>
+<script>
+document.addEventListener('submit', function (e) {
+  var form = e.target;
+  if (form.method === 'dialog') return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  var d = document.querySelector('[data-confirm-dialog]');
+  if (!d || !d.showModal) { alert('This is a demo copy, so forms can\'t be sent.'); return; }
+  d.querySelector('[data-confirm-title]').textContent = 'Not in this demo';
+  d.querySelector('[data-confirm-message]').textContent =
+    'This is a static copy of Calajuan for browsing. Logging in, saving, reviews and planning work in the full app.';
+  var ok = d.querySelector('[data-confirm-ok]'); ok.hidden = true;
+  var cancel = d.querySelector('button[value=cancel]'); cancel.textContent = 'OK';
+  var icon = d.querySelector('.confirm-icon'); if (icon) icon.hidden = true;
+  d.showModal();
+}, true);
+</script>
+
+    
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header on-dark">
+        <div class="container header-inner">
+            
+            <a class="brand" href="../">
+                <img class="brand-logo" src="../images/logo.png" alt="Calajuan" width="360" height="159">
+            </a>
+
+            
+            <nav class="top-nav" aria-label="Main">
+                
+                                    <a class="nav-link" href="../places/"
+                       >Explore</a>
+                    <a class="nav-link" href="./"
+                        aria-current="page" >Plan a trip</a>
+                
+                                    <a class="nav-link" href="../saved/"
+                       >Saved</a>
+                    <a class="nav-link" href="../profile/"
+                       >Profile</a>
+                            </nav>
+
+            
+            <div class="header-actions">
+                
+                <button type="button" class="theme-switch" role="switch" aria-checked="false"
+                        aria-label="Dark mode" title="Dark mode" data-theme-switch>
+                    <span class="theme-switch-night" aria-hidden="true"></span>
+                    <span class="theme-switch-moon" aria-hidden="true"></span>
+                    <span class="theme-switch-sun" aria-hidden="true">
+                        <svg viewBox="0 0 18 18" focusable="false">
+                            <circle cx="9" cy="9" r="3.6" fill="currentColor"/>
+                            <path stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                                  d="M9 1.5v1.8M9 14.7v1.8M1.5 9h1.8M14.7 9h1.8M3.7 3.7l1.3 1.3M13 13l1.3 1.3M3.7 14.3L5 13M13 5l1.3-1.3"/>
+                        </svg>
+                    </span>
+                    <span class="theme-switch-knob" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" focusable="false">
+                            <path fill="#4f7d2c" d="M12 1.6c1.3 2.3 1.4 4.8 0 7.4-1.4-2.6-1.3-5.1 0-7.4Z"/>
+                            <path fill="#6c8c40" d="M11.5 9C9.4 8.5 7.6 6.9 6.6 4.6c2.2.5 4 2.1 4.9 4.4Z"/>
+                            <path fill="#6c8c40" d="M12.5 9c2.1-.5 3.9-2.1 4.9-4.4-2.2.5-4 2.1-4.9 4.4Z"/>
+                            <ellipse cx="12" cy="15.4" rx="5.2" ry="6.4" fill="#eaa634"/>
+                            <path fill="none" stroke="#ac671e" stroke-width=".8" stroke-linecap="round" opacity=".75"
+                                  d="M8 11.4l6.6 9M9.6 9.6l7 9.3M7.1 14.6l4.4 6.3M16 11.4l-6.6 9M14.4 9.6l-7 9.3M16.9 14.6l-4.4 6.3"/>
+                        </svg>
+                    </span>
+                </button>
+
+                
+                                    
+                    <a class="nav-user" href="../"
+                       >
+                        <span class="avatar avatar-initials" style="--avatar-size: 28px" aria-hidden="true">DV</span>
+                        <span>Demo Visitor</span>
+                        <span class="sr-only">(account settings)</span>
+                    </a>
+
+                    
+                    <form method="POST" action="#">
+                                                <button type="submit" class="btn btn-outline btn-sm">
+                            <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4" /><path d="m15 8 4 4-4 4M19 12H9" />
+            </svg>
+                            Log out
+                        </button>
+                    </form>
+                            </div>
+        </div>
+    </header>
+
+    
+    <main id="main" class="site-main full" tabindex="-1">
+        
+        
+        
+<div class="container planner">
+    <header class="dir-head planner-head">
+        <p class="eyebrow"><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <circle cx="6" cy="18" r="2.5" /><circle cx="18" cy="6" r="2.5" /><path d="M8.5 18H16a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h7.5" />
+            </svg>
+ Trip planner</p>
+        <h1>Plan your outing</h1>
+        <p class="dir-lead">Tell us how much time and money you have and what you'd like to do. We'll line up the stops, check they're open, and add up the cost.</p>
+    </header>
+
+    <div class="planner-layout">
+        
+        <form class="card planner-form" method="GET" action="./#plan" novalidate data-planner-form>
+                        
+            <fieldset class="mode-toggle planner-mode">
+                <legend class="sr-only">How should we plan?</legend>
+                <label>
+                    <input type="radio" name="mode" value="build" class="sr-only" checked data-mode>
+                    <span>Build it for me</span>
+                </label>
+                <label>
+                    <input type="radio" name="mode" value="pick" class="sr-only"  data-mode>
+                    <span>I know where</span>
+                </label>
+            </fieldset>
+
+            
+            <fieldset class="planner-section" data-panel="build">
+                <legend class="planner-label">What would you like to do?</legend>
+                <p class="planner-hint">In order. We'll pick a place for each.</p>
+                <ol class="plan-rows" role="list" data-rows="stops">
+                                            <li class="plan-row">
+                            <span class="plan-row-num" aria-hidden="true">1</span>
+                            <label class="sr-only" for="stop-0">Stop 1</label>
+                            <select id="stop-0" name="stops[]">
+                                <option value="">Choose…</option>
+                                                                    <option value="meal" selected>A meal</option>
+                                                                    <option value="cafe" >Coffee or a snack</option>
+                                                                    <option value="sights" >Sightseeing</option>
+                                                                    <option value="outdoors" >Swim or play</option>
+                                                            </select>
+                            <button type="button" class="plan-row-remove" data-remove-row hidden>
+                                <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M6 6l12 12M18 6 6 18" />
+            </svg>
+<span class="sr-only">Remove stop 1</span>
+                            </button>
+                        </li>
+                                            <li class="plan-row">
+                            <span class="plan-row-num" aria-hidden="true">2</span>
+                            <label class="sr-only" for="stop-1">Stop 2</label>
+                            <select id="stop-1" name="stops[]">
+                                <option value="">Choose…</option>
+                                                                    <option value="meal" >A meal</option>
+                                                                    <option value="cafe" selected>Coffee or a snack</option>
+                                                                    <option value="sights" >Sightseeing</option>
+                                                                    <option value="outdoors" >Swim or play</option>
+                                                            </select>
+                            <button type="button" class="plan-row-remove" data-remove-row hidden>
+                                <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M6 6l12 12M18 6 6 18" />
+            </svg>
+<span class="sr-only">Remove stop 2</span>
+                            </button>
+                        </li>
+                                            <li class="plan-row">
+                            <span class="plan-row-num" aria-hidden="true">3</span>
+                            <label class="sr-only" for="stop-2">Stop 3</label>
+                            <select id="stop-2" name="stops[]">
+                                <option value="">Choose…</option>
+                                                                    <option value="meal" >A meal</option>
+                                                                    <option value="cafe" >Coffee or a snack</option>
+                                                                    <option value="sights" >Sightseeing</option>
+                                                                    <option value="outdoors" >Swim or play</option>
+                                                            </select>
+                            <button type="button" class="plan-row-remove" data-remove-row hidden>
+                                <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M6 6l12 12M18 6 6 18" />
+            </svg>
+<span class="sr-only">Remove stop 3</span>
+                            </button>
+                        </li>
+                                    </ol>
+                <button type="button" class="btn btn-ghost btn-sm plan-add" data-add-row="stops" hidden>
+                    <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M12 5v14M5 12h14" />
+            </svg>
+ Add a stop
+                </button>
+                            </fieldset>
+
+            
+            <fieldset class="planner-section" data-panel="pick">
+                <legend class="planner-label">Where do you want to go?</legend>
+                <p class="planner-hint">Up to 5 places.</p>
+                <ol class="plan-rows" role="list" data-rows="places">
+                                            <li class="plan-row">
+                            <span class="plan-row-num" aria-hidden="true">1</span>
+                            <label class="sr-only" for="place-0">Place 1</label>
+                            <select id="place-0" name="places[]">
+                                <option value="">Choose a place…</option>
+                                                                    <optgroup label="Landmark">
+                                                                                    <option value="8" >San Isidro Labrador Church</option>
+                                                                            </optgroup>
+                                                                    <optgroup label="Religious">
+                                                                                    <option value="7" >Field of Faith</option>
+                                                                            </optgroup>
+                                                                    <optgroup label="Restaurant">
+                                                                                    <option value="4" >Calauan Night Market</option>
+                                                                                    <option value="6" >Isdaan Floating Restaurant</option>
+                                                                            </optgroup>
+                                                                    <optgroup label="Tourist Spot">
+                                                                                    <option value="5" >Hidden Valley Springs</option>
+                                                                            </optgroup>
+                                                            </select>
+                            <button type="button" class="plan-row-remove" data-remove-row hidden>
+                                <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M6 6l12 12M18 6 6 18" />
+            </svg>
+<span class="sr-only">Remove place 1</span>
+                            </button>
+                        </li>
+                                    </ol>
+                <button type="button" class="btn btn-ghost btn-sm plan-add" data-add-row="places" hidden>
+                    <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M12 5v14M5 12h14" />
+            </svg>
+ Add a place
+                </button>
+                                <label class="check planner-check">
+                    <input type="checkbox" name="keep_order" value="1" >
+                    <span class="check-text">
+                        Keep my order
+                        <small>Otherwise we'll go in the order with the least travel.</small>
+                    </span>
+                </label>
+            </fieldset>
+
+            
+            <fieldset class="planner-section">
+                <legend class="planner-label">When</legend>
+                <div class="planner-pair">
+                    <div class="field">
+    <label for="date">
+        Day
+            </label>
+
+            
+        <input type="date" id="date" name="date" min="2026-12-08"
+                value="2026-12-08" >
+    
+    
+    </div>
+                    <div class="field">
+    <label for="time">
+        Start
+            </label>
+
+            
+        <input type="time" id="time" name="time" step="300"
+                value="09:30" >
+    
+    
+    </div>
+                </div>
+                <div class="field">
+                    <label for="length">Time you have</label>
+                    <select id="length" name="length">
+                                                    <option value="60" >1 hour</option>
+                                                    <option value="90" >1½ hours</option>
+                                                    <option value="120" selected>2 hours</option>
+                                                    <option value="180" >3 hours</option>
+                                                    <option value="240" >4 hours</option>
+                                                    <option value="360" >6 hours</option>
+                                                    <option value="480" >8 hours</option>
+                                                    <option value="600" >10 hours</option>
+                                            </select>
+                </div>
+            </fieldset>
+
+            
+            <fieldset class="planner-section">
+                <legend class="planner-label">Budget</legend>
+                <div class="planner-pair planner-pair-wide">
+                    <div class="field">
+                        <label for="budget">Total <span class="optional">(optional)</span></label>
+                        <div class="peso-input">
+                            <span aria-hidden="true">₱</span>
+                            <input type="text" id="budget" name="budget" inputmode="numeric" maxlength="9" autocomplete="off"
+                                   value="" aria-describedby="budget-hint"
+                                   >
+                        </div>
+                        <p class="field-hint" id="budget-hint">For everyone, rides included.</p>
+                                            </div>
+                    <div class="field">
+    <label for="people">
+        People
+            </label>
+
+            
+        <input type="number" id="people" name="people" min="1" max="30" inputmode="numeric"
+                value="1" >
+    
+    
+    </div>
+                </div>
+            </fieldset>
+
+            
+            <fieldset class="planner-section">
+                <legend class="planner-label">Getting around</legend>
+                <div class="ride-options">
+                                            <label class="ride-option">
+                            <input type="radio" name="transport" value="tricycle" class="sr-only" checked>
+                            <svg class="icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <circle cx="6" cy="17.5" r="2.5" /><circle cx="18" cy="17.5" r="2.5" /><path d="M8.5 17.5h7M3.5 17.5V9a2 2 0 0 1 2-2h6v10.5M11.5 7l3 0 2.5 5.5h3.5" /><path d="M3.5 11h8" />
+            </svg>
+                            <span class="ride-name">Tricycle</span>
+                        </label>
+                                            <label class="ride-option">
+                            <input type="radio" name="transport" value="special" class="sr-only" >
+                            <svg class="icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <circle cx="6" cy="17.5" r="2.5" /><circle cx="18" cy="17.5" r="2.5" /><path d="M8.5 17.5h7M3.5 17.5V9a2 2 0 0 1 2-2h6v10.5M11.5 7l3 0 2.5 5.5h3.5" /><path d="M3.5 11h8" />
+            </svg>
+                            <span class="ride-name">Special ride</span>
+                        </label>
+                                            <label class="ride-option">
+                            <input type="radio" name="transport" value="car" class="sr-only" >
+                            <svg class="icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M5 16V12.5l1.8-4.6A2 2 0 0 1 8.7 6.6h6.6a2 2 0 0 1 1.9 1.3l1.8 4.6V16" /><path d="M4 16h16v2.5a1 1 0 0 1-1 1h-1.5a1 1 0 0 1-1-1V18h-9v.5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z" /><path d="M5 12.5h14M7.5 15h.01M16.5 15h.01" />
+            </svg>
+                            <span class="ride-name">Own car</span>
+                        </label>
+                                            <label class="ride-option">
+                            <input type="radio" name="transport" value="walk" class="sr-only" >
+                            <svg class="icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <circle cx="13" cy="4.5" r="1.8" /><path d="m9.5 21 2.2-6.2 2.8 2.7V21M8 12.5l1.5-3.8 3.4-1.4 2.2 3.4 2.9 1.3M11.7 14.8l1.2-7.5" />
+            </svg>
+                            <span class="ride-name">Walking</span>
+                        </label>
+                                    </div>
+                <p class="planner-hint planner-ride-hint">
+                                            <span data-ride-hint="tricycle">Tricycle: ₱15 a person for each ride.</span>
+                                            <span data-ride-hint="special">Special ride: ₱60 a tricycle for each ride, just your group.</span>
+                                            <span data-ride-hint="car">Own car: fuel and parking not counted.</span>
+                                            <span data-ride-hint="walk">Walking: free, but slow for far places.</span>
+                                    </p>
+
+                
+                <label class="check planner-check" data-from-here hidden>
+                    <input type="checkbox" name="from_here" value="1" >
+                    <span class="check-text">
+                        Start from where I am
+                        <small data-from-here-status>Counts the ride to the first stop.</small>
+                    </span>
+                </label>
+                <input type="hidden" name="lat" value="" data-lat>
+                <input type="hidden" name="lng" value="" data-lng>
+                            </fieldset>
+
+            <button type="submit" class="btn btn-block btn-gold planner-submit">
+                <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <circle cx="6" cy="18" r="2.5" /><circle cx="18" cy="6" r="2.5" /><path d="M8.5 18H16a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h7.5" />
+            </svg>
+ Plan my trip
+            </button>
+        </form>
+
+        
+        <section class="planner-result" id="plan" aria-labelledby="plan-heading" tabindex="-1">
+                                                    <div class="plan-empty">
+                    <span class="plan-empty-icon" aria-hidden="true"><svg class="icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <circle cx="6" cy="18" r="2.5" /><circle cx="18" cy="6" r="2.5" /><path d="M8.5 18H16a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h7.5" />
+            </svg>
+</span>
+                    <h2 id="plan-heading">Your plan shows up here</h2>
+                    <p>
+                                                    You'll get the times for each stop, the cost for your group, and a warning if a place is closed or it runs over.
+                                            </p>
+                </div>
+                    </section>
+    </div>
+</div>
+
+
+<template data-row-template="stops">
+    <li class="plan-row">
+        <span class="plan-row-num" aria-hidden="true"></span>
+        <label class="sr-only" for="">Stop</label>
+        <select name="stops[]">
+            <option value="">Choose…</option>
+                            <option value="meal">A meal</option>
+                            <option value="cafe">Coffee or a snack</option>
+                            <option value="sights">Sightseeing</option>
+                            <option value="outdoors">Swim or play</option>
+                    </select>
+        <button type="button" class="plan-row-remove" data-remove-row>
+            <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M6 6l12 12M18 6 6 18" />
+            </svg>
+<span class="sr-only">Remove stop</span>
+        </button>
+    </li>
+</template>
+<template data-row-template="places">
+    <li class="plan-row">
+        <span class="plan-row-num" aria-hidden="true"></span>
+        <label class="sr-only" for="">Place</label>
+        <select name="places[]">
+            <option value="">Choose a place…</option>
+                            <optgroup label="Landmark">
+                                            <option value="8">San Isidro Labrador Church</option>
+                                    </optgroup>
+                            <optgroup label="Religious">
+                                            <option value="7">Field of Faith</option>
+                                    </optgroup>
+                            <optgroup label="Restaurant">
+                                            <option value="4">Calauan Night Market</option>
+                                            <option value="6">Isdaan Floating Restaurant</option>
+                                    </optgroup>
+                            <optgroup label="Tourist Spot">
+                                            <option value="5">Hidden Valley Springs</option>
+                                    </optgroup>
+                    </select>
+        <button type="button" class="plan-row-remove" data-remove-row>
+            <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M6 6l12 12M18 6 6 18" />
+            </svg>
+<span class="sr-only">Remove place</span>
+        </button>
+    </li>
+</template>
+    </main>
+
+    <footer class="site-footer on-dark">
+        <div class="container footer-inner">
+            <a class="brand brand-sm" href="../">
+                <img class="brand-logo" src="../images/logo.png" alt="Calajuan" width="360" height="159" loading="lazy">
+            </a>
+            <p>A tourism guide for Calauan, Laguna.</p>
+        </div>
+    </footer>
+
+    
+    <nav class="tab-bar" aria-label="Main">
+                    <a class="tab" href="../places/"
+               >
+                <svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <circle cx="12" cy="12" r="9" /><path d="m15.5 8.5-2 5-5 2 2-5z" />
+            </svg>
+                <span>Explore</span>
+            </a>
+        
+                    <a class="tab" href="./"
+                aria-current="page" >
+                <svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <circle cx="6" cy="18" r="2.5" /><circle cx="18" cy="6" r="2.5" /><path d="M8.5 18H16a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h7.5" />
+            </svg>
+                <span>Plan</span>
+            </a>
+            <a class="tab" href="../saved/"
+               >
+                <svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" />
+            </svg>
+                <span>Saved</span>
+            </a>
+            <a class="tab" href="../profile/"
+               >
+                <svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <circle cx="12" cy="8" r="4" /><path d="M4 20c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5" />
+            </svg>
+                <span>Profile</span>
+            </a>
+            </nav>
+
+    
+    <script>
+        (function () {
+            var root = document.documentElement;
+            var button = document.querySelector('[data-theme-switch]');
+            var meta = document.querySelector('meta[name="theme-color"]');
+            var device = window.matchMedia('(prefers-color-scheme: dark)');
+
+            function show(theme) {
+                root.dataset.theme = theme;
+                button.setAttribute('aria-checked', theme === 'dark' ? 'true' : 'false');
+                meta.setAttribute('content', theme === 'dark' ? '#0d120c' : '#2c4a2a');
+            }
+
+            function saved() {
+                try { return localStorage.getItem('theme'); } catch (e) { return null; }
+            }
+
+            show(root.dataset.theme === 'dark' ? 'dark' : 'light');
+
+            button.addEventListener('click', function () {
+                var next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+                try { localStorage.setItem('theme', next); } catch (e) {}
+                show(next);
+            });
+
+            device.addEventListener('change', function (e) {
+                if (!saved()) show(e.matches ? 'dark' : 'light');
+            });
+        })();
+    </script>
+
+    
+    <dialog class="confirm-dialog" data-confirm-dialog aria-labelledby="confirm-title" aria-describedby="confirm-message">
+        <form method="dialog" class="confirm-card">
+            <span class="confirm-icon" aria-hidden="true"><svg class="icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />
+            </svg>
+</span>
+            <h2 class="confirm-title" id="confirm-title" data-confirm-title>Are you sure?</h2>
+            <p class="confirm-message" id="confirm-message" data-confirm-message></p>
+            <div class="confirm-actions">
+                <button type="submit" value="cancel" class="btn btn-outline" autofocus>Cancel</button>
+                <button type="button" class="btn btn-danger" data-confirm-ok>Delete</button>
+            </div>
+        </form>
+    </dialog>
+
+    <script src="../js/forms.js"></script>
+    <script src="../js/flash.js"></script>
+
+    
+            <script src="../js/planner.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#2c4a2a">
+
+    
+    <script>
+        (function () {
+            var saved = null;
+            try { saved = localStorage.getItem('theme'); } catch (e) {}
+            var dark = saved ? saved === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+            document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        })();
+    </script>
+    <title>San Isidro Labrador Church · Calajuan</title>
+
+    
+    <link rel="icon" type="image/png" sizes="32x32" href="../../images/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="512x512" href="../../images/icon-512.png">
+    <link rel="apple-touch-icon" href="../../images/apple-touch-icon.png">
+
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Young+Serif&display=swap" rel="stylesheet">
+
+    
+    <link rel="stylesheet" href="../../css/app.css">
+
+    
+        <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+          integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+</head>
+
+
+
+<body>
+<div class="static-demo-note" role="note">
+  <strong>Demo copy.</strong> Browse the places freely. Logging in, saving, reviews and
+  the trip planner need the full app.
+</div>
+<style>
+.static-demo-note{padding:.6rem 1rem;background:var(--fruit-100,#fdf3d1);color:var(--skin-text,#5b3a12);
+  font-size:.875rem;text-align:center;border-bottom:1px solid var(--fruit-300,#f0c766)}
+[data-theme="dark"] .static-demo-note{background:#3a3115;color:#f4e3b0;border-color:#5c4a1c}
+</style>
+<script>
+document.addEventListener('submit', function (e) {
+  var form = e.target;
+  if (form.method === 'dialog') return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  var d = document.querySelector('[data-confirm-dialog]');
+  if (!d || !d.showModal) { alert('This is a demo copy, so forms can\'t be sent.'); return; }
+  d.querySelector('[data-confirm-title]').textContent = 'Not in this demo';
+  d.querySelector('[data-confirm-message]').textContent =
+    'This is a static copy of Calajuan for browsing. Logging in, saving, reviews and planning work in the full app.';
+  var ok = d.querySelector('[data-confirm-ok]'); ok.hidden = true;
+  var cancel = d.querySelector('button[value=cancel]'); cancel.textContent = 'OK';
+  var icon = d.querySelector('.confirm-icon'); if (icon) icon.hidden = true;
+  d.showModal();
+}, true);
+</script>
+
+    
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header on-dark">
+        <div class="container header-inner">
+            
+            <a class="brand" href="../../">
+                <img class="brand-logo" src="../../images/logo.png" alt="Calajuan" width="360" height="159">
+            </a>
+
+            
+            <nav class="top-nav" aria-label="Main">
+                
+                                    <a class="nav-link" href="../../places/"
+                       >Explore</a>
+                    <a class="nav-link" href="../../plan/"
+                       >Plan a trip</a>
+                
+                                    <a class="nav-link" href="../../saved/"
+                       >Saved</a>
+                    <a class="nav-link" href="../../profile/"
+                       >Profile</a>
+                            </nav>
+
+            
+            <div class="header-actions">
+                
+                <button type="button" class="theme-switch" role="switch" aria-checked="false"
+                        aria-label="Dark mode" title="Dark mode" data-theme-switch>
+                    <span class="theme-switch-night" aria-hidden="true"></span>
+                    <span class="theme-switch-moon" aria-hidden="true"></span>
+                    <span class="theme-switch-sun" aria-hidden="true">
+                        <svg viewBox="0 0 18 18" focusable="false">
+                            <circle cx="9" cy="9" r="3.6" fill="currentColor"/>
+                            <path stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                                  d="M9 1.5v1.8M9 14.7v1.8M1.5 9h1.8M14.7 9h1.8M3.7 3.7l1.3 1.3M13 13l1.3 1.3M3.7 14.3L5 13M13 5l1.3-1.3"/>
+                        </svg>
+                    </span>
+                    <span class="theme-switch-knob" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" focusable="false">
+                            <path fill="#4f7d2c" d="M12 1.6c1.3 2.3 1.4 4.8 0 7.4-1.4-2.6-1.3-5.1 0-7.4Z"/>
+                            <path fill="#6c8c40" d="M11.5 9C9.4 8.5 7.6 6.9 6.6 4.6c2.2.5 4 2.1 4.9 4.4Z"/>
+                            <path fill="#6c8c40" d="M12.5 9c2.1-.5 3.9-2.1 4.9-4.4-2.2.5-4 2.1-4.9 4.4Z"/>
+                            <ellipse cx="12" cy="15.4" rx="5.2" ry="6.4" fill="#eaa634"/>
+                            <path fill="none" stroke="#ac671e" stroke-width=".8" stroke-linecap="round" opacity=".75"
+                                  d="M8 11.4l6.6 9M9.6 9.6l7 9.3M7.1 14.6l4.4 6.3M16 11.4l-6.6 9M14.4 9.6l-7 9.3M16.9 14.6l-4.4 6.3"/>
+                        </svg>
+                    </span>
+                </button>
+
+                
+                                    
+                    <a class="nav-user" href="../../"
+                       >
+                        <span class="avatar avatar-initials" style="--avatar-size: 28px" aria-hidden="true">DV</span>
+                        <span>Demo Visitor</span>
+                        <span class="sr-only">(account settings)</span>
+                    </a>
+
+                    
+                    <form method="POST" action="#">
+                                                <button type="submit" class="btn btn-outline btn-sm">
+                            <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4" /><path d="m15 8 4 4-4 4M19 12H9" />
+            </svg>
+                            Log out
+                        </button>
+                    </form>
+                            </div>
+        </div>
+    </header>
+
+    
+    <main id="main" class="site-main full" tabindex="-1">
+        
+        
+        
+<div class="container detail">
+    
+        <a class="back-link" href="../../">
+        <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M19 12H5M11 6l-6 6 6 6" />
+            </svg>
+ Explore
+    </a>
+
+    
+    
+    
+    <div class="detail-media">
+        <div class="gallery gallery-empty img-placeholder" aria-hidden="true"></div>
+
+        
+        
+        
+                    <form method="POST" action="#">
+                                <button type="submit" class="save-btn" aria-pressed="false">
+                    <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" />
+            </svg>
+                    <span>Save</span>
+                </button>
+            </form>
+            </div>
+
+    
+    <header class="detail-head">
+        <div class="dest-meta">
+            <span class="tag">Landmark</span>
+                    </div>
+
+        <h1>San Isidro Labrador Church</h1>
+
+        <p class="detail-rating">
+                            <span class="muted">No reviews yet</span>
+            
+            
+            
+                    </p>
+
+        <p class="dest-address">
+            <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M12 21s-6-5.4-6-11a6 6 0 0 1 12 0c0 5.6-6 11-6 11z" /><circle cx="12" cy="10" r="2.2" />
+            </svg>
+            Mariano Marfori Avenue (also referenced as M. Marfori Ave or J.P. Rizal Ave), Poblacion/Silangan, Calauan, 4012 Laguna.
+        </p>
+
+        
+                    <a class="btn btn-outline btn-sm detail-plan" href="../../plan/">
+                <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <circle cx="6" cy="18" r="2.5" /><circle cx="18" cy="6" r="2.5" /><path d="M8.5 18H16a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h7.5" />
+            </svg>
+ Plan a trip with this place
+            </a>
+            </header>
+
+    
+    <div class="detail-grid">
+        <div class="detail-main">
+            <section class="detail-section" aria-labelledby="about-heading">
+                <h2 id="about-heading">About</h2>
+                                    
+                    <p class="detail-text">The town’s parish church, named by a Laguna travel guide as one of the churches worth visiting in the province.</p>
+                
+                
+                                    <h3 class="detail-subhead">Experiences</h3>
+                    <ul class="interest-list" role="list">
+                                                    <li class="interest-pill interest-brown">Historical</li>
+                                            </ul>
+                
+                                            </section>
+
+            <section class="detail-section" id="reviews" aria-labelledby="reviews-heading">
+                <h2 id="reviews-heading">
+                    Reviews
+                                    </h2>
+
+                
+                                    <div class="review-card" id="write-review">
+                        <h3>Been here? Rate it</h3>
+                        <form method="POST" action="#" class="review-form" novalidate>
+        
+    <fieldset class="star-input" id="new-review-rating" >
+        <legend class="field-label">Your rating</legend>
+        <div class="star-choices">
+                            <input type="radio" class="sr-only" id="new-review-1" name="rating" value="1"
+                         required >
+                <label for="new-review-1" title="Terrible">
+                    <svg class="icon" width="32" height="32" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="m12 3.5 2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" />
+            </svg>
+                    <span class="sr-only">1 star, Terrible</span>
+                </label>
+                            <input type="radio" class="sr-only" id="new-review-2" name="rating" value="2"
+                        >
+                <label for="new-review-2" title="Poor">
+                    <svg class="icon" width="32" height="32" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="m12 3.5 2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" />
+            </svg>
+                    <span class="sr-only">2 stars, Poor</span>
+                </label>
+                            <input type="radio" class="sr-only" id="new-review-3" name="rating" value="3"
+                        >
+                <label for="new-review-3" title="Okay">
+                    <svg class="icon" width="32" height="32" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="m12 3.5 2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" />
+            </svg>
+                    <span class="sr-only">3 stars, Okay</span>
+                </label>
+                            <input type="radio" class="sr-only" id="new-review-4" name="rating" value="4"
+                        >
+                <label for="new-review-4" title="Good">
+                    <svg class="icon" width="32" height="32" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="m12 3.5 2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" />
+            </svg>
+                    <span class="sr-only">4 stars, Good</span>
+                </label>
+                            <input type="radio" class="sr-only" id="new-review-5" name="rating" value="5"
+                        >
+                <label for="new-review-5" title="Excellent">
+                    <svg class="icon" width="32" height="32" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="m12 3.5 2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" />
+            </svg>
+                    <span class="sr-only">5 stars, Excellent</span>
+                </label>
+                        
+            <span class="star-word" aria-hidden="true"></span>
+        </div>
+            </fieldset>
+
+    <div class="field">
+    <label for="new-review-comment">
+        Your review
+                    <span class="optional">(optional)</span>
+            </label>
+
+            <textarea id="new-review-comment" name="comment" aria-describedby="new-review-comment-hint" rows="4" maxlength="1000" placeholder="What was it like? Any tips for other visitors?"></textarea>
+    
+            <p class="field-hint" id="new-review-comment-hint">Up to 1,000 characters.</p>
+    
+    </div>
+
+    <div class="review-form-actions">
+        <button type="submit" class="btn">Post review</button>
+            </div>
+</form>
+                    </div>
+                
+                
+                
+                
+                                    <div class="empty-state">
+                        <svg class="icon" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="m12 3.5 2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" />
+            </svg>
+                        <h3>No reviews yet</h3>
+                        <p>Be the first to share what it was like.</p>
+                    </div>
+                            </section>
+        </div>
+
+        <aside class="detail-aside" aria-label="Visit information">
+            
+            <section class="card info-card" aria-labelledby="hours-heading">
+                <h2 id="hours-heading">
+                    <svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" />
+            </svg>
+                    Opening hours
+                </h2>
+
+                                    <p class="muted">Hours not listed yet. Contact the place before visiting.</p>
+                            </section>
+
+            
+            
+            
+            <section class="card weather-card"
+         aria-labelledby="weather-title">
+  
+  <div class="weather-body">
+
+    
+    <span class="weather-icon weather-icon-rain">
+        <svg class="icon" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M7 14.5h10a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 7.1 5.6 4.5 4.5 0 0 0 7 14.5z" />
+            <path d="M8.5 17.5 7.5 20M12.5 17.5l-1 2.5M16.5 17.5l-1 2.5" />
+            </svg>
+    </span>
+
+    <div class="weather-main">
+        <h2 class="weather-label" id="weather-title">Weather in Calauan</h2>
+
+        <p class="weather-reading">
+            <span class="weather-temp">29<span class="weather-unit">°C</span></span>
+            <span class="weather-condition">Drizzle</span>
+        </p>
+
+        <p class="weather-meta">
+                            <span class="weather-meta-item">
+                    <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M7 14.5h10a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 7.1 5.6 4.5 4.5 0 0 0 7 14.5z" />
+            <path d="M8.5 17.5 7.5 20M12.5 17.5l-1 2.5M16.5 17.5l-1 2.5" />
+            </svg>
+                    85% chance of rain today
+                </span>
+                                        <span class="weather-meta-item">
+                    Updated <time datetime="2026-12-08T09:15:00+08:00">9:15 AM</time>
+                </span>
+                    </p>
+    </div>
+
+            <ul class="weather-tips" role="list" aria-label="Tips for today">
+                            <li class="weather-tip">
+                    <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M3 12a9 9 0 0 1 18 0z" /><path d="M12 12v6.5a2 2 0 0 1-4 0" />
+            </svg>
+                    Bring an umbrella
+                </li>
+                    </ul>
+      </div>
+
+  
+  </section>
+
+            <section class="card location-card" aria-labelledby="location-heading">
+                <h2 id="location-heading">Location</h2>
+
+                
+                <div class="map-view" data-map-view
+                     data-lat="14.1448000" data-lng="121.3152700"
+                     role="img" aria-label="Map showing where San Isidro Labrador Church is"></div>
+
+                <p class="dest-address">
+                    <svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M12 21s-6-5.4-6-11a6 6 0 0 1 12 0c0 5.6-6 11-6 11z" /><circle cx="12" cy="10" r="2.2" />
+            </svg>
+                    Mariano Marfori Avenue (also referenced as M. Marfori Ave or J.P. Rizal Ave), Poblacion/Silangan, Calauan, 4012 Laguna.
+                </p>
+
+                
+                                    <div class="directions" data-directions hidden
+                         data-url="../../destinations/8/route">
+                        <h3 class="directions-title">Directions</h3>
+
+                        <fieldset class="mode-toggle">
+                            <legend class="sr-only">How are you getting there?</legend>
+                            <label>
+                                <input type="radio" name="route-mode" value="car" class="sr-only" checked>
+                                <span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M5 16V12.5l1.8-4.6A2 2 0 0 1 8.7 6.6h6.6a2 2 0 0 1 1.9 1.3l1.8 4.6V16" /><path d="M4 16h16v2.5a1 1 0 0 1-1 1h-1.5a1 1 0 0 1-1-1V18h-9v.5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z" /><path d="M5 12.5h14M7.5 15h.01M16.5 15h.01" />
+            </svg>
+ Car</span>
+                            </label>
+                            <label>
+                                <input type="radio" name="route-mode" value="walk" class="sr-only">
+                                <span><svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <circle cx="13" cy="4.5" r="1.8" /><path d="m9.5 21 2.2-6.2 2.8 2.7V21M8 12.5l1.5-3.8 3.4-1.4 2.2 3.4 2.9 1.3M11.7 14.8l1.2-7.5" />
+            </svg>
+ Walk</span>
+                            </label>
+                        </fieldset>
+
+                        <button type="button" class="btn btn-block" data-directions-go>
+                            <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <circle cx="12" cy="12" r="7" /><circle cx="12" cy="12" r="2.5" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3" />
+            </svg>
+                            <span data-directions-label>Show route from my location</span>
+                        </button>
+
+                        
+                        <div class="route-result" data-directions-result aria-live="polite"></div>
+                    </div>
+                
+                
+                <a class="btn btn-block btn-outline" href="https://www.google.com/maps/dir/?api=1&amp;destination=14.1448000,121.3152700" target="_blank" rel="noopener">
+                    <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M12 21s-6-5.4-6-11a6 6 0 0 1 12 0c0 5.6-6 11-6 11z" /><circle cx="12" cy="10" r="2.2" />
+            </svg>
+                    Navigate in Google Maps
+                    <span class="sr-only">(opens in a new tab)</span>
+                </a>
+            </section>
+        </aside>
+    </div>
+</div>
+
+    <section class="food-pop" id="food-pop" aria-labelledby="food-pop-title" hidden
+         data-food-pop
+         data-place-id="8"
+         data-here-title="You&#039;re at San Isidro Labrador Church. Hungry?"
+         data-here-sub="Food spots near you, nearest first"
+         data-lat="14.1448000"
+         data-lng="121.3152700">
+    <div class="food-pop-head">
+        <span class="food-pop-icon" aria-hidden="true"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10" /><path d="M17 21V3c-2.2 1.2-3.5 3.6-3.5 6.5V13H17" />
+            </svg>
+</span>
+        <div class="food-pop-heading">
+            <h2 class="food-pop-title" id="food-pop-title" data-food-title>Hungry?</h2>
+            <p class="food-pop-sub" data-food-sub>A food spot within 3 km of San Isidro Labrador Church</p>
+        </div>
+        <button type="button" class="food-pop-btn" data-food-pause hidden aria-pressed="false">
+            <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" data-food-icon-pause="data-food-icon-pause">
+                <path d="M9 5v14M15 5v14" />
+            </svg>
+            <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" data-food-icon-play="data-food-icon-play" hidden="hidden">
+                <path d="M8 5l11 7-11 7z" />
+            </svg>
+            <span class="sr-only">Pause the moving list</span>
+        </button>
+        <button type="button" class="food-pop-btn" data-food-close>
+            <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M6 6l12 12M18 6 6 18" />
+            </svg>
+            <span class="sr-only">Close the food list</span>
+        </button>
+    </div>
+
+    <div class="food-pop-viewport" data-food-viewport>
+        <ul class="food-pop-track" role="list" data-food-track>
+                            <li class="food-item">
+                    <a class="food-item-link" href="../4/">
+                        <span class="food-item-photo">
+                                                            <svg class="icon" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10" /><path d="M17 21V3c-2.2 1.2-3.5 3.6-3.5 6.5V13H17" />
+            </svg>
+                                                    </span>
+                        <span class="food-item-name">Calauan Night Market</span>
+                        <span class="food-item-meta">
+                            <span>420 m away</span>
+                                                            <span class="food-item-rating">
+                                    <svg class="icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="m12 3.5 2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z" />
+            </svg>
+                                    5.0
+                                    <span class="sr-only">out of 5</span>
+                                </span>
+                                                    </span>
+                                                                    </a>
+                </li>
+                    </ul>
+    </div>
+
+    </section>
+
+
+<button type="button" class="food-pill" aria-controls="food-pop" hidden data-food-open>
+    <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10" /><path d="M17 21V3c-2.2 1.2-3.5 3.6-3.5 6.5V13H17" />
+            </svg>
+    Food nearby
+    <span class="food-pill-count">1</span>
+</button>
+    </main>
+
+    <footer class="site-footer on-dark">
+        <div class="container footer-inner">
+            <a class="brand brand-sm" href="../../">
+                <img class="brand-logo" src="../../images/logo.png" alt="Calajuan" width="360" height="159" loading="lazy">
+            </a>
+            <p>A tourism guide for Calauan, Laguna.</p>
+        </div>
+    </footer>
+
+    
+    <nav class="tab-bar" aria-label="Main">
+                    <a class="tab" href="../../places/"
+               >
+                <svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <circle cx="12" cy="12" r="9" /><path d="m15.5 8.5-2 5-5 2 2-5z" />
+            </svg>
+                <span>Explore</span>
+            </a>
+        
+                    <a class="tab" href="../../plan/"
+               >
+                <svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <circle cx="6" cy="18" r="2.5" /><circle cx="18" cy="6" r="2.5" /><path d="M8.5 18H16a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h7.5" />
+            </svg>
+                <span>Plan</span>
+            </a>
+            <a class="tab" href="../../saved/"
+               >
+                <svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" />
+            </svg>
+                <span>Saved</span>
+            </a>
+            <a class="tab" href="../../profile/"
+               >
+                <svg class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <circle cx="12" cy="8" r="4" /><path d="M4 20c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5" />
+            </svg>
+                <span>Profile</span>
+            </a>
+            </nav>
+
+    
+    <script>
+        (function () {
+            var root = document.documentElement;
+            var button = document.querySelector('[data-theme-switch]');
+            var meta = document.querySelector('meta[name="theme-color"]');
+            var device = window.matchMedia('(prefers-color-scheme: dark)');
+
+            function show(theme) {
+                root.dataset.theme = theme;
+                button.setAttribute('aria-checked', theme === 'dark' ? 'true' : 'false');
+                meta.setAttribute('content', theme === 'dark' ? '#0d120c' : '#2c4a2a');
+            }
+
+            function saved() {
+                try { return localStorage.getItem('theme'); } catch (e) { return null; }
+            }
+
+            show(root.dataset.theme === 'dark' ? 'dark' : 'light');
+
+            button.addEventListener('click', function () {
+                var next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+                try { localStorage.setItem('theme', next); } catch (e) {}
+                show(next);
+            });
+
+            device.addEventListener('change', function (e) {
+                if (!saved()) show(e.matches ? 'dark' : 'light');
+            });
+        })();
+    </script>
+
+    
+    <dialog class="confirm-dialog" data-confirm-dialog aria-labelledby="confirm-title" aria-describedby="confirm-message">
+        <form method="dialog" class="confirm-card">
+            <span class="confirm-icon" aria-hidden="true"><svg class="icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />
+            </svg>
+</span>
+            <h2 class="confirm-title" id="confirm-title" data-confirm-title>Are you sure?</h2>
+            <p class="confirm-message" id="confirm-message" data-confirm-message></p>
+            <div class="confirm-actions">
+                <button type="submit" value="cancel" class="btn btn-outline" autofocus>Cancel</button>
+                <button type="button" class="btn btn-danger" data-confirm-ok>Delete</button>
+            </div>
+        </form>
+    </dialog>
+
+    <script src="../../js/forms.js"></script>
+    <script src="../../js/flash.js"></script>
+
+    
+        <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+            integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="../../js/map-view.js"></script>
+            <script src="../../js/directions.js"></script>
+                <script src="../../js/food-nearby.js"></script>
+    </body>
+
+</html>
