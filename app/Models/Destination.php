@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\Media;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -302,7 +303,7 @@ class Destination extends Model
     protected static function booted(): void
     {
         static::deleted(function (Destination $destination) {
-            Storage::disk('public')->deleteDirectory('destinations/' . $destination->id);
+            Media::photos()->deleteDirectory('destinations/' . $destination->id);
         });
     }
 

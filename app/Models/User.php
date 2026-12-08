@@ -3,6 +3,7 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+use App\Support\Media;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -42,7 +43,7 @@ class User extends Authenticatable
     // initials are shown). asset() like the place photos, so it works on any address.
     protected function avatarUrl(): Attribute
     {
-        return Attribute::get(fn () => $this->avatar_path ? asset('storage/' . $this->avatar_path) : null);
+        return Attribute::get(fn () => $this->avatar_path ? Media::url($this->avatar_path) : null);
     }
 
     // "MR" for Maria Reyes: shown in the circle when there's no photo
@@ -60,7 +61,7 @@ class User extends Authenticatable
     {
         static::deleted(function (User $user) {
             if ($user->avatar_path) {
-                Storage::disk('public')->deleteDirectory('avatars/' . $user->id);
+                Media::photos()->deleteDirectory('avatars/' . $user->id);
             }
         });
     }

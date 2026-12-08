@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Support\Media;
 use App\Models\User;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -22,17 +23,17 @@ class AvatarService
     public function replace(User $user, UploadedFile $file): void
     {
         $old = $user->avatar_path;
-        $user->forceFill(['avatar_path' => $file->store('avatars/' . $user->id, 'public')])->save();
+        $user->forceFill(['avatar_path' => $file->store('avatars/' . $user->id, Media::photosDisk())])->save();
 
         if ($old) {
-            Storage::disk('public')->delete($old);
+            Media::photos()->delete($old);
         }
     }
 
     public function remove(User $user): void
     {
         if ($user->avatar_path) {
-            Storage::disk('public')->delete($user->avatar_path);
+            Media::photos()->delete($user->avatar_path);
             $user->forceFill(['avatar_path' => null])->save();
         }
     }

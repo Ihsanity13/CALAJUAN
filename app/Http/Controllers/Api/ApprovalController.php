@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Support\Media;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\ChangeResource;
 use App\Http\Resources\OwnerVerificationResource;
@@ -111,9 +112,9 @@ class ApprovalController extends Controller
     // The app downloads it with its token (Authorization header).
     public function document(OwnerVerification $verification): StreamedResponse
     {
-        abort_unless($verification->document_path && Storage::disk('local')->exists($verification->document_path), 404);
+        abort_unless($verification->document_path && Media::documents()->exists($verification->document_path), 404);
 
-        return Storage::disk('local')->response($verification->document_path);
+        return Media::documents()->response($verification->document_path);
     }
 
     public function approveOwner(Request $request, OwnerVerification $verification): JsonResponse
