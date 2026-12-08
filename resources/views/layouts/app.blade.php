@@ -67,8 +67,11 @@
                 @unless ($isAdmin || $isOwner)
                     <a class="nav-link" href="{{ route('places.index') }}"
                        @if (request()->routeIs('places.index')) aria-current="page" @endif>Explore</a>
-                    <a class="nav-link" href="{{ route('planner') }}"
-                       @if (request()->routeIs('planner')) aria-current="page" @endif>Plan a trip</a>
+                    {{-- The planner needs an account: guests only get Explore --}}
+                    @if ($isUser)
+                        <a class="nav-link" href="{{ route('planner') }}"
+                           @if (request()->routeIs('planner')) aria-current="page" @endif>Plan a trip</a>
+                    @endif
                 @endunless
 
                 @if ($isAdmin)
@@ -206,11 +209,13 @@
                 <span>My places</span>
             </a>
         @else
-            <a class="tab" href="{{ route('planner') }}"
-               @if (request()->routeIs('planner')) aria-current="page" @endif>
-                <x-icon name="route" />
-                <span>Plan</span>
-            </a>
+            @if ($isUser)
+                <a class="tab" href="{{ route('planner') }}"
+                   @if (request()->routeIs('planner')) aria-current="page" @endif>
+                    <x-icon name="route" />
+                    <span>Plan</span>
+                </a>
+            @endif
             <a class="tab" href="{{ $isUser ? route('saved') : route('login') }}"
                @if (request()->routeIs('saved', 'saved.plans')) aria-current="page" @endif>
                 <x-icon name="heart" />

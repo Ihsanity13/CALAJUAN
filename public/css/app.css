@@ -463,11 +463,25 @@ main:focus {
     margin: 0;
 }
 
-/* The user's name and the separate "Log in" link only show on desktop;
-   on phones the Profile tab does that job. */
-.nav-user,
-.nav-login {
+/* The user's name only shows on desktop; on phones the Profile tab does that job.
+   "Log in" shows everywhere, next to Register. */
+.nav-user {
     display: none;
+}
+
+.nav-login {
+    white-space: nowrap;
+}
+
+/* Small phones (360px): logo, theme switch, Log in and Register on one line */
+@media (max-width: 389px) {
+    .header-actions {
+        gap: var(--space-1);
+    }
+
+    .nav-login {
+        padding: 0 var(--space-2);
+    }
 }
 
 .nav-user {
@@ -814,8 +828,7 @@ main:focus {
         margin-left: var(--space-5);
     }
 
-    .nav-user,
-    .nav-login {
+    .nav-user {
         display: inline-flex;
     }
 

@@ -94,13 +94,6 @@ class TripPlanController extends Controller
         return redirect()->route('saved.plans')->with('success', 'Deleted "' . $title . '".');
     }
 
-    // Guests' "Log in to save this plan": the login page sends them back here,
-    // and this sends them on to the same plan
-    public function loginToSave(Request $request): RedirectResponse
-    {
-        return redirect()->to(route('planner', $request->query()) . '#plan');
-    }
-
     // Other people's plans don't exist, as far as this visitor can tell
     private function own(Request $request, TripPlan $plan): void
     {

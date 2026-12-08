@@ -39,17 +39,12 @@ Route::get('/places', [PublicDestinationController::class, 'index'])
     ->middleware('visitor.pages')
     ->name('places.index');
 
-// PUBLIC: the trip planner. Fits places into the time and budget a visitor has.
-// Logged-in visitors get places that fit their preferences first.
-// Owners and admins are sent to their own start page ('visitor.pages').
+// LOGGED-IN VISITORS: the trip planner. Fits places into the time and budget a
+// visitor has, places that fit their preferences first. Guests are sent to log in
+// and come back here after; owners and admins go to their own start page.
 Route::get('/plan', [PlannerController::class, 'show'])
-    ->middleware('visitor.pages')
-    ->name('planner');
-
-// "Log in to save this plan": guests log in, then land back on the same plan
-Route::get('/plan/log-in-to-save', [TripPlanController::class, 'loginToSave'])
     ->middleware(['auth', 'visitor.pages'])
-    ->name('planner.login');
+    ->name('planner');
 
 // LOGGED-IN ONLY: one destination's page. Guests can only see the home page;
 // clicking a place sends them to log in ('auth' middleware), and after logging in
