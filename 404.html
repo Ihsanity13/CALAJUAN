@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Calajuan has moved</title>
+    <meta name="robots" content="noindex">
+    <link rel="canonical" href="https://calajuan.onrender.com/">
+    <script>
+        // Send every old address to the same page on the live site:
+        //   /CALAJUAN/places/          -> https://calajuan.onrender.com/places
+        //   /CALAJUAN/destinations/4/  -> https://calajuan.onrender.com/destinations/4
+        (function () {
+            var path = location.pathname.replace(/^\/CALAJUAN/i, '').replace(/index\.html$/, '').replace(/\/+$/, '');
+            location.replace('https://calajuan.onrender.com' + (path || '/') + location.search + location.hash);
+        })();
+    </script>
+    <noscript><meta http-equiv="refresh" content="0; url=https://calajuan.onrender.com/"></noscript>
+    <style>
+        body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #141a12;
+               color: #e9e6d8; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; text-align: center; }
+        main { padding: 24px; max-width: 30rem; }
+        h1 { font-family: Georgia, serif; font-weight: 400; color: #a8cf7a; margin: 0 0 8px; }
+        a { color: #f1cf6a; font-weight: 600; }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>Calajuan has moved</h1>
+        <p>The live site, with accounts, saving and the trip planner, is at
+            <a href="https://calajuan.onrender.com/">calajuan.onrender.com</a>.</p>
+        <p>Taking you there now. It can take up to a minute to wake up.</p>
+    </main>
+</body>
+</html>
