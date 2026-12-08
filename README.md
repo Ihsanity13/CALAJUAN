@@ -19,6 +19,7 @@ approves what goes live.
 | [docs/erd.md](docs/erd.md) | The database diagram, keys, constraints and indexes |
 | [docs/supabase.md](docs/supabase.md) | Production on Supabase, row level security, storage buckets |
 | [docs/api.md](docs/api.md) | The REST API used by the phone app |
+| [docs/backups.md](docs/backups.md) | Backing up the live database, the weekly check, restoring |
 | [docs/email.md](docs/email.md) | The two account emails (reset password, confirm email) and Brevo |
 
 ---
@@ -161,11 +162,18 @@ Locally, `php artisan serve --env=production` runs the app against Supabase.
 | Back up the local database | `database/scripts/backup.bat` (`pg_dump`, custom format, timestamped file in `database/scripts/backups/`) |
 | Restore a backup to check it | `database/scripts/restore.bat` (restores into `calajuan_restore_test`) |
 | Copy everything to production | `php artisan calajuan:copy-to-supabase` |
+| Back up the live database and prove it restores | `php artisan calajuan:backup-production` |
+| Weekly live backup (encrypted, kept 90 days) | GitHub Action *Back up the live database* |
 
 `calajuan:copy-to-supabase` backs up the local database, restores it into Supabase in
 one transaction (all or nothing), runs new migrations, uploads the photos and permits,
 and **compares the row counts of both databases** to prove the restore. Add
 `--replace` to clear Supabase and copy again.
+
+`calajuan:backup-production` backs up **Supabase**, restores the file into a throwaway
+local database, compares the row count of **every table**, and deletes the copy.
+A GitHub Action does the same every Monday and keeps the backup encrypted
+(see [docs/backups.md](docs/backups.md), including how to restore one).
 
 ---
 
