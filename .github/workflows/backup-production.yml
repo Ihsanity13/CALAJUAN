@@ -1,0 +1,121 @@
+# WEEKLY BACKUP OF THE LIVE DATABASE, WITH A RESTORE CHECK
+#
+# Every Monday at 2:00 AM (Philippine time), and whenever you press "Run workflow":
+#   1. Backs up the Supabase database (pg_dump, custom format)
+#   2. Restores it into a fresh PostgreSQL 17 started just for this run
+#   3. Compares the row count of every table: the run fails if any differ
+#   4. Encrypts the backup (AES-256) and keeps it 90 days, under the run's "Artifacts"
+#
+# The repository is public, so the backup is only ever stored encrypted: without the
+# passphrase it can't be read. Supabase is only read.
+#
+# Needs these repository secrets (Settings > Secrets and variables > Actions):
+#   PROD_DB_HOST, PROD_DB_USER, PROD_DB_PASSWORD   the same as in .env.production
+#   BACKUP_PASSPHRASE                              a long passphrase you keep safe
+# How to restore a backup: docs/backups.md
+
+name: Back up the live database
+
+on:
+  schedule:
+    - cron: '0 18 * * 0'   # Sunday 18:00 UTC = Monday 2:00 AM in the Philippines
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    # The throwaway database the backup is restored into
+    services:
+      check:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: check
+          POSTGRES_DB: restore_check
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+
+    env:
+      LIVE_HOST: ${{ secrets.PROD_DB_HOST }}
+      LIVE_USER: ${{ secrets.PROD_DB_USER }}
+      LIVE_PASSWORD: ${{ secrets.PROD_DB_PASSWORD }}
+      CHECK: postgresql://postgres:check@localhost:5432/restore_check
+
+    steps:
+      - name: Check the secrets are set
+        env:
+          PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          for name in LIVE_HOST LIVE_USER LIVE_PASSWORD PASSPHRASE; do
+            if [ -z "${!name}" ]; then echo "::error::A secret is missing ($name). See the top of this file."; exit 1; fi
+          done
+
+      - name: Install the PostgreSQL 17 tools
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client-17
+          echo "/usr/lib/postgresql/17/bin" >> "$GITHUB_PATH"
+
+      - name: 1. Back up the live database
+        run: |
+          STAMP=$(date -u +%Y%m%d_%H%M%S)
+          echo "BACKUP=production_$STAMP.backup" >> "$GITHUB_ENV"
+          # Supabase's pooler sometimes drops a connection: up to 3 tries
+          for try in 1 2 3; do
+            PGPASSWORD="$LIVE_PASSWORD" PGSSLMODE=require pg_dump -h "$LIVE_HOST" -p 5432 -U "$LIVE_USER" -d postgres \
+              --schema=public --no-owner --no-privileges -F c -f "production_$STAMP.backup" && break
+            [ "$try" = 3 ] && exit 1
+            echo "The connection dropped; trying again..."; sleep 10
+          done
+          ls -lh "production_$STAMP.backup"
+
+      - name: 2. Restore it into the throwaway database
+        run: |
+          # Left out: the "public" schema (it exists already), the row level security
+          # policies (they name Supabase's own roles), and Supabase's own column setting
+          pg_restore -l "$BACKUP" | grep -v -E 'SCHEMA - public|COMMENT - SCHEMA public| POLICY ' > restore.list
+          pg_restore --no-owner --no-privileges -L restore.list -f restore.sql "$BACKUP"
+          sed -i -E '/ALTER COLUMN .+ SET \(pg_attver=/d' restore.sql
+          psql "$CHECK" -q -v ON_ERROR_STOP=1 --single-transaction -f restore.sql
+          echo "Policies in the backup: $(pg_restore -l "$BACKUP" | grep -c ' POLICY ')"
+
+      - name: 3. Compare the row counts
+        run: |
+          live() { PGPASSWORD="$LIVE_PASSWORD" PGSSLMODE=require psql -h "$LIVE_HOST" -p 5432 -U "$LIVE_USER" -d postgres -tAc "$1"; }
+          same=true
+          echo "| Table | Live | Restored |" >> "$GITHUB_STEP_SUMMARY"
+          echo "|---|---|---|" >> "$GITHUB_STEP_SUMMARY"
+          for t in $(psql "$CHECK" -tAc "select tablename from pg_tables where schemaname = 'public' order by 1"); do
+            a=$(live "select count(*) from public.\"$t\"")
+            b=$(psql "$CHECK" -tAc "select count(*) from public.\"$t\"")
+            mark=""; [ "$a" = "$b" ] || { mark=" ⚠️"; same=false; }
+            echo "| $t | $a | $b$mark |" >> "$GITHUB_STEP_SUMMARY"
+          done
+          if $same; then
+            echo "Every count matches: the backup restores." | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::error::Some counts differ (see the summary). If the site was busy, run it again."; exit 1
+          fi
+
+      - name: 4. Encrypt the backup
+        env:
+          PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          gpg --batch --yes --pinentry-mode loopback --passphrase "$PASSPHRASE" \
+            --symmetric --cipher-algo AES256 -o "$BACKUP.gpg" "$BACKUP"
+          rm "$BACKUP" restore.sql restore.list
+
+      - name: Keep it for 90 days
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.BACKUP }}.gpg
+          path: ${{ env.BACKUP }}.gpg
+          retention-days: 90
+          if-no-files-found: error
