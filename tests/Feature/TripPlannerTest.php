@@ -285,9 +285,12 @@ class TripPlannerTest extends TestCase
 
     // ---- The page ----
 
-    public function test_anyone_can_open_the_planner(): void
+    public function test_visitors_open_the_planner_and_guests_log_in_first(): void
     {
-        $this->get(route('planner'))
+        $this->get(route('planner'))->assertRedirect(route('login'));
+
+        $this->actingAs(User::factory()->create())
+            ->get(route('planner'))
             ->assertOk()
             ->assertSee('Plan your outing')
             ->assertSee('Your plan shows up here');
@@ -295,6 +298,7 @@ class TripPlannerTest extends TestCase
 
     public function test_the_page_shows_the_plan_with_times_and_costs(): void
     {
+        $this->actingAs(User::factory()->create());
         $grill = $this->place('Lakeside Grill', 'Restaurant', 0, ['spend_min' => 150, 'spend_max' => 300, 'visit_minutes' => 60], ['09:00', '21:00']);
 
         $this->get(route('planner', [
@@ -311,6 +315,7 @@ class TripPlannerTest extends TestCase
 
     public function test_mistakes_show_on_the_page_without_a_redirect(): void
     {
+        $this->actingAs(User::factory()->create());
         $this->get(route('planner', ['mode' => 'build', 'date' => '2020-01-01', 'time' => '10:00', 'length' => 120, 'people' => 0, 'transport' => 'tricycle']))
             ->assertOk()
             ->assertSee('Pick today or a later day.')
@@ -320,6 +325,7 @@ class TripPlannerTest extends TestCase
 
     public function test_places_waiting_for_approval_cant_be_planned(): void
     {
+        $this->actingAs(User::factory()->create());
         $pending = $this->place('Secret Spot', 'Tourist Spot', 0, ['status' => Destination::STATUS_PENDING]);
 
         $this->get(route('planner', ['mode' => 'pick', 'date' => self::SATURDAY, 'time' => '10:00', 'length' => 120, 'people' => 1, 'transport' => 'car', 'places' => [$pending->id]]))

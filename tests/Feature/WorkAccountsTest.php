@@ -23,13 +23,15 @@ class WorkAccountsTest extends TestCase
         $this->actingAs(User::factory()->verifiedOwner()->create());
         $this->get(route('places.index'))->assertRedirect(route('owner.places.index'));
         $this->get(route('planner'))->assertRedirect(route('owner.places.index'));
-        $this->get(route('planner.login'))->assertRedirect(route('owner.places.index'));
     }
 
-    public function test_visitors_and_guests_still_use_them(): void
+    public function test_guests_get_explore_and_visitors_also_the_planner(): void
     {
-        $this->get(route('places.index'))->assertOk();
-        $this->get(route('planner'))->assertOk();
+        $this->get(route('places.index'))
+            ->assertOk()
+            ->assertDontSee('Plan a trip')
+            ->assertSee('href="' . route('login') . '"', false);
+        $this->get(route('planner'))->assertRedirect(route('login'));
 
         $this->actingAs(User::factory()->create());
         $this->get(route('places.index'))->assertOk()->assertSee('Plan a trip');

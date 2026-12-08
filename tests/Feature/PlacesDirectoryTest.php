@@ -138,9 +138,10 @@ class PlacesDirectoryTest extends TestCase
         $cafe = Category::factory()->create();
         $food = Interest::factory()->create();
 
+        // Town Café gets a fixed address: a random one could say "Lake Street" and match the search
         Destination::factory()->for($cafe, 'category')->create(['name' => 'Lake Café', 'price_level' => 1])->interests()->attach($food);
         Destination::factory()->for($cafe, 'category')->create(['name' => 'Lake Bistro', 'price_level' => 3])->interests()->attach($food);
-        Destination::factory()->for($cafe, 'category')->create(['name' => 'Town Café', 'price_level' => 1])->interests()->attach($food);
+        Destination::factory()->for($cafe, 'category')->create(['name' => 'Town Café', 'price_level' => 1, 'address' => 'Poblacion', 'description' => 'Near the plaza.'])->interests()->attach($food);
         Destination::factory()->create(['name' => 'Lake Park', 'price_level' => 0])->interests()->attach($food);
 
         $this->assertEquals(

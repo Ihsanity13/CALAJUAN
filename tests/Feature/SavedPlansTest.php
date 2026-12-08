@@ -77,28 +77,22 @@ class SavedPlansTest extends TestCase
         $this->assertSame('Sat 12 Dec · 2 stops', $this->savedPlan()->title());
     }
 
-    public function test_the_planner_offers_saving_to_visitors_and_log_in_to_guests(): void
+    public function test_the_planner_offers_saving_to_visitors(): void
     {
         $query = ['mode' => 'pick', 'date' => '2026-12-12', 'time' => '10:00', 'length' => 120, 'people' => 1, 'transport' => 'car', 'places' => [$this->grill->id]];
 
-        $this->get(route('planner', $query))
-            ->assertSee('Log in to save this plan')
-            ->assertDontSee('Save plan</button>', false);
+        // Guests log in first, then land back on the same plan (Laravel's "intended" page)
+        $this->get(route('planner', $query))->assertRedirect(route('login'));
 
-        // After logging in they land back on the same plan
         $this->actingAs($this->visitor)
-            ->get(route('planner.login', $query))
-            ->assertRedirect(route('planner', $query) . '#plan');
-
-        $this->get(route('planner', $query))
+            ->get(route('planner', $query))
             ->assertSee('Save plan')
             ->assertSee('name="places[]" value="' . $this->grill->id . '"', false);
 
         // Owners and admins plan, but don't save
         $this->actingAs(User::factory()->owner()->create())
             ->get(route('planner', $query))
-            ->assertDontSee('Save plan')
-            ->assertDontSee('Log in to save this plan');
+            ->assertDontSee('Save plan');
     }
 
     public function test_opening_a_saved_plan_plans_it_again_in_the_same_order(): void

@@ -520,12 +520,6 @@
                             </form>
                         @endif
                     </div>
-                @elseif (! auth()->check())
-                    <div class="plan-save">
-                        <a class="btn btn-gold" href="{{ route('planner.login', request()->query()) }}">
-                            <x-icon name="heart" size="18" /> Log in to save this plan
-                        </a>
-                    </div>
                 @endif
 
                 <div class="plan-actions">
