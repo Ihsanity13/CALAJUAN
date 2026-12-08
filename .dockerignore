@@ -1,0 +1,23 @@
+# Kept out of the server image (Render builds it from GitHub)
+.git
+.env
+.env.*
+!.env.example
+mobile
+node_modules
+vendor
+tests
+docs
+database/scripts/backups
+database/database.sqlite
+storage/logs/*
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/views/*
+storage/app/public/*
+storage/app/private/*
+public/storage
+.vscode
+.idea
+.claude
+bootstrap/cache/*.php

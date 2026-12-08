@@ -36,7 +36,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // and route() build https:// links behind the tunnel (no mixed content).
         // Opening http://127.0.0.1:8000 directly sends no such header, so it stays http.
         // Only localhost is trusted, so outside visitors can't fake the header.
-        $middleware->trustProxies(at: ['127.0.0.1', '::1']);
+        // On Render, visitors arrive through Render's own load balancer, whose address
+        // changes: there TRUSTED_PROXIES=* (only Render can reach the app directly).
+        $middleware->trustProxies(at: env('TRUSTED_PROXIES') === '*' ? '*' : ['127.0.0.1', '::1']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
