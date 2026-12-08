@@ -41,7 +41,8 @@ class EmailVerificationController extends Controller
 
         // The hash is of the email the link was sent to: after changing email again,
         // an older link no longer counts.
-        abort_unless($user && hash_equals(sha1($user->getEmailForVerification()), $hash), 403);
+        abort_unless($user && hash_equals(sha1($user->getEmailForVerification()), $hash), 403,
+            'This link was for a different email. Use the link in the newest email we sent.');
 
         if (! $user->hasVerifiedEmail()) {
             $user->markEmailAsVerified();

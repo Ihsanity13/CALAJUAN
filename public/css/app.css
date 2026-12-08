@@ -1976,6 +1976,70 @@ input[type=checkbox] {
 }
 
 
+/* ---- Error pages (resources/views/errors) ----
+   The big number is decoration in the brand's serif; the heading says what happened. */
+/* The card fills the screen's height: the message sits in its middle */
+.site-main:has(> .error-page) {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.error-page {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-block: var(--space-4);
+    text-align: center;
+}
+
+.error-code {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(4.5rem, 18vw, 6.5rem);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    background: var(--grad-fruit);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.error-page h1 {
+    margin: var(--space-4) 0 var(--space-2);
+    font-size: var(--text-2xl);
+}
+
+.error-message {
+    max-width: 38ch;
+    margin: 0;
+    color: var(--muted);
+}
+
+.error-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-3);
+    margin-top: var(--space-6);
+}
+
+/* Server errors: no header or footer, so the card sits in the middle of the screen */
+.error-plain {
+    display: grid;
+    place-items: center;
+    min-height: 100vh;
+    min-height: 100dvh;
+}
+
+.error-plain .site-main {
+    width: 100%;
+}
+
+.error-plain .brand-logo {
+    margin-bottom: var(--space-5);
+}
+
 /* ---- "Are you sure?" dialog (layouts/app, opened by js/forms.js) ----
    A card in the middle with the page dimmed behind; a sheet from the bottom on phones. */
 .confirm-dialog {

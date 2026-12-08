@@ -262,3 +262,7 @@ Route::middleware(['auth', 'role:user'])->group(function () {
     });
     Route::delete('/destinations/{destination}/review', [ReviewController::class, 'destroy'])->name('reviews.destroy');
 });
+
+// ANY OTHER ADDRESS: "We can't find that page". Going through here (instead of
+// Laravel's built-in 404) keeps the visitor's login, so the header stays theirs.
+Route::fallback(fn () => abort(404));
