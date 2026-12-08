@@ -36,6 +36,7 @@ class User {
     this.createdAt,
     this.hasPreferences,
     this.verificationStatus,
+    this.emailVerified = true,
   });
 
   final int id;
@@ -46,6 +47,8 @@ class User {
   final DateTime? createdAt;
   final bool? hasPreferences;
   final String? verificationStatus; // owners: draft / pending / approved / rejected
+  // false = they haven't opened the "Confirm your email" link yet (saving and reviews wait)
+  final bool emailVerified;
 
   bool get isVisitor => role == 'user';
   bool get isOwner => role == 'owner';
@@ -63,6 +66,7 @@ class User {
     createdAt: _date(j['created_at']),
     hasPreferences: j['has_preferences'] as bool?,
     verificationStatus: j['verification_status'] as String?,
+    emailVerified: j['email_verified'] as bool? ?? true,
   );
 }
 

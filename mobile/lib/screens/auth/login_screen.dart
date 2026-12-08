@@ -5,6 +5,7 @@ import '../../api/api_client.dart';
 import '../../state/app_state.dart';
 import '../../theme.dart';
 import '../../widgets/common.dart';
+import 'forgot_password_screen.dart';
 import 'register_screen.dart';
 import '../../widgets/pineapple_switch.dart';
 
@@ -100,7 +101,18 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
                             validator: (v) => (v == null || v.isEmpty) ? 'Enter your password.' : null,
                           ),
-                          const SizedBox(height: Space.s5),
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: TextButton(
+                              onPressed: _busy
+                                  ? null
+                                  : () => Navigator.of(context).push(
+                                      MaterialPageRoute(builder: (_) => ForgotPasswordScreen(email: _email.text.trim())),
+                                    ),
+                              child: const Text('Forgot password?'),
+                            ),
+                          ),
+                          const SizedBox(height: Space.s2),
                           FilledButton(
                             onPressed: _busy ? null : _submit,
                             child: _busy

@@ -7,6 +7,7 @@ import '../../services/location.dart';
 import '../../state/app_state.dart';
 import '../../theme.dart';
 import '../../widgets/common.dart';
+import '../../widgets/confirm_email_notice.dart';
 import '../../widgets/place_bits.dart';
 import '../../widgets/weather_card.dart';
 import '../place/place_screen.dart';
@@ -50,7 +51,16 @@ class _HomeScreenState extends State<HomeScreen> {
     _loadFeatured();
   }
 
-  Future<void> _refresh() => Future.wait([_loadRecommendations(), _loadFeatured()]);
+  // Pulling down also checks the account again (e.g. the email was just confirmed)
+  Future<void> _refresh() => Future.wait([_loadRecommendations(), _loadFeatured(), _refreshUser()]);
+
+  Future<void> _refreshUser() async {
+    try {
+      await context.read<AppState>().refreshUser();
+    } on ApiException {
+      // Offline: keep what we have
+    }
+  }
 
   Future<void> _loadFeatured() async {
     try {
@@ -125,6 +135,7 @@ class _HomeScreenState extends State<HomeScreen> {
             const SizedBox(height: Space.s1),
             Text('Places to visit in Calauan, Laguna.', style: theme.textTheme.bodyLarge?.copyWith(color: Palette.muted)),
             const SizedBox(height: Space.s5),
+            const ConfirmEmailNotice(),
             const WeatherCard(forecast: true),
             const SizedBox(height: Space.s6),
             ..._recommendations(theme),
