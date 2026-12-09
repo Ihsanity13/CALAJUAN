@@ -54,6 +54,10 @@ return [
 
     'url' => env('APP_URL', 'http://localhost'),
 
+    // The demo accounts' password when seeding outside this computer (staging).
+    // See database/seeders/DatabaseSeeder.php.
+    'seed_password' => env('SEED_PASSWORD'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone

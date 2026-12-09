@@ -1,4 +1,5 @@
-# RENDER BLUEPRINT: one free web service that runs the Dockerfile.
+# RENDER BLUEPRINT: two free web services that run the Dockerfile: the live site
+# (calajuan, from main) and staging (calajuan-staging, from the staging branch).
 # In Render: New > Blueprint > pick this repo. Render asks for the values marked
 # "sync: false" (copy them from your .env.production); the rest are set here.
 # Every push to main redeploys the site.
@@ -83,5 +84,88 @@ services:
         value: calajuan-documents
 
       # Road routes in the planner and directions
+      - key: TOMTOM_API_KEY
+        sync: false
+
+  # STAGING: the same app from the "staging" branch, on its own Supabase project, to try
+  # changes before they reach the live site (docs/environments.md). Sample data only:
+  # an empty database seeds itself (SEED_IF_EMPTY), and emails go to the log, not out.
+  - type: web
+    name: calajuan-staging
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: staging
+    healthCheckPath: /up
+    autoDeploy: true
+    envVars:
+      - key: APP_NAME
+        value: Calajuan
+      - key: APP_ENV
+        value: staging
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_KEY
+        sync: false
+      - key: APP_URL
+        sync: false
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: LOG_LEVEL
+        value: info
+      - key: TRUSTED_PROXIES
+        value: "*"
+
+      # The staging Supabase project (NOT the live one)
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DB_HOST
+        sync: false
+      - key: DB_PORT
+        value: "5432"
+      - key: DB_DATABASE
+        value: postgres
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: DB_SSLMODE
+        value: require
+
+      # A new, empty database gets the sample places and demo accounts
+      - key: SEED_IF_EMPTY
+        value: "true"
+      - key: SEED_PASSWORD
+        sync: false
+
+      - key: SESSION_DRIVER
+        value: database
+      - key: SESSION_SECURE_COOKIE
+        value: "true"
+      - key: CACHE_STORE
+        value: database
+      - key: QUEUE_CONNECTION
+        value: sync
+      # Emails are written to the log (Render > Logs), never sent to real people
+      - key: MAIL_MAILER
+        value: log
+
+      - key: MEDIA_DISK
+        value: supabase_photos
+      - key: DOCUMENTS_DISK
+        value: supabase_documents
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_S3_REGION
+        value: ap-southeast-1
+      - key: SUPABASE_S3_KEY
+        sync: false
+      - key: SUPABASE_S3_SECRET
+        sync: false
+      - key: SUPABASE_PHOTOS_BUCKET
+        value: calajuan-photos
+      - key: SUPABASE_DOCUMENTS_BUCKET
+        value: calajuan-documents
+
       - key: TOMTOM_API_KEY
         sync: false

@@ -15,6 +15,15 @@ php artisan view:cache
 # The same migrations as on this computer; only new ones run
 php artisan migrate --force
 
+# STAGING ONLY (SEED_IF_EMPTY=true): a brand-new database gets the sample places and
+# the demo accounts (password: SEED_PASSWORD). Production never seeds itself.
+if [ "$SEED_IF_EMPTY" = "true" ]; then
+    USERS=$(php artisan tinker --execute 'echo App\Models\User::count();' 2>/dev/null | tail -n 1)
+    if [ "$USERS" = "0" ]; then
+        php artisan db:seed --force
+    fi
+fi
+
 # The caches above were written by root; Apache runs as www-data
 chown -R www-data:www-data storage bootstrap/cache
 

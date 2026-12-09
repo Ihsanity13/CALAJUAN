@@ -21,14 +21,24 @@ class DatabaseSeeder extends Seeder
             DestinationSeeder::class,
         ]);
 
+        // THE DEMO ACCOUNTS' PASSWORD. On this computer it's simply "password".
+        // Anywhere else (staging, production) SEED_PASSWORD must be set, so a site on the
+        // internet never has an admin with a password everyone can read in this file.
+        $password = config('app.seed_password') ?: (app()->environment('local', 'testing') ? 'password' : null);
+        if (! $password) {
+            throw new \RuntimeException('Set SEED_PASSWORD before seeding outside this computer.');
+        }
+
         // forceCreate skips the $fillable protection. We need it here because
         // 'role' is not fillable, so create() would ignore it.
         // The password is written as plain text, but the 'hashed' cast in the
         // User model encrypts it automatically before saving.
+        // email_verified_at: the demo accounts count as confirmed, so they can save and review.
         User::forceCreate([
             'name' => 'Admin',
             'email' => 'admin@calajuan.test',
-            'password' => 'password',
+            'password' => $password,
+            'email_verified_at' => now(),
             'role' => 'admin',
         ]);
 
@@ -36,7 +46,8 @@ class DatabaseSeeder extends Seeder
         $owner = User::forceCreate([
             'name' => 'Test Owner',
             'email' => 'owner@calajuan.test',
-            'password' => 'password',
+            'password' => $password,
+            'email_verified_at' => now(),
             'role' => 'owner',
         ]);
 
@@ -54,7 +65,8 @@ class DatabaseSeeder extends Seeder
         User::forceCreate([
             'name' => 'Test User',
             'email' => 'user@calajuan.test',
-            'password' => 'password',
+            'password' => $password,
+            'email_verified_at' => now(),
             'role' => 'user',
         ]);
     }

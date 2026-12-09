@@ -1976,6 +1976,21 @@ input[type=checkbox] {
 }
 
 
+/* ---- Staging: the bar at the very top of every page (layouts/app) ---- */
+.env-bar {
+    padding: var(--space-2) var(--gutter);
+    background: repeating-linear-gradient(-45deg, #e9cb68 0 14px, #e3bd4f 14px 28px);
+    color: #2a2410;
+    font-size: var(--text-sm);
+    text-align: center;
+}
+
+.env-bar a {
+    margin-left: var(--space-2);
+    color: inherit;
+    font-weight: 700;
+}
+
 /* ---- Error pages (resources/views/errors) ----
    The big number is decoration in the brand's serif; the heading says what happened. */
 /* The card fills the screen's height: the message sits in its middle */
