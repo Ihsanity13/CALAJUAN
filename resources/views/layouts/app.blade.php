@@ -35,6 +35,11 @@
 
     {{-- Pages can add their own CSS here with @push('styles') (e.g. the map on the destination form) --}}
     @stack('styles')
+
+    {{-- STAGING: kept out of search results (the live site is the one to find) --}}
+    @if (app()->environment('staging'))
+        <meta name="robots" content="noindex, nofollow">
+    @endif
 </head>
 
 {{-- $isAdmin / $isOwner / $isUser are worked out once here and reused by both navs below --}}
@@ -49,6 +54,14 @@
 <body>
     {{-- Lets keyboard users jump past the header straight to the page content --}}
     <a class="skip-link" href="#main">Skip to content</a>
+
+    {{-- STAGING: a bar on every page, so nobody mistakes it for the live site --}}
+    @if (app()->environment('staging'))
+        <div class="env-bar" role="note">
+            <strong>Staging</strong> · test copy with sample data, not the live site.
+            <a href="https://calajuan.onrender.com">Go to the live site</a>
+        </div>
+    @endif
 
     <header class="site-header on-dark">
         <div class="container header-inner">

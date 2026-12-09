@@ -16,9 +16,11 @@ approves what goes live.
 
 | Document | What's in it |
 |---|---|
+| [docs/rubric-evidence.md](docs/rubric-evidence.md) | Each rubric criterion, where it is, and how to show it |
 | [docs/erd.md](docs/erd.md) | The database diagram, keys, constraints and indexes |
 | [docs/supabase.md](docs/supabase.md) | Production on Supabase, row level security, storage buckets |
 | [docs/api.md](docs/api.md) | The REST API used by the phone app |
+| [docs/environments.md](docs/environments.md) | Development, staging and production, and moving a change through them |
 | [docs/backups.md](docs/backups.md) | Backing up the live database, the weekly check, restoring |
 | [docs/email.md](docs/email.md) | The two account emails (reset password, confirm email) and Brevo |
 
@@ -140,7 +142,11 @@ same models and services, with Sanctum tokens.
 
 ---
 
-## Development and production
+## Development, staging and production
+
+Three environments: this computer (development), **staging** (the `staging` branch, its own
+Supabase project, sample data) and the live site (production, from `main`). How a change
+moves through them: [docs/environments.md](docs/environments.md).
 
 | | Development | Production |
 |---|---|---|
