@@ -1,0 +1,38 @@
+# KEEP THE LIVE SITE AWAKE (6 AM to 11 PM, Philippine time)
+#
+# Render's free plan stops the site after 15 minutes without visitors, and the next
+# visitor waits about a minute while it starts again. This opens the home page every
+# 10 minutes during the day, so visitors (and the panel) never meet that wait.
+# The home page also reads the database, so Supabase doesn't pause for inactivity.
+#
+# Why not all night: the free plan has 750 running hours a month shared by the live
+# site and staging. Awake 17 hours a day uses about 530, leaving the rest for staging.
+#
+# GitHub may start a scheduled run a few minutes late; that's fine here.
+
+name: Keep the live site awake
+
+on:
+  schedule:
+    # Every 10 minutes from 22:00 to 14:59 UTC = 6:00 AM to 10:59 PM in the Philippines
+    - cron: '*/10 22-23,0-14 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Open the home page
+        run: |
+          # Up to 3 tries: a sleeping site can take a minute to answer
+          for try in 1 2 3; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 120 https://calajuan.onrender.com/) || code=000
+            echo "Try $try: HTTP $code"
+            [ "$code" = 200 ] && exit 0
+            sleep 15
+          done
+          echo "::warning::The live site didn't answer with 200."
+          exit 1
