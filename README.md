@@ -16,6 +16,7 @@ approves what goes live.
 
 | Document | What's in it |
 |---|---|
+| [docs/rubric-evidence.md](docs/rubric-evidence.md) | Each rubric criterion, where it is, and how to show it |
 | [docs/erd.md](docs/erd.md) | The database diagram, keys, constraints and indexes |
 | [docs/supabase.md](docs/supabase.md) | Production on Supabase, row level security, storage buckets |
 | [docs/api.md](docs/api.md) | The REST API used by the phone app |
