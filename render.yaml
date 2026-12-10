@@ -27,8 +27,9 @@ services:
         value: stderr
       - key: LOG_LEVEL
         value: warning
+      # Visitors arrive through Cloudflare and Render's load balancer (app/Support/TrustedProxies.php)
       - key: TRUSTED_PROXIES
-        value: "*"
+        value: render
 
       # Supabase database (session pooler)
       - key: DB_CONNECTION
@@ -113,8 +114,9 @@ services:
         value: stderr
       - key: LOG_LEVEL
         value: info
+      # Visitors arrive through Cloudflare and Render's load balancer (app/Support/TrustedProxies.php)
       - key: TRUSTED_PROXIES
-        value: "*"
+        value: render
 
       # The staging Supabase project (NOT the live one)
       - key: DB_CONNECTION
