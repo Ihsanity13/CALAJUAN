@@ -26,7 +26,7 @@ Route::prefix('v1')->name('api.')->middleware('throttle:120,1')->group(function 
     // ---- PUBLIC ----
 
     // Sign up / log in: 10 tries a minute, against password guessing
-    Route::middleware('throttle:10,1')->group(function () {
+    Route::middleware('throttle:auth-tries')->group(function () {
         Route::post('auth/register', [AuthController::class, 'register'])->name('register');
         Route::post('auth/login', [AuthController::class, 'login'])->name('login');
     });
@@ -65,7 +65,7 @@ Route::prefix('v1')->name('api.')->middleware('throttle:120,1')->group(function 
         Route::get('places/{destination}', [PlaceController::class, 'show'])->name('places.show');
         Route::get('places/{destination}/reviews', [PlaceController::class, 'reviews'])->name('places.reviews');
         Route::get('places/{destination}/route', [PlaceController::class, 'route'])
-            ->middleware('throttle:20,1')->name('places.route');
+            ->middleware('throttle:route-lookups')->name('places.route');
 
         // ---- VISITORS ----
         Route::middleware('role:user')->group(function () {
