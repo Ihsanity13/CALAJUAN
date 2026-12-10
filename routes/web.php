@@ -266,3 +266,17 @@ Route::middleware(['auth', 'role:user'])->group(function () {
 // ANY OTHER ADDRESS: "We can't find that page". Going through here (instead of
 // Laravel's built-in 404) keeps the visitor's login, so the header stays theirs.
 Route::fallback(fn () => abort(404));
+
+// TEMPORARY (staging only): which visitor address Laravel sees behind Render.
+// Shows only the caller's own address. Remove after the rate-limit fix.
+if (app()->environment('staging')) {
+    Route::get('/_debug/client-ip', fn (\Illuminate\Http\Request $r) => response()->json([
+        'ip' => $r->ip(),
+        'ips' => $r->ips(),
+        'remote_addr' => $r->server('REMOTE_ADDR'),
+        'x_forwarded_for' => $r->header('X-Forwarded-For'),
+        'true_client_ip' => $r->header('True-Client-IP'),
+        'cf_connecting_ip' => $r->header('CF-Connecting-IP'),
+        'x_real_ip' => $r->header('X-Real-IP'),
+    ]));
+}
