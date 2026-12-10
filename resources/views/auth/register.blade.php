@@ -73,6 +73,10 @@
         </fieldset>
 
         <button type="submit" class="btn btn-gold btn-block auth-submit">Create account</button>
+        <p class="auth-consent">
+            By creating an account, you agree to how we use your information in our
+            <a href="{{ route('privacy') }}">privacy notice</a>.
+        </p>
     </form>
 
     <p class="auth-foot">Already have an account? <a href="{{ route('login') }}">Log in</a></p>

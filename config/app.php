@@ -58,6 +58,10 @@ return [
     // See database/seeders/DatabaseSeeder.php.
     'seed_password' => env('SEED_PASSWORD'),
 
+    // The email address on the privacy notice (/privacy) for questions and requests
+    // about personal information. Defaults to the address our emails come from.
+    'privacy_contact' => env('PRIVACY_CONTACT') ?: env('MAIL_FROM_ADDRESS'),
+
     /*
     |--------------------------------------------------------------------------
     | Application Timezone

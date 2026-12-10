@@ -196,7 +196,10 @@
             <a class="brand brand-sm" href="{{ route('home') }}">
                 <img class="brand-logo" src="{{ asset('images/logo.png') }}" alt="Calajuan" width="360" height="159" loading="lazy">
             </a>
-            <p>A tourism guide for Calauan, Laguna.</p>
+            <div class="footer-text">
+                <p>A tourism guide for Calauan, Laguna.</p>
+                <a class="footer-link" href="{{ route('privacy') }}">Privacy notice</a>
+            </div>
         </div>
     </footer>
 
