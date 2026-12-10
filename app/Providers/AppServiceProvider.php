@@ -57,6 +57,11 @@ class AppServiceProvider extends ServiceProvider
         // "Send the link again" (6 a minute per account). Named, so their counts aren't
         // shared with the API's general limit (two unnamed throttles share one counter).
         RateLimiter::for('reset-links', fn (Request $request) => Limit::perMinute(5)->by($request->ip()));
+
+        // The app's log-in and sign-up (10 tries a minute from one network, against password
+        // guessing) and directions (20 a minute per account; TomTom has a monthly limit).
+        RateLimiter::for('auth-tries', fn (Request $request) => Limit::perMinute(10)->by($request->ip()));
+        RateLimiter::for('route-lookups', fn (Request $request) => Limit::perMinute(20)->by($request->user()?->id ?: $request->ip()));
         RateLimiter::for('verification-links', fn (Request $request) => Limit::perMinute(6)->by($request->user()?->id ?: $request->ip()));
     }
 }
