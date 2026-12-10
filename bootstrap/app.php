@@ -3,6 +3,7 @@
 use App\Http\Middleware\EnsureOwnerIsVerified;
 use App\Http\Middleware\EnsureUserHasRole;
 use App\Http\Middleware\VisitorPagesOnly;
+use App\Support\TrustedProxies;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -36,9 +37,10 @@ return Application::configure(basePath: dirname(__DIR__))
         // and route() build https:// links behind the tunnel (no mixed content).
         // Opening http://127.0.0.1:8000 directly sends no such header, so it stays http.
         // Only localhost is trusted, so outside visitors can't fake the header.
-        // On Render, visitors arrive through Render's own load balancer, whose address
-        // changes: there TRUSTED_PROXIES=* (only Render can reach the app directly).
-        $middleware->trustProxies(at: env('TRUSTED_PROXIES') === '*' ? '*' : ['127.0.0.1', '::1']);
+        // On Render (TRUSTED_PROXIES=render) visitors pass through Cloudflare and Render's
+        // load balancer first: App\Support\TrustedProxies lists them, so $request->ip()
+        // is the visitor's real address and the log-in limits count per visitor.
+        $middleware->trustProxies(at: TrustedProxies::for(env('TRUSTED_PROXIES')));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
