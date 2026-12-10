@@ -759,6 +759,22 @@ main:focus {
     margin: 0;
 }
 
+.footer-text {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-1) var(--space-4);
+}
+
+.footer-link {
+    color: inherit;
+    text-decoration-color: currentColor;
+}
+
+.footer-link:hover {
+    color: #fff;
+}
+
 
 /* =====================================================================
    4. TAB BAR (phones only)
@@ -3877,6 +3893,14 @@ a.page-step:hover {
     font-weight: 600;
 }
 
+/* Sign-up: the line under the button that links the privacy notice */
+.auth-consent {
+    margin: var(--space-3) 0 0;
+    text-align: center;
+    font-size: var(--text-sm);
+    color: var(--muted);
+}
+
 /* Login: "Remember me" on the left, "Forgot password?" on the right */
 .auth-row {
     display: flex;
@@ -6807,4 +6831,113 @@ form:has(input[name=account_type][value=owner]:checked) .owner-fields {
     .trip-day-num {
         font-size: var(--text-lg);
     }
+}
+
+
+/* =====================================================================
+   PRIVACY NOTICE (/privacy, privacy.blade.php)
+   A long page of plain reading: comfortable line length, clear section
+   breaks, and a contents list to jump around.
+   ===================================================================== */
+.legal {
+    max-width: 65ch;
+    margin-inline: auto;
+}
+
+.legal-head h1 {
+    margin-bottom: var(--space-1);
+}
+
+.legal-lead {
+    font-size: var(--text-lg);
+    line-height: 1.55;
+}
+
+.legal-toc {
+    margin: var(--space-5) 0 var(--space-6);
+    padding: var(--space-4) var(--space-5);
+    background: var(--surface-alt);
+    border-radius: var(--radius-md);
+}
+
+.legal-toc ol {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+    gap: var(--space-1) var(--space-5);
+    margin: 0;
+    padding-left: 1.25rem;
+}
+
+.legal section {
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--line);
+    margin-top: var(--space-5);
+    /* the sticky header must not cover the heading after a contents link */
+    scroll-margin-top: 5rem;
+}
+
+.legal h2 {
+    font-size: var(--text-xl);
+    margin-bottom: var(--space-3);
+}
+
+.legal h3 {
+    margin: var(--space-4) 0 var(--space-1);
+    font-family: var(--font-body);
+    font-size: var(--text-base);
+    font-weight: 700;
+    color: var(--ink);
+}
+
+.legal ul {
+    margin: 0 0 var(--space-4);
+    padding-left: 1.25rem;
+}
+
+.legal li + li {
+    margin-top: var(--space-2);
+}
+
+.legal p,
+.legal li {
+    line-height: 1.6;
+}
+
+.table-scroll {
+    overflow-x: auto;
+    margin-bottom: var(--space-4);
+}
+
+.legal-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--text-sm);
+}
+
+.legal-table th,
+.legal-table td {
+    padding: var(--space-2) var(--space-3);
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    vertical-align: top;
+}
+
+.legal-table th {
+    color: var(--muted);
+    font-weight: 600;
+}
+
+.legal-table td:last-child {
+    white-space: nowrap;
+}
+
+@media (max-width: 480px) {
+    .legal-table td:last-child {
+        white-space: normal;
+    }
+}
+
+/* the grid sets the contents list's spacing; the list rule above would push items down */
+.legal-toc li + li {
+    margin-top: 0;
 }

@@ -34,6 +34,9 @@ use Illuminate\Support\Facades\Route;
 // route('home') instead of hard-coding the URL "/".
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
+// What we collect and why (Data Privacy Act, RA 10173). Linked from sign-up and the footer.
+Route::view('/privacy', 'privacy')->name('privacy');
+
 // PUBLIC: the directory of every approved place, with search and filters.
 // Anyone can browse it; opening one place still needs an account (below).
 // Owners and admins are sent to their own start page ('visitor.pages').
