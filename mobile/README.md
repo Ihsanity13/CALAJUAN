@@ -42,6 +42,11 @@ flutter run                          # the app uses http://10.0.2.2:8000/api/v1 
    flutter run --dart-define=API_BASE_URL=http://192.168.1.20:8000/api/v1
    ```
 
+### A copy to share (APK)
+
+To build one APK file that installs on any Android phone and uses the live site, see
+[docs/app-release.md](../docs/app-release.md).
+
 Photos: during development the server names itself `localhost` in photo links. The app
 swaps that for the API's address, so photos show on the phone too.
 
