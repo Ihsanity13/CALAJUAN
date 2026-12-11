@@ -58,7 +58,10 @@ Migration `2026_12_08_100000_lock_tables_with_row_level_security`:
 ## Storage policies
 
 - `calajuan-photos`: public bucket, 4 MB per file, JPEG/PNG/WebP only (the same limits
-  as the upload forms). Policy `"Public can view Calajuan photos"` allows reading.
+  as the upload forms). Being public, each photo opens from its public link with no
+  policy. No policies at all, so the anon key can't list the bucket's files (the old
+  `"Public can view Calajuan photos"` policy allowed listing; migration
+  `2026_12_12_000000_stop_listing_photo_bucket_files` removed it).
 - `calajuan-documents`: private bucket, 5 MB, JPEG/PNG/WebP/PDF. No policies, so only
   the app (with its S3 keys) can read a permit, and it shows it to admins only.
 - Neither bucket has insert, update or delete policies: only the app uploads or deletes.
