@@ -90,10 +90,12 @@ The seeders create sample places; register an account to use the visitor feature
 php artisan test
 ```
 
-The tests (PHPUnit, `tests/Feature`) run on a separate `calajuan_test` database and
-cover every main feature: create, read, update and delete for places, reviews, saved
-places and plans; validation and mass assignment; who may do what for each role; the
-trip planner; the API; and row level security.
+There are 301 tests in 32 files (PHPUnit), all passing. They run on a separate
+`calajuan_test` database. The feature tests (`tests/Feature`) cover every main feature:
+create, read, update and delete for places, reviews, saved places and plans; validation
+and mass assignment; who may do what for each role; the trip planner; the API; and row
+level security. The unit tests (`tests/Unit`) check small pieces on their own: price and
+time formatting, the planner's visit estimates, and the trusted proxy list.
 
 ---
 
@@ -197,7 +199,7 @@ database/seeders       starter categories, interests and places
 database/scripts       backup and restore
 resources/views        Blade pages and components
 public/css, public/js  the site's styles and scripts
-tests/Feature          PHPUnit tests
+tests/Feature, Unit    PHPUnit tests (feature and unit)
 mobile/                the Flutter app
 docs/                  ERD, Supabase, API, email
 Dockerfile, render.yaml how Render builds and runs the live site
