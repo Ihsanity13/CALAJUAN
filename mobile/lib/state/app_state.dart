@@ -18,6 +18,8 @@ class AppState extends ChangeNotifier {
 
   User? user;
   bool starting = true; // reading the saved token on launch
+  // Logged in, but the account couldn't be loaded (offline at launch): RootGate offers "Try again"
+  ApiException? startError;
 
   Options? options;
   List<PlaceType> categories = [];
@@ -58,6 +60,11 @@ class AppState extends ChangeNotifier {
   // ---- Start-up ----
 
   Future<void> start() async {
+    if (!starting || startError != null) {
+      starting = true;
+      startError = null;
+      notifyListeners();
+    }
     try {
       final token = await _storage.read(key: _tokenKey);
       if (token != null) {
@@ -65,11 +72,20 @@ class AppState extends ChangeNotifier {
         await refreshUser();
       }
     } on ApiException catch (e) {
-      // Offline: stay logged in on the saved token. Revoked: log out.
-      if (e.isUnauthorized) await _forget();
-    } catch (_) {
-      // Unreadable secure storage (rare, e.g. after restoring a backup): start fresh
-      await _forget();
+      // Offline: keep the saved token and offer to try again. Revoked: log out.
+      if (e.isUnauthorized) {
+        await _forget();
+      } else {
+        startError = e;
+      }
+    } catch (e, stack) {
+      // The account came in a shape we can't read: keep the login, offer to try again.
+      // Unreadable secure storage (rare, e.g. after restoring a backup): start fresh.
+      if (api.token != null) {
+        startError = ApiException.from(e, stack);
+      } else {
+        await _forget();
+      }
     }
     starting = false;
     notifyListeners();
@@ -85,7 +101,8 @@ class AppState extends ChangeNotifier {
       categories = (results[1]['data'] as List).map((e) => PlaceType.fromJson(Json.from(e))).toList();
       interests = (results[2]['data'] as List).map((e) => Interest.fromJson(Json.from(e))).toList();
       notifyListeners();
-    } on ApiException {
+    } catch (e, stack) {
+      ApiException.from(e, stack);
       // Screens that need them ask again (ensureCatalog)
     }
   }
@@ -146,7 +163,11 @@ class AppState extends ChangeNotifier {
 
   Future<void> _remember(Json body) async {
     api.token = body['token'] as String;
-    await _storage.write(key: _tokenKey, value: api.token);
+    try {
+      await _storage.write(key: _tokenKey, value: api.token);
+    } catch (_) {
+      // The phone refused to keep it: logged in until the app closes
+    }
     user = User.fromJson(Json.from(body['user']));
     notifyListeners();
   }
@@ -157,8 +178,13 @@ class AppState extends ChangeNotifier {
   Future<void> _forget() async {
     api.token = null;
     user = null;
+    startError = null;
     justRegistered = false;
-    await _storage.delete(key: _tokenKey);
+    try {
+      await _storage.delete(key: _tokenKey);
+    } catch (_) {
+      // Left behind: the server has already ended it, or refuses it at the next launch
+    }
     notifyListeners();
   }
 

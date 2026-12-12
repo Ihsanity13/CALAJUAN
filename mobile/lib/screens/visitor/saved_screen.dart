@@ -91,7 +91,8 @@ class SavedScreenState extends State<SavedScreen> {
       );
       if (!mounted || request != _request) return;
       setState(() => _page = SavedPage.fromJson(body));
-    } on ApiException catch (e) {
+    } catch (error, stack) {
+      final e = ApiException.from(error, stack);
       if (mounted && request == _request) setState(() => _error = e);
     } finally {
       if (mounted && request == _request) setState(() => _loading = false);
@@ -155,7 +156,8 @@ class SavedScreenState extends State<SavedScreen> {
                 : SnackBarAction(label: 'Undo', onPressed: () => _setVisited(saved, !visited)),
           ),
         );
-    } on ApiException catch (e) {
+    } catch (error, stack) {
+      final e = ApiException.from(error, stack);
       if (mounted) showMessage(context, e.message);
     }
   }
@@ -182,7 +184,8 @@ class SavedScreenState extends State<SavedScreen> {
       final body = await state.api.patch('/saved/${saved.place.id}', {'note': note.isEmpty ? null : note});
       state.savedChanged();
       if (mounted) showMessage(context, note.isEmpty ? 'Your note is deleted.' : body['message'] ?? 'Your note is saved.');
-    } on ApiException catch (e) {
+    } catch (error, stack) {
+      final e = ApiException.from(error, stack);
       if (mounted) showMessage(context, e.field('note') ?? e.message);
     }
   }
@@ -203,7 +206,8 @@ class SavedScreenState extends State<SavedScreen> {
       await state.api.delete('/places/${saved.place.id}/save');
       state.savedChanged();
       if (mounted) showMessage(context, 'Removed from your saved places.');
-    } on ApiException catch (e) {
+    } catch (error, stack) {
+      final e = ApiException.from(error, stack);
       if (mounted) showMessage(context, e.message);
     }
   }

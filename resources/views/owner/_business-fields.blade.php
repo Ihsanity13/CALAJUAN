@@ -15,7 +15,7 @@
 
 @include('owner._business-basics', ['verification' => $verification])
 
-<x-input name="business_address" label="Business address" maxlength="255"
+<x-input name="business_address" label="Business address" check="words" maxlength="255"
          :value="old('business_address', $verification?->business_address)" />
 
 @foreach ($selects as $select)
@@ -34,7 +34,7 @@
     </div>
 @endforeach
 
-<x-input name="registration_number" label="Registration or permit number" maxlength="50"
+<x-input name="registration_number" label="Registration or permit number" check="registration" maxlength="50"
          :value="old('registration_number', $verification?->registration_number)"
          hint="The number on the document you upload below." />
 
@@ -44,7 +44,7 @@
         Photo or scan of the permit / certificate
         @if ($verification?->document_path) <span class="optional">(optional: we still have your last upload)</span> @endif
     </label>
-    <input type="file" id="permit_document" name="permit_document" accept="image/jpeg,image/png,image/webp,application/pdf"
+    <input type="file" id="permit_document" name="permit_document" data-max-mb="5" accept="image/jpeg,image/png,image/webp,application/pdf"
            aria-describedby="permit_document-hint{{ $errors->has('permit_document') ? ' permit_document-error' : '' }}"
            @error('permit_document') aria-invalid="true" @enderror>
     <p class="field-hint" id="permit_document-hint">

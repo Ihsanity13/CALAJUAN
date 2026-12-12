@@ -57,7 +57,7 @@ class _HomeScreenState extends State<HomeScreen> {
   Future<void> _refreshUser() async {
     try {
       await context.read<AppState>().refreshUser();
-    } on ApiException {
+    } catch (_) {
       // Offline: keep what we have
     }
   }
@@ -66,7 +66,7 @@ class _HomeScreenState extends State<HomeScreen> {
     try {
       final body = await context.read<AppState>().api.get('/places/featured');
       if (mounted) setState(() => _featured = (body['data'] as List).map((e) => Place.fromJson(Json.from(e))).toList());
-    } on ApiException {
+    } catch (_) {
       if (mounted) setState(() => _featured ??= []);
     }
   }
@@ -98,7 +98,8 @@ class _HomeScreenState extends State<HomeScreen> {
         _usedLocation = meta['used_location'] == true;
         _recError = null;
       });
-    } on ApiException catch (e) {
+    } catch (error, stack) {
+      final e = ApiException.from(error, stack);
       if (mounted) setState(() => _recError = e);
     } finally {
       if (mounted) setState(() => _locating = false);

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -8,9 +9,11 @@ import 'screens/visitor/visitor_shell.dart';
 import 'state/app_state.dart';
 import 'state/theme_controller.dart';
 import 'theme.dart';
+import 'widgets/common.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  _catchEverythingElse();
 
   // Light or dark is known before the first frame (no flash of the wrong colors)
   final look = ThemeController();
@@ -27,6 +30,22 @@ Future<void> main() async {
   );
 }
 
+// THE LAST SAFETY NET, for errors no screen handled. A part of a screen that can't be drawn
+// shows a short note instead of a grey box; an action that failed says so at the bottom.
+final _messenger = GlobalKey<ScaffoldMessengerState>();
+
+void _catchEverythingElse() {
+  if (kReleaseMode) ErrorWidget.builder = (_) => const BrokenPart();
+
+  PlatformDispatcher.instance.onError = (error, stack) {
+    debugPrint('Unhandled error: $error\n$stack');
+    _messenger.currentState
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(const SnackBar(content: Text('Something went wrong. Try that again.')));
+    return true; // handled: the app stays open
+  };
+}
+
 class CalajuanApp extends StatelessWidget {
   const CalajuanApp({super.key});
 
@@ -36,6 +55,7 @@ class CalajuanApp extends StatelessWidget {
     return MaterialApp(
       title: 'Calajuan',
       debugShowCheckedModeBanner: false,
+      scaffoldMessengerKey: _messenger,
       theme: buildTheme(),
       // Switch at once: the colors outside the theme change at once too
       themeAnimationDuration: Duration.zero,
@@ -55,6 +75,22 @@ class RootGate extends StatelessWidget {
 
     if (state.starting) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+
+    if (state.startError case final error? when state.user == null) {
+      return Scaffold(
+        body: SafeArea(
+          child: Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ErrorView(message: error.message, onRetry: state.start, scrollable: false),
+                TextButton(onPressed: state.logout, child: const Text('Log out')),
+              ],
+            ),
+          ),
+        ),
+      );
     }
 
     final user = state.user;

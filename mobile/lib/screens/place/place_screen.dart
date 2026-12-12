@@ -1,6 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../api/api_client.dart';
 import '../../api/models.dart';
@@ -48,7 +47,8 @@ class _PlaceScreenState extends State<PlaceScreen> {
         _meta = PlaceMeta.fromJson(Json.from(body['meta'] ?? {}));
         _saved = _meta!.isSaved;
       });
-    } on ApiException catch (e) {
+    } catch (error, stack) {
+      final e = ApiException.from(error, stack);
       if (mounted) setState(() => _error = e);
     }
   }
@@ -69,7 +69,8 @@ class _PlaceScreenState extends State<PlaceScreen> {
       }
       state.savedChanged();
       if (mounted) showMessage(context, save ? 'Saved. Find it in your Saved tab.' : 'Removed from your saved places.');
-    } on ApiException catch (e) {
+    } catch (error, stack) {
+      final e = ApiException.from(error, stack);
       if (mounted) {
         setState(() => _saved = !save);
         showMessage(context, e.message);
@@ -367,11 +368,7 @@ class _Contact extends StatelessWidget {
               leading: Icon(icon, color: Palette.leaf700),
               title: Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
               trailing: Icon(Icons.open_in_new, size: 18, color: Palette.muted),
-              onTap: () async {
-                if (!await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication) && context.mounted) {
-                  showMessage(context, 'No app on this phone can open that.');
-                }
-              },
+              onTap: () => openLink(context, url, failed: 'No app on this phone can open that.'),
             ),
           const SizedBox(height: Space.s2),
         ],

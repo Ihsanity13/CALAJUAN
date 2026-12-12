@@ -121,7 +121,7 @@ class AdminApiTest extends TestCase
         $this->assertSame($this->admin->id, $place->fresh()->reviewed_by);
 
         // Already decided: nothing to approve any more
-        $this->postJson("/api/v1/admin/approvals/places/{$place->id}/approve")->assertNotFound();
+        $this->postJson("/api/v1/admin/approvals/places/{$place->id}/approve")->assertStatus(409);
     }
 
     public function test_reviewing_and_approving_a_change(): void

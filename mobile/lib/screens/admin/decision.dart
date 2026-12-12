@@ -68,7 +68,8 @@ class _DecisionBarState extends State<DecisionBar> {
       if (!mounted) return;
       showMessage(context, body['message'] ?? 'Done.');
       Navigator.pop(context, true);
-    } on ApiException catch (e) {
+    } catch (error, stack) {
+      final e = ApiException.from(error, stack);
       if (!mounted) return;
       // 404: someone else already decided it
       showMessage(context, e.status == 404 ? 'This was already decided by someone else.' : e.message);

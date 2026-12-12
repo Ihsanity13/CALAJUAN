@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 
 import '../config.dart';
@@ -10,6 +11,14 @@ import '../config.dart';
 // fieldErrors: the server's form errors (422), {'email': 'The email has already been taken.'}
 class ApiException implements Exception {
   ApiException(this.message, {this.status = 0, this.fieldErrors = const {}, this.body});
+
+  // Any error as one the screens can show. Anything that isn't ours is a surprise, like an
+  // answer in a shape this version of the app doesn't know: noted for us, plain words for them.
+  factory ApiException.from(Object error, [StackTrace? stack]) {
+    if (error is ApiException) return error;
+    debugPrint('Unexpected error: $error\n${stack ?? ''}');
+    return ApiException('Something went wrong in the app. Try again, or update Calajuan if it keeps happening.', status: -1);
+  }
 
   final String message;
   final int status; // 0 = never reached the server
@@ -49,7 +58,7 @@ class ApiClient {
   // Called when the server says the token is no longer good (401), so the app logs out
   void Function()? onUnauthorized;
 
-  static const _timeout = Duration(seconds: 20);
+  static const _timeout = Duration(seconds: 30);
 
   // The server's answer when a visitor hasn't confirmed their email yet
   static const unconfirmedEmail = 'Your email address is not verified.';
@@ -71,7 +80,7 @@ class ApiClient {
   Map<String, String> get _headers => {'Accept': 'application/json', if (token != null) 'Authorization': 'Bearer $token'};
 
   Future<Map<String, dynamic>> get(String path, {Map<String, dynamic>? query}) =>
-      _send(() => _http.get(_uri(path, query), headers: _headers));
+      _send(() => _http.get(_uri(path, query), headers: _headers), retry: true);
 
   Future<Map<String, dynamic>> post(String path, [Map<String, dynamic>? body]) =>
       _send(() => _http.post(_uri(path), headers: {..._headers, 'Content-Type': 'application/json'}, body: jsonEncode(body ?? {})));
@@ -144,13 +153,27 @@ class ApiClient {
     return out;
   }
 
-  Future<Map<String, dynamic>> _send(Future<http.Response> Function() request, {Duration timeout = _timeout}) async {
+  // retry: one more try when nothing came back or the server is just starting (it sleeps
+  // at night and needs up to a minute). Only for reading: a save could happen twice.
+  Future<Map<String, dynamic>> _send(Future<http.Response> Function() request, {Duration timeout = _timeout, bool retry = false}) async {
+    if (retry) {
+      try {
+        return await _send(request, timeout: timeout);
+      } on ApiException catch (e) {
+        if (!e.isOffline && e.status != 502 && e.status != 504) rethrow;
+        await Future<void>.delayed(const Duration(seconds: 1));
+      }
+    }
+
     final http.Response response;
     try {
       response = await request().timeout(timeout);
     } on TimeoutException {
-      throw ApiException('The server is taking too long. Try again in a moment.');
-    } on SocketException {
+      throw ApiException('Calajuan is taking long to answer. It may be waking up, so try again in a minute.');
+    } on PathNotFoundException {
+      throw ApiException('A file you chose is gone from this phone. Choose it again.', status: -1);
+    } on IOException {
+      // No connection, or one that can't be trusted (a Wi-Fi log-in page, a wrong phone date)
       throw ApiException('Can\'t reach Calajuan. Check your internet connection.');
     } on http.ClientException {
       throw ApiException('Can\'t reach Calajuan. Check your internet connection.');
@@ -158,7 +181,13 @@ class ApiClient {
 
     if (response.statusCode >= 200 && response.statusCode < 300) {
       if (response.body.isEmpty) return {};
-      final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+      final Object? decoded;
+      try {
+        decoded = jsonDecode(utf8.decode(response.bodyBytes));
+      } on FormatException {
+        // A web page instead of data: usually a Wi-Fi that wants you to log in first
+        throw ApiException('Can\'t reach Calajuan. If this Wi-Fi asks you to log in, open your browser first.');
+      }
       return decoded is Map<String, dynamic> ? decoded : {'data': decoded};
     }
 
@@ -183,7 +212,8 @@ class ApiClient {
     }
 
     final status = response.statusCode;
-    final serverMessage = body?['message'] as String?;
+    final said = body?['message'];
+    final serverMessage = said is String && said.isNotEmpty ? said : null;
     final message = switch (status) {
       422 => fieldErrors.values.firstOrNull ?? serverMessage ?? 'Please check the form.',
       401 => 'Please log in again.',
@@ -195,7 +225,8 @@ class ApiClient {
             : 'You don\'t have access to this.',
       404 => 'This isn\'t available any more.',
       429 => 'Too many tries. Wait a minute, then try again.',
-      >= 500 => serverMessage ?? 'Something went wrong on our side. Try again later.',
+      413 => 'Those files are too big to send together. Send fewer or smaller ones.',
+      >= 500 => (serverMessage == 'Server Error' ? null : serverMessage) ?? 'Something went wrong on our side. Try again later.',
       _ => serverMessage ?? 'Something went wrong. Try again.',
     };
 

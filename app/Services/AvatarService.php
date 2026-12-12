@@ -23,18 +23,17 @@ class AvatarService
     public function replace(User $user, UploadedFile $file): void
     {
         $old = $user->avatar_path;
-        $user->forceFill(['avatar_path' => $file->store('avatars/' . $user->id, Media::photosDisk())])->save();
+        $user->forceFill(['avatar_path' => Media::store($file, 'avatars/' . $user->id, Media::photosDisk())])->save();
 
-        if ($old) {
-            Media::photos()->delete($old);
-        }
+        Media::remove(Media::photos(), $old);
     }
 
     public function remove(User $user): void
     {
         if ($user->avatar_path) {
-            Media::photos()->delete($user->avatar_path);
+            $old = $user->avatar_path;
             $user->forceFill(['avatar_path' => null])->save();
+            Media::remove(Media::photos(), $old);
         }
     }
 }

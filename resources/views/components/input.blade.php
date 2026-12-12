@@ -14,6 +14,8 @@
     'value' => null,
     'hint' => null,
     'optional' => false,
+    // person, words, phone, email, password, registration: App\Support\FormRules in the browser
+    'check' => null,
 ])
 
 @php
@@ -26,9 +28,13 @@
         $hasError ? $id . '-error' : null,
     ])->filter()->implode(' ');
 
+    [$pattern, $patternMessage] = $check ? \App\Support\FormRules::browser($check) : [null, null];
+
     $inputAttributes = $attributes->except('id')->merge([
         'id' => $id,
         'name' => $name,
+        'pattern' => $type === 'textarea' ? null : $pattern,
+        'data-pattern-message' => $patternMessage,
         'aria-invalid' => $hasError ? 'true' : null,
         'aria-describedby' => $describedBy ?: null,
     ]);

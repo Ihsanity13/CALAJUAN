@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Support\FormRules;
 use App\Models\OwnerVerification;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -24,11 +25,11 @@ class OwnerVerificationRequest extends FormRequest
         $userId = $this->user()->id;
 
         return self::basicRules() + [
-            'business_address' => ['required', 'string', 'max:255'],
+            'business_address' => ['bail', 'required', 'string', 'max:255', FormRules::words()],
             'applicant_role' => ['required', Rule::in(array_keys(OwnerVerification::APPLICANT_ROLES))],
             'registration_type' => ['required', Rule::in(array_keys(OwnerVerification::REGISTRATION_TYPES))],
             'registration_number' => [
-                'bail', 'required', 'string', 'max:50', 'regex:/^[A-Za-z0-9\-\/ ]+$/',
+                'bail', 'required', 'string', 'max:50', FormRules::registrationNumber(),
                 // Nobody else may already claim this registration number
                 // (a rejected claim doesn't count). Matches the unique index in the database.
                 function (string $attribute, mixed $value, \Closure $fail) use ($userId) {
@@ -60,10 +61,10 @@ class OwnerVerificationRequest extends FormRequest
     public static function basicRules(): array
     {
         return [
-            'business_name' => ['required', 'string', 'max:255'],
+            'business_name' => ['bail', 'required', 'string', 'max:255', FormRules::words()],
             // Type of business = one of the categories (Café, Restaurant, Resort...)
             'category_id' => ['required', 'integer', 'exists:categories,id'],
-            'business_phone' => ['required', 'string', 'max:30', 'regex:/^[0-9+()\-\s\/]+$/'],
+            'business_phone' => ['bail', 'required', 'string', 'max:30', FormRules::phone()],
         ];
     }
 
@@ -72,8 +73,6 @@ class OwnerVerificationRequest extends FormRequest
         return [
             'category_id.required' => 'Choose the type of business.',
             'category_id.exists' => 'Choose one of the listed types.',
-            'business_phone.regex' => 'Use only numbers, spaces, +, -, ( ) and /.',
-            'registration_number.regex' => 'Use only letters, numbers, spaces, - and /.',
             'applicant_role.in' => 'Choose your role in the business.',
             'registration_type.in' => 'Choose the kind of registration you have.',
             'permit_document.required' => 'Upload a photo or scan of your permit or certificate.',

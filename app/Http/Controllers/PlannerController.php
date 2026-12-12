@@ -87,22 +87,24 @@ class PlannerController extends Controller
     private function clean(Request $request): array
     {
         $list = fn (string $key) => array_values(array_filter((array) $request->query($key, []), fn ($v) => is_scalar($v) && $v !== ''));
-        $budget = $request->query('budget');
+        // One value each: ?date[]=x (a list where one value belongs) counts as not sent
+        $one = fn (string $key) => is_scalar($value = $request->query($key)) ? $value : null;
+        $budget = $one('budget');
 
         return [
-            'mode' => $request->query('mode'),
-            'date' => $request->query('date'),
-            'time' => $request->query('time'),
-            'length' => $request->query('length'),
+            'mode' => $one('mode'),
+            'date' => $one('date'),
+            'time' => $one('time'),
+            'length' => $one('length'),
             'budget' => is_string($budget) ? (preg_replace('/[₱,\s]/u', '', $budget) ?: null) : null,
-            'people' => $request->query('people'),
-            'transport' => $request->query('transport'),
+            'people' => $one('people'),
+            'transport' => $one('transport'),
             'stops' => $list('stops'),
             'places' => array_map('intval', $list('places')),
             'keep_order' => $request->boolean('keep_order'),
             'from_here' => $request->boolean('from_here'),
-            'lat' => $request->query('lat') ?: null,
-            'lng' => $request->query('lng') ?: null,
+            'lat' => $one('lat') ?: null,
+            'lng' => $one('lng') ?: null,
         ];
     }
 

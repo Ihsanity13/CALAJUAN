@@ -5,6 +5,7 @@ import '../../api/api_client.dart';
 import '../../state/app_state.dart';
 import '../../theme.dart';
 import '../../widgets/common.dart';
+import '../../validators.dart';
 
 // SIGN UP as a visitor, or as a business owner (who then verifies their business).
 // The same rules as the website's sign-up; the server's messages show under each field.
@@ -64,7 +65,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
       });
       // Logged in: close this screen; the app shows the right tabs underneath
       if (mounted) Navigator.of(context).popUntil((route) => route.isFirst);
-    } on ApiException catch (e) {
+    } catch (error, stack) {
+      final e = ApiException.from(error, stack);
       if (mounted) setState(() => _error = e);
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -112,7 +114,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 textCapitalization: TextCapitalization.words,
                 autofillHints: const [AutofillHints.name],
                 decoration: InputDecoration(labelText: 'Your name', errorText: _error?.field('name')),
-                validator: (v) => (v == null || v.trim().isEmpty) ? 'Enter your name.' : null,
+                validator: checkPerson,
               ),
               const SizedBox(height: Space.s4),
               TextFormField(
@@ -120,7 +122,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 keyboardType: TextInputType.emailAddress,
                 autofillHints: const [AutofillHints.email],
                 decoration: InputDecoration(labelText: 'Email', errorText: _error?.field('email')),
-                validator: (v) => (v == null || !v.contains('@')) ? 'Enter a valid email address.' : null,
+                validator: checkEmail,
               ),
               const SizedBox(height: Space.s4),
               TextFormField(
@@ -132,7 +134,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   helperText: 'At least 8 characters.',
                   errorText: _error?.field('password'),
                 ),
-                validator: (v) => (v == null || v.length < 8) ? 'Use at least 8 characters.' : null,
+                validator: checkNewPassword,
               ),
               const SizedBox(height: Space.s4),
               TextFormField(
@@ -151,7 +153,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   controller: _businessName,
                   textCapitalization: TextCapitalization.words,
                   decoration: InputDecoration(labelText: 'Business name', errorText: _error?.field('business_name')),
-                  validator: (v) => (v == null || v.trim().isEmpty) ? 'Enter the business name.' : null,
+                  validator: (v) => checkWords(v, empty: 'Enter the business name.'),
                 ),
                 const SizedBox(height: Space.s4),
                 DropdownButtonFormField<int>(
@@ -166,7 +168,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   controller: _businessPhone,
                   keyboardType: TextInputType.phone,
                   decoration: InputDecoration(labelText: 'Business phone', errorText: _error?.field('business_phone')),
-                  validator: (v) => (v == null || v.trim().isEmpty) ? 'Enter a phone number for the business.' : null,
+                  validator: (v) => checkPhone(v, empty: 'Enter a phone number for the business.'),
                 ),
               ],
               const SizedBox(height: Space.s6),

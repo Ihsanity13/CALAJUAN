@@ -97,6 +97,13 @@
         map.fitBounds(L.latLngBounds(points), { padding: [28, 28] });
     }
 
+    // An error whose message is meant for the visitor
+    function problem(text) {
+        var error = new Error(text);
+        error.ours = true;
+        return error;
+    }
+
     function fetchRoute() {
         var travelMode = mode();
         var ticket = ++latest;
@@ -110,7 +117,10 @@
         fetch(url, { headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' } })
             .then(function (response) {
                 if (response.status === 429) {
-                    throw new Error('Too many route requests. Wait a minute, then try again.');
+                    throw problem('Too many route requests. Wait a minute, then try again.');
+                }
+                if (response.status === 401) {
+                    throw problem('You were logged out. Reload the page and log in to see the route.');
                 }
                 return response.json().catch(function () { return null; });
             })
@@ -134,7 +144,8 @@
                     return;
                 }
                 clearLine();
-                say(error.message || 'Directions aren’t available right now. Google Maps still works.');
+                // Only our own words: the browser's ("Failed to fetch") help nobody
+                say(error.ours ? error.message : 'Directions aren’t available right now. Google Maps still works.');
                 idle();
             });
     }

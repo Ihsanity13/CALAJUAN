@@ -15,8 +15,19 @@
 
     var root = document.querySelector('[data-map-picker]');
 
-    // Not on this page, or Leaflet didn't load (e.g. offline): do nothing
-    if (!root || typeof L === 'undefined') {
+    // Not on this page
+    if (!root) {
+        return;
+    }
+
+    // Leaflet didn't load (offline, or its CDN is blocked): say so, because a new
+    // place can't be saved without a pin. A saved pin stays as it is.
+    if (typeof L === 'undefined') {
+        var sorry = document.createElement('p');
+        sorry.className = 'field-error';
+        sorry.setAttribute('role', 'alert');
+        sorry.textContent = 'The map didn’t load, so the pin can’t be placed. Check your internet, then reload the page.';
+        root.querySelector('[data-map]').replaceWith(sorry);
         return;
     }
 

@@ -28,7 +28,12 @@
             <h1>@yield('title')</h1>
             <p class="error-message">@yield('message')</p>
             <div class="error-actions">
-                <a class="btn btn-gold" href="{{ url()->current() }}">Try again</a>
+                @if (request()->isMethod('GET'))
+                    <a class="btn btn-gold" href="{{ request()->fullUrl() }}">Try again</a>
+                @else
+                    {{-- A form was sent: its address can't be opened, so go back to the form --}}
+                    <a class="btn btn-gold" href="{{ request()->headers->get('referer') ?: url('/') }}">Go back</a>
+                @endif
                 <a class="btn btn-outline" href="{{ url('/') }}">Home</a>
             </div>
         </div>

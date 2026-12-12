@@ -76,8 +76,8 @@ Going over answers **429**.
 | 200, 201 | Done | Many actions also return a `message` you can show as a toast |
 | 401 | Not logged in, or bad token | Go to login |
 | 403 | Not allowed for this role | Hide the action. For owners this can also be "Your business needs to be verified..." |
-| 404 | Doesn't exist, isn't live, or was already decided | |
-| 409 | Conflict | Already reviewed; category still in use; verification is locked while it's being checked |
+| 404 | Doesn't exist or isn't live | |
+| 409 | Conflict | Already reviewed; category still in use; already decided by an admin; the same thing sent twice at once; verification is locked while it's being checked |
 | 422 | Form errors | `{ message, errors: { field: ["..."] } }`. Show each message under its field. |
 | 429 | Too many requests | Wait and retry |
 | 503 | Directions service unavailable | Offer Google Maps |
@@ -253,7 +253,7 @@ Owners can't set the Featured, Hot or New labels; the server ignores them.
 | GET | `/admin/approvals/changes/{id}` | With `differences: [{ label, current, proposed }]` |
 | GET | `/admin/approvals/owners/{id}` | With `document_url` |
 | GET | `/admin/approvals/owners/{id}/document` | The permit file. Download it with the token. |
-| POST | `/admin/approvals/{places\|changes\|owners}/{id}/approve` | 404 if it's no longer waiting |
+| POST | `/admin/approvals/{places\|changes\|owners}/{id}/approve` | 409 if it's no longer waiting |
 | POST | `/admin/approvals/{places\|changes\|owners}/{id}/reject` | `reason` is required; the owner sees it |
 
 ## 8. Sending forms with photos and files

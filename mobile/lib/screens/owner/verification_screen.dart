@@ -7,6 +7,7 @@ import '../../api/models.dart';
 import '../../state/app_state.dart';
 import '../../theme.dart';
 import '../../widgets/common.dart';
+import '../../validators.dart';
 
 // VERIFY YOUR BUSINESS: the form (first time, or after a "no"), or "We're checking"
 // while the Calajuan team looks at it. Once approved, the owner's places take over.
@@ -224,7 +225,8 @@ class _VerificationFormState extends State<_VerificationForm> {
       if (!mounted) return;
       showMessage(context, body['message'] ?? 'Sent.');
       await widget.onSent();
-    } on ApiException catch (e) {
+    } catch (error, stack) {
+      final e = ApiException.from(error, stack);
       if (!mounted) return;
       setState(() => _error = e);
       showMessage(context, e.fieldErrors.isEmpty ? e.message : 'Some details need fixing. Check the highlighted fields.');
@@ -232,8 +234,6 @@ class _VerificationFormState extends State<_VerificationForm> {
       if (mounted) setState(() => _busy = false);
     }
   }
-
-  String? _required(String? v, String message) => (v == null || v.trim().isEmpty) ? message : null;
 
   @override
   Widget build(BuildContext context) {
@@ -275,7 +275,7 @@ class _VerificationFormState extends State<_VerificationForm> {
                   controller: _name,
                   textCapitalization: TextCapitalization.words,
                   decoration: InputDecoration(labelText: 'Business name', errorText: _error?.field('business_name')),
-                  validator: (v) => _required(v, 'Enter your business name.'),
+                  validator: (v) => checkWords(v, empty: 'Enter your business name.'),
                 ),
                 const SizedBox(height: Space.s4),
                 DropdownButtonFormField<int>(
@@ -293,14 +293,14 @@ class _VerificationFormState extends State<_VerificationForm> {
                   controller: _address,
                   textCapitalization: TextCapitalization.words,
                   decoration: InputDecoration(labelText: 'Business address', errorText: _error?.field('business_address')),
-                  validator: (v) => _required(v, 'Enter the business address.'),
+                  validator: (v) => checkWords(v, empty: 'Enter the business address.'),
                 ),
                 const SizedBox(height: Space.s4),
                 TextFormField(
                   controller: _phone,
                   keyboardType: TextInputType.phone,
                   decoration: InputDecoration(labelText: 'Business phone', errorText: _error?.field('business_phone')),
-                  validator: (v) => _required(v, 'Enter a phone number we can call.'),
+                  validator: (v) => checkPhone(v, empty: 'Enter a phone number we can call.'),
                 ),
               ],
             ),
@@ -344,7 +344,7 @@ class _VerificationFormState extends State<_VerificationForm> {
                     helperText: 'The number on the document you upload below.',
                     errorText: _error?.field('registration_number'),
                   ),
-                  validator: (v) => _required(v, 'Enter the registration or permit number.'),
+                  validator: checkRegistration,
                 ),
               ],
             ),

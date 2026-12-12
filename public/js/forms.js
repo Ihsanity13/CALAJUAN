@@ -8,6 +8,9 @@
       data-match="password" makes a field repeat another one. Without JavaScript the browser's checks still work, and
       Laravel checks everything again anyway.
 
+      data-max-mb="4" on a file field: files over that size are refused right away,
+      instead of after a long upload.
+
    2. Asking before something that can't be undone.
       <form data-confirm="Your review and its stars are deleted."
             data-confirm-title="Delete your review?"
@@ -69,7 +72,7 @@
         if (v.rangeUnderflow) return 'Enter ' + field.min + ' or more.';
         if (v.rangeOverflow) return 'Enter ' + field.max + ' or less.';
         if (v.stepMismatch) return 'Enter a whole number.';
-        if (v.patternMismatch) return field.title || 'Check the format of ' + lower(label) + '.';
+        if (v.patternMismatch) return field.dataset.patternMessage || field.title || 'Check the format of ' + lower(label) + '.';
         if (v.customError) return field.validationMessage;
         return field.validationMessage;
     }
@@ -142,7 +145,8 @@
 
     function fieldsOf(form) {
         return Array.prototype.filter.call(form.elements, function (el) {
-            return el.willValidate && !el.disabled && el.type !== 'hidden' && el.type !== 'submit' && el.type !== 'button';
+            // getClientRects: skip fields that aren't on screen (the business ones, for a visitor)
+            return el.willValidate && !el.disabled && el.getClientRects().length > 0 && el.type !== 'hidden' && el.type !== 'submit' && el.type !== 'button';
         });
     }
 
@@ -152,6 +156,18 @@
         var other = field.form.elements[field.dataset.match];
         var differs = other && field.value !== '' && field.value !== other.value;
         field.setCustomValidity(differs ? "The two passwords don't match." : '');
+    }
+
+    // data-max-mb="4": each chosen file must be at most this big
+    function sizeCheck(field) {
+        if (field.type !== 'file' || !field.dataset.maxMb) return;
+        var max = parseFloat(field.dataset.maxMb);
+        var big = Array.prototype.filter.call(field.files || [], function (file) {
+            return file.size > max * 1024 * 1024;
+        })[0];
+        field.setCustomValidity(big
+            ? '“' + big.name + '” is ' + (big.size / 1024 / 1024).toFixed(1) + ' MB. The limit is ' + max + ' MB; choose a smaller one.'
+            : '');
     }
 
     // Returns the first wrong field, or null when everything is fine
@@ -164,6 +180,7 @@
                 seen[field.name] = true;
             }
             matchCheck(field);
+            sizeCheck(field);
             if (field.checkValidity()) {
                 if (field.getAttribute('aria-invalid') === 'true' && field.dataset.checked) clearError(field);
                 return;
@@ -188,6 +205,14 @@
                 if (repeat.checkValidity()) clearError(repeat);
                 else showError(repeat, messageFor(repeat));
             });
+        }
+
+        // A file that's too big is flagged as soon as it's chosen
+        sizeCheck(field);
+        if (field.type === 'file' && field.validity.customError) {
+            field.dataset.checked = '1';
+            showError(field, messageFor(field));
+            return;
         }
 
         if (field.getAttribute('aria-invalid') !== 'true') return;
@@ -297,4 +322,31 @@
         }
         delete form.dataset.confirmed;
     }, true);
+
+    // ---------------------------------------------------------------
+    // One tap, one send: a second tap while the first is on its way does nothing
+    // (no double reviews or plans). On window, so it runs after every other check.
+    // ---------------------------------------------------------------
+
+    function settle(form) {
+        delete form.dataset.sending;
+        form.removeAttribute('aria-busy');
+    }
+
+    window.addEventListener('submit', function (event) {
+        var form = event.target;
+        if (event.defaultPrevented || form.method.toLowerCase() !== 'post') return;
+        if (form.dataset.sending) {
+            event.preventDefault();
+            return;
+        }
+        form.dataset.sending = '1';
+        form.setAttribute('aria-busy', 'true');
+        setTimeout(function () { settle(form); }, 20000);   // stopped or stuck: let them try again
+    });
+
+    // Back button: the page returns as it was left, so make its forms usable again
+    window.addEventListener('pageshow', function () {
+        document.querySelectorAll('form[data-sending]').forEach(settle);
+    });
 })();

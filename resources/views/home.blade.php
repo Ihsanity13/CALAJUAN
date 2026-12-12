@@ -238,6 +238,8 @@
 
                 try {
                     const response = await fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'text/html' } });
+                    // Logged out meanwhile: we were sent to the log-in page, which doesn't belong in here
+                    if (response.redirected) { window.location.reload(); return; }
                     if (!response.ok) throw new Error(response.status);
                     section.innerHTML = await response.text();
                 } catch {

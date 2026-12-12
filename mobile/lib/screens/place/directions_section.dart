@@ -2,7 +2,6 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../api/api_client.dart';
 import '../../api/models.dart';
@@ -47,6 +46,7 @@ class _DirectionsSectionState extends State<DirectionsSection> {
       if (relocate || _origin == null) _origin = await Location.current();
       await _fetch();
     } on LocationProblem catch (e) {
+      if (!mounted) return;
       setState(() {
         _message = e.message;
         _canOpenSettings = e.canOpenSettings;
@@ -76,7 +76,8 @@ class _DirectionsSectionState extends State<DirectionsSection> {
           _message = body['message'] as String? ?? 'We couldn\'t find a route.';
         });
       }
-    } on ApiException catch (e) {
+    } catch (error, stack) {
+      final e = ApiException.from(error, stack);
       if (ticket == _request && mounted) {
         setState(() {
           _route = null;
@@ -101,9 +102,7 @@ class _DirectionsSectionState extends State<DirectionsSection> {
         widget.place.googleMapsUrl ??
         'https://www.google.com/maps/dir/?api=1&destination=${widget.place.latitude},${widget.place.longitude}';
     final url = '$base&travelmode=${_mode == 'walk' ? 'walking' : 'driving'}';
-    if (!await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication) && mounted) {
-      showMessage(context, 'Couldn\'t open Google Maps.');
-    }
+    await openLink(context, url, failed: 'Couldn\'t open Google Maps.');
   }
 
   @override

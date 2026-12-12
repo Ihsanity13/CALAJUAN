@@ -161,6 +161,9 @@
         </div>
     </header>
 
+    {{-- Shown by problems.js while the device has no internet --}}
+    <p class="offline-bar" role="status" data-offline hidden>You're offline. Reconnect before sending anything.</p>
+
     {{-- main_class: "narrow" (default, a centered card for forms),
          "wide" (a wider card for tables), "full" (no card, the page lays itself out) --}}
     <main id="main" class="site-main @yield('main_class', 'narrow')" tabindex="-1">
@@ -185,6 +188,13 @@
         @if (session('success'))
             <div class="flash">
                 <x-alert type="success" dismissible>{{ session('success') }}</x-alert>
+            </div>
+        @endif
+
+        {{-- Something went wrong and nothing was saved: ->with('error', ...). Stays until closed. --}}
+        @if (session('error'))
+            <div class="flash">
+                <x-alert type="error">{{ session('error') }}</x-alert>
             </div>
         @endif
 
@@ -312,6 +322,7 @@
 
     <script src="{{ asset('js/forms.js') }}"></script>
     <script src="{{ asset('js/flash.js') }}"></script>
+    <script src="{{ asset('js/problems.js') }}"></script>
 
     {{-- Pages can add their own JavaScript here with @push('scripts') --}}
     @stack('scripts')

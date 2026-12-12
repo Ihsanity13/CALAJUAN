@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Support\FormRules;
 use App\Support\Media;
 use App\Http\Controllers\Controller;
 use App\Models\OwnerVerification;
@@ -29,14 +30,12 @@ class OwnerVerificationController extends Controller
     // so this admin-only route is the ONLY way to open it.
     public function document(OwnerVerification $verification): StreamedResponse
     {
-        abort_unless($verification->document_path && Media::documents()->exists($verification->document_path), 404);
-
-        return Media::documents()->response($verification->document_path);
+        return Media::showDocument($verification->document_path);
     }
 
     public function approve(Request $request, OwnerVerification $verification): RedirectResponse
     {
-        abort_unless($verification->status === OwnerVerification::STATUS_PENDING, 404);
+        abort_unless($verification->status === OwnerVerification::STATUS_PENDING, 409, 'This one was already decided. The Approvals page has the latest list.');
 
         $this->verifications->approve($verification, $request->user());
 
@@ -46,10 +45,10 @@ class OwnerVerificationController extends Controller
 
     public function reject(Request $request, OwnerVerification $verification): RedirectResponse
     {
-        abort_unless($verification->status === OwnerVerification::STATUS_PENDING, 404);
+        abort_unless($verification->status === OwnerVerification::STATUS_PENDING, 409, 'This one was already decided. The Approvals page has the latest list.');
 
         $reason = $request->validate(
-            ['reason' => ['required', 'string', 'max:1000']],
+            ['reason' => ['required', 'string', 'max:1000', FormRules::words()]],
             ['reason.required' => 'Tell the owner why, so they know what to fix.'],
         )['reason'];
 

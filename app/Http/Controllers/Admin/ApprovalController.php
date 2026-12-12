@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Support\FormRules;
 use App\Http\Controllers\Controller;
 use App\Models\Destination;
 use App\Models\DestinationChange;
@@ -105,7 +106,7 @@ class ApprovalController extends Controller
 
     public function approvePlace(Request $request, Destination $destination): RedirectResponse
     {
-        abort_unless($destination->status === Destination::STATUS_PENDING, 404);
+        abort_unless($destination->status === Destination::STATUS_PENDING, 409, 'This one was already decided. The Approvals page has the latest list.');
 
         $this->moderation->approvePlace($destination, $request->user());
 
@@ -115,7 +116,7 @@ class ApprovalController extends Controller
 
     public function rejectPlace(Request $request, Destination $destination): RedirectResponse
     {
-        abort_unless($destination->status === Destination::STATUS_PENDING, 404);
+        abort_unless($destination->status === Destination::STATUS_PENDING, 409, 'This one was already decided. The Approvals page has the latest list.');
 
         $reason = $this->validatedReason($request);
 
@@ -139,7 +140,7 @@ class ApprovalController extends Controller
 
     public function approveChange(Request $request, DestinationChange $change): RedirectResponse
     {
-        abort_unless($change->status === DestinationChange::STATUS_PENDING, 404);
+        abort_unless($change->status === DestinationChange::STATUS_PENDING, 409, 'This one was already decided. The Approvals page has the latest list.');
 
         $this->moderation->approveChange($change, $request->user());
 
@@ -149,7 +150,7 @@ class ApprovalController extends Controller
 
     public function rejectChange(Request $request, DestinationChange $change): RedirectResponse
     {
-        abort_unless($change->status === DestinationChange::STATUS_PENDING, 404);
+        abort_unless($change->status === DestinationChange::STATUS_PENDING, 409, 'This one was already decided. The Approvals page has the latest list.');
 
         $reason = $this->validatedReason($request);
 
@@ -163,7 +164,7 @@ class ApprovalController extends Controller
     private function validatedReason(Request $request): string
     {
         return $request->validate(
-            ['reason' => ['required', 'string', 'max:1000']],
+            ['reason' => ['required', 'string', 'max:1000', FormRules::words()]],
             ['reason.required' => 'Tell the owner why, so they know what to fix.'],
         )['reason'];
     }

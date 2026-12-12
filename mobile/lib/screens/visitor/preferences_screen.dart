@@ -47,7 +47,8 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
         _distance = prefs.distance;
         _loaded = true;
       });
-    } on ApiException catch (e) {
+    } catch (error, stack) {
+      final e = ApiException.from(error, stack);
       if (mounted) setState(() => _loadError = e);
     }
   }
@@ -79,7 +80,8 @@ class _PreferencesScreenState extends State<PreferencesScreen> {
         widget.setup ? 'Preferences saved. You can change them anytime on your profile.' : 'Your preferences are updated.',
       );
       Navigator.pop(context);
-    } on ApiException catch (e) {
+    } catch (error, stack) {
+      final e = ApiException.from(error, stack);
       if (mounted) setState(() => _error = e);
     } finally {
       if (mounted) setState(() => _saving = false);

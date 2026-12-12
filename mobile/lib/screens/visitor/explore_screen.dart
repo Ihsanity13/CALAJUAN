@@ -95,7 +95,8 @@ class _ExploreScreenState extends State<ExploreScreen> {
         _lastPage = page.lastPage;
         _total = page.total;
       });
-    } on ApiException catch (e) {
+    } catch (error, stack) {
+      final e = ApiException.from(error, stack);
       if (ticket == _request && mounted) setState(() => _error = e);
     } finally {
       if (ticket == _request && mounted) setState(() => _loading = false);

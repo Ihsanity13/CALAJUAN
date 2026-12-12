@@ -1,5 +1,6 @@
 <?php
 
+use App\Exceptions\FriendlyErrors;
 use App\Http\Middleware\EnsureOwnerIsVerified;
 use App\Http\Middleware\EnsureUserHasRole;
 use App\Http\Middleware\VisitorPagesOnly;
@@ -46,4 +47,6 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+        // Database trouble, duplicates, bad filters: what people see instead of a crash
+        FriendlyErrors::register($exceptions);
     })->create();

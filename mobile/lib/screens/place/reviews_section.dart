@@ -62,7 +62,8 @@ class _ReviewsSectionState extends State<ReviewsSection> {
         _page = page.page;
         _lastPage = page.lastPage;
       });
-    } on ApiException catch (e) {
+    } catch (error, stack) {
+      final e = ApiException.from(error, stack);
       if (mounted) setState(() => _error = e);
     } finally {
       if (mounted) setState(() => _loading = false);
@@ -89,7 +90,8 @@ class _ReviewsSectionState extends State<ReviewsSection> {
       state.reviewsChanged();
       if (mounted) showMessage(context, body['message'] ?? 'Your review is deleted.');
       await widget.onChanged();
-    } on ApiException catch (e) {
+    } catch (error, stack) {
+      final e = ApiException.from(error, stack);
       if (mounted) showMessage(context, e.message);
     }
   }
@@ -109,7 +111,8 @@ class _ReviewsSectionState extends State<ReviewsSection> {
       final body = await context.read<AppState>().api.delete('/admin/reviews/${review.id}');
       if (mounted) showMessage(context, body['message'] ?? 'Review removed.');
       await widget.onChanged();
-    } on ApiException catch (e) {
+    } catch (error, stack) {
+      final e = ApiException.from(error, stack);
       if (mounted) showMessage(context, e.message);
     }
   }
@@ -281,7 +284,8 @@ class _ReviewSheetState extends State<ReviewSheet> {
       if (!mounted) return;
       showMessage(context, body['message'] ?? 'Saved.');
       Navigator.pop(context, true);
-    } on ApiException catch (e) {
+    } catch (error, stack) {
+      final e = ApiException.from(error, stack);
       if (mounted) setState(() => _error = e);
     } finally {
       if (mounted) setState(() => _busy = false);

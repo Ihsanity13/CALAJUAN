@@ -37,9 +37,9 @@ class DestinationPhotoService
                 $needsPrimary = ! $change && ! $destination->primaryImage()->exists();
 
                 foreach ($files as $file) {
-                    // store() picks a random, unique file name, so two uploads
+                    // Media::store() picks a random, unique file name, so two uploads
                     // called "photo.jpg" never overwrite each other
-                    $path = $file->store('destinations/' . $destination->id, Media::photosDisk());
+                    $path = Media::store($file, 'destinations/' . $destination->id, Media::photosDisk());
                     $storedPaths[] = $path;
 
                     DestinationImage::create([
@@ -54,7 +54,7 @@ class DestinationPhotoService
             });
         } catch (Throwable $e) {
             // The rows were rolled back, so remove the files we already wrote
-            Media::photos()->delete($storedPaths);
+            Media::remove(Media::photos(), $storedPaths);
             throw $e;
         }
 

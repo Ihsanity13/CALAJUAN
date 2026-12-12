@@ -5,7 +5,7 @@
      <x-input> draws the label, the box, and the error message under it. --}}
 @csrf
 
-<x-input name="name" label="Name" :value="old('name', $category->name ?? '')" required autofocus />
+<x-input name="name" label="Name" check="words" maxlength="255" :value="old('name', $category->name ?? '')" required autofocus />
 
 <div class="form-actions">
     <button type="submit" class="btn">

@@ -14,12 +14,28 @@ class LocationProblem implements Exception {
 class Location {
   // Already allowed? Then we can use it without asking (like the website's home page).
   static Future<bool> isAllowed() async {
-    final permission = await Geolocator.checkPermission();
+    final LocationPermission permission;
+    try {
+      permission = await Geolocator.checkPermission();
+    } catch (_) {
+      return false;
+    }
     return permission == LocationPermission.always || permission == LocationPermission.whileInUse;
   }
 
   // Asks for permission if needed, then reads the position.
   static Future<(double, double)> current() async {
+    try {
+      return await _read();
+    } on LocationProblem {
+      rethrow;
+    } catch (_) {
+      // The phone itself failed (no Google services, a request already open...)
+      throw LocationProblem('We couldn\'t find your location just now. Try again in a moment.');
+    }
+  }
+
+  static Future<(double, double)> _read() async {
     if (!await Geolocator.isLocationServiceEnabled()) {
       throw LocationProblem('Your phone\'s location is turned off. Turn it on and try again.');
     }

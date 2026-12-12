@@ -21,13 +21,13 @@
     <form method="POST" action="{{ route('register') }}" novalidate>
         @csrf
 
-        <x-input name="name" label="Name" :value="old('name')"
+        <x-input name="name" label="Name" check="person" maxlength="100" :value="old('name')"
                  autocomplete="name" required autofocus />
 
-        <x-input name="email" label="Email" type="email" :value="old('email')"
+        <x-input name="email" label="Email" check="email" maxlength="255" type="email" :value="old('email')"
                  autocomplete="email" required />
 
-        <x-input name="password" label="Password" type="password"
+        <x-input name="password" label="Password" check="password" type="password"
                  hint="At least 8 characters." autocomplete="new-password" required minlength="8" />
 
         {{-- The field must be named password_confirmation, because the

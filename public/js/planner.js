@@ -179,6 +179,8 @@
             navigator.clipboard.writeText(location.href).then(function () {
                 label.textContent = 'Link copied';
                 setTimeout(function () { label.textContent = 'Copy link to this plan'; }, 2500);
+            }).catch(function () {
+                label.textContent = 'Couldn\'t copy. Use the address bar';
             });
         });
     }

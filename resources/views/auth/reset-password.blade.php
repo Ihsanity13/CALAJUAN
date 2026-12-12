@@ -16,7 +16,7 @@
         <x-input name="email" label="Email" type="email" :value="old('email', $email)"
                  autocomplete="username" required />
 
-        <x-input name="password" label="New password" type="password"
+        <x-input name="password" label="New password" check="password" type="password"
                  hint="At least 8 characters." autocomplete="new-password" required minlength="8" autofocus />
 
         <x-input name="password_confirmation" label="Confirm new password" type="password"
