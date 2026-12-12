@@ -6957,12 +6957,9 @@ form:has(input[name=account_type][value=owner]:checked) .owner-fields {
     font-weight: 600;
 }
 
-/* A photo that failed: a soft tint. object-position moves the browser's broken
-   icon out of the frame; the alt text still reaches screen readers. */
+/* A photo that failed: a soft tint. The alt text still reaches screen readers. */
 .img-broken {
     background: linear-gradient(135deg, var(--leaf-100), var(--fruit-100));
-    object-position: -9999px 0;
-    color: transparent;
 }
 
 /* Sent and waiting for the answer */
