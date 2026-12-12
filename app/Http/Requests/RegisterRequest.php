@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Support\FormRules;
 use Illuminate\Foundation\Http\FormRequest;
 
 // The registration rules, written ONCE and shared by the website
@@ -17,11 +18,11 @@ class RegisterRequest extends FormRequest
     public function rules(): array
     {
         $rules = [
-            'name' => ['required', 'string', 'max:255'],
+            'name' => ['bail', 'required', 'string', 'max:100', FormRules::person()],
             // unique:users,email = no two accounts can share an email
-            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'email' => ['bail', 'required', 'email', 'max:255', FormRules::email(), 'unique:users,email'],
             // confirmed = must match a field named password_confirmation
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
+            'password' => ['required', 'string', 'min:8', 'confirmed', FormRules::newPassword()],
             // visitor = tourist or resident; owner = runs a business in Calauan.
             // Optional, so the mobile app can leave it out (then it's 'visitor').
             // 'admin' is NOT a choice: admins are only made by hand.

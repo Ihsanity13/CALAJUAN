@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Support\FormRules;
 use App\Models\Interest;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -26,6 +27,7 @@ class InterestRequest extends FormRequest
                 'required',
                 'string',
                 'max:50',
+                FormRules::words(),
                 // Case-insensitive duplicate check ('Nature' = 'nature'),
                 // matching the LOWER(name) unique index in the database
                 function (string $attribute, mixed $value, \Closure $fail) use ($interest) {

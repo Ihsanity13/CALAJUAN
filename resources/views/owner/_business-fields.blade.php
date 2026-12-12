@@ -15,7 +15,7 @@
 
 @include('owner._business-basics', ['verification' => $verification])
 
-<x-input name="business_address" label="Business address" maxlength="255"
+<x-input name="business_address" label="Business address" check="words" maxlength="255"
          :value="old('business_address', $verification?->business_address)" />
 
 @foreach ($selects as $select)
@@ -34,7 +34,7 @@
     </div>
 @endforeach
 
-<x-input name="registration_number" label="Registration or permit number" maxlength="50"
+<x-input name="registration_number" label="Registration or permit number" check="registration" maxlength="50"
          :value="old('registration_number', $verification?->registration_number)"
          hint="The number on the document you upload below." />
 

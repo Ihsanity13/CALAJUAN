@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Support\FormRules;
 use App\Models\Category;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -34,6 +35,7 @@ class CategoryRequest extends FormRequest
                 'required',
                 'string',
                 'max:255',
+                FormRules::words(),
                 // CUSTOM RULE: Rule::unique is case-sensitive in PostgreSQL.
                 // This one lowercases both sides before comparing.
                 function (string $attribute, mixed $value, \Closure $fail) use ($category) {

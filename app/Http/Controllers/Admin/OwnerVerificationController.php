@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Support\FormRules;
 use App\Support\Media;
 use App\Http\Controllers\Controller;
 use App\Models\OwnerVerification;
@@ -47,7 +48,7 @@ class OwnerVerificationController extends Controller
         abort_unless($verification->status === OwnerVerification::STATUS_PENDING, 409, 'This one was already decided. The Approvals page has the latest list.');
 
         $reason = $request->validate(
-            ['reason' => ['required', 'string', 'max:1000']],
+            ['reason' => ['required', 'string', 'max:1000', FormRules::words()]],
             ['reason.required' => 'Tell the owner why, so they know what to fix.'],
         )['reason'];
 
