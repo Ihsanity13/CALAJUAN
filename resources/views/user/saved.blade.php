@@ -99,6 +99,7 @@
                 @endif
             </div>
         @else
+            <h2 class="sr-only">Your saved places</h2>
             <div class="dest-grid">
                 @foreach ($places as $destination)
                     @php

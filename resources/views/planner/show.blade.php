@@ -477,7 +477,7 @@
                 </ol>
 
                 {{-- MAP: numbered pins in order (public/js/planner-map.js). The list above carries the info. --}}
-                <div class="plan-map" data-plan-map data-plan='@json($mapData)' role="img"
+                <div class="plan-map" data-plan-map data-plan='@json($mapData)' role="group"
                      aria-label="Map of the {{ count($stops) }} stops in order"></div>
 
                 {{-- SAVE: visitors save it (or the changes to a saved one); guests log in first --}}
