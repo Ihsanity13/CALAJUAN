@@ -90,7 +90,7 @@ The seeders create sample places; register an account to use the visitor feature
 php artisan test
 ```
 
-There are 301 tests in 32 files (PHPUnit), all passing. They run on a separate
+There are 356 tests in 35 files (PHPUnit), all passing. They run on a separate
 `calajuan_test` database. The feature tests (`tests/Feature`) cover every main feature:
 create, read, update and delete for places, reviews, saved places and plans; validation
 and mass assignment; who may do what for each role; the trip planner; the API; and row

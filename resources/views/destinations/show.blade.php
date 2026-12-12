@@ -359,7 +359,7 @@
                      steps and the Google Maps link carry the info. --}}
                 <div class="map-view" data-map-view
                      data-lat="{{ $destination->latitude }}" data-lng="{{ $destination->longitude }}"
-                     role="img" aria-label="Map showing where {{ $destination->name }} is"></div>
+                     role="group" aria-label="Map showing where {{ $destination->name }} is"></div>
 
                 <p class="dest-address">
                     <x-icon name="map-pin" size="16" />

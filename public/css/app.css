@@ -41,7 +41,8 @@
     --muted: #56664a;      /* secondary text (5.8:1 on --page) */
     --on-dark: #e4ecd6;    /* secondary text on leaf backgrounds (5.6:1 or better) */
     --line: #e6dfc8;       /* dividers, card borders */
-    --line-strong: #c9c0a3;/* form field borders (3:1 against white) */
+    --line-strong: #c9c0a3;/* stronger decoration: dashed boxes, unlit stars in reviews */
+    --field-line: #958b69; /* edges of form fields and choices (3.4:1 on white) */
 
     /* ---- Danger (delete, errors) ---- */
     --danger: #b3261e;     /* 6.5:1 with white, 6.2:1 on --page */
@@ -149,6 +150,7 @@
     --on-dark: #c9d4bb;
     --line: #2e3a29;
     --line-strong: #4b5a42;
+    --field-line: #6d8060;  /* 3.9:1 on --surface */
 
     --danger: #f08a80;     /* error text (7.6:1) */
     --danger-dark: #ffb4ab;
@@ -1430,12 +1432,18 @@ textarea {
     width: 100%;
     min-height: var(--touch);
     padding: var(--space-2) var(--space-3);
-    border: 1.5px solid var(--line-strong);
+    border: 1.5px solid var(--field-line);
     border-radius: var(--radius-sm);
     background: var(--surface);
     font: inherit;
     color: var(--ink);
     transition: border-color var(--fast) var(--ease), box-shadow var(--fast) var(--ease);
+}
+
+/* the browser's own gray is too dim in dark mode */
+::placeholder {
+    color: var(--muted);
+    opacity: 1;
 }
 
 textarea {
@@ -1448,7 +1456,7 @@ input[type=file] {
     width: 100%;
     min-height: var(--touch);
     padding: var(--space-2);
-    border: 1.5px dashed var(--line-strong);
+    border: 1.5px dashed var(--field-line);
     border-radius: var(--radius-sm);
     background: var(--surface);
     font: inherit;
@@ -1658,7 +1666,7 @@ input[type=checkbox] {
     gap: var(--space-2);
     min-height: var(--touch);
     padding: 0 var(--space-4) 0 var(--space-3);
-    border: 1.5px solid var(--line-strong);
+    border: 1.5px solid var(--field-line);
     border-radius: var(--radius-pill);
     background: var(--surface);
     font-size: var(--text-sm);
@@ -1677,7 +1685,7 @@ input[type=checkbox] {
 }
 
 .check-chip:has(input:focus-visible) {
-    outline: 3px solid var(--leaf-300);
+    outline: 3px solid var(--leaf-700);
     outline-offset: 2px;
 }
 
@@ -1774,7 +1782,7 @@ input[type=checkbox] {
     isolation: isolate;
     height: 320px;
     margin-top: var(--space-2);
-    border: 1.5px solid var(--line-strong);
+    border: 1.5px solid var(--field-line);
     border-radius: var(--radius-md);
     background: var(--surface-alt);
     font: inherit;
@@ -2448,7 +2456,7 @@ tbody tr:hover td {
     align-items: center;
     gap: var(--space-2);
     padding: 5px 5px 5px var(--space-4);
-    border: 1.5px solid var(--line-strong);
+    border: 1.5px solid var(--field-line);
     border-radius: var(--radius-pill);
     background: var(--surface);
     box-shadow: var(--shadow-1);
@@ -2492,6 +2500,7 @@ tbody tr:hover td {
 }
 
 .type-chips .chip {
+    position: relative;   /* holds the hidden radio, so it can't widen the page */
     margin: 0;
     cursor: pointer;
 }
@@ -3075,6 +3084,7 @@ a.page-step:hover {
 
 .detail-grid {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-6);
 }
 
@@ -3792,9 +3802,14 @@ a.page-step:hover {
     height: var(--touch);
     margin: 0;
     border-radius: var(--radius-sm);
-    color: var(--line-strong);           /* an empty star */
+    --star-fill: none;                   /* not picked: an outline */
+    color: var(--field-line);
     cursor: pointer;
     transition: color var(--fast) var(--ease), transform var(--fast) var(--ease);
+}
+
+.star-choices label svg {
+    fill: var(--star-fill);
 }
 
 .star-choices label:first-of-type {
@@ -3804,6 +3819,7 @@ a.page-step:hover {
 /* hover: this star and the ones before it */
 .star-choices label:hover,
 .star-choices label:has(~ label:hover) {
+    --star-fill: currentColor;
     color: var(--fruit-500);
 }
 
@@ -3817,6 +3833,7 @@ a.page-step:hover {
 .star-choices:has(input[value="3"]:checked) label:nth-of-type(-n+3),
 .star-choices:has(input[value="4"]:checked) label:nth-of-type(-n+4),
 .star-choices:has(input[value="5"]:checked) label:nth-of-type(-n+5) {
+    --star-fill: currentColor;
     color: var(--skin);
 }
 
@@ -4252,7 +4269,7 @@ a.page-step:hover {
     align-items: flex-start;
     gap: var(--space-3);
     padding: var(--space-3) var(--space-4);
-    border: 1.5px solid var(--line-strong);
+    border: 1.5px solid var(--field-line);
     border-radius: var(--radius-md);
     background: var(--surface);
     cursor: pointer;
@@ -4269,7 +4286,7 @@ a.page-step:hover {
 }
 
 .choice-card:has(input:focus-visible) {
-    outline: 3px solid var(--leaf-300);
+    outline: 3px solid var(--leaf-700);
     outline-offset: 2px;
 }
 
@@ -5160,7 +5177,7 @@ form:has(input[name=account_type][value=owner]:checked) .owner-fields {
 }
 
 .approval-card:focus-within {
-    outline: 3px solid var(--leaf-300);
+    outline: 3px solid var(--leaf-700);
     outline-offset: 2px;
 }
 
@@ -5889,7 +5906,7 @@ form:has(input[name=account_type][value=owner]:checked) .owner-fields {
 
 .planner-pair {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 136px), 1fr));
     gap: var(--space-3);
     margin-bottom: var(--space-3);
 }
@@ -6014,7 +6031,7 @@ form:has(input[name=account_type][value=owner]:checked) .owner-fields {
     align-items: center;
     gap: var(--space-1);
     padding: var(--space-2) var(--space-1);
-    border: 1.5px solid var(--line-strong);
+    border: 1.5px solid var(--field-line);
     border-radius: var(--radius-md);
     background: var(--surface);
     color: var(--muted);
@@ -6036,7 +6053,7 @@ form:has(input[name=account_type][value=owner]:checked) .owner-fields {
 }
 
 .ride-option:has(input:focus-visible) {
-    outline: 3px solid var(--leaf-300);
+    outline: 3px solid var(--leaf-700);
     outline-offset: 2px;
 }
 
