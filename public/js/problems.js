@@ -5,9 +5,14 @@
 (function () {
     'use strict';
 
+    // One transparent pixel: the browser then draws no broken-picture icon over the tint
+    var EMPTY = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+
     function broken(img) {
-        if (img.tagName !== 'IMG' || img.closest('.leaflet-container')) return;
+        if (img.tagName !== 'IMG' || img.classList.contains('img-broken') || img.closest('.leaflet-container')) return;
         img.classList.add('img-broken');
+        img.removeAttribute('srcset');
+        img.src = EMPTY;
     }
 
     // Image errors don't bubble, so listen while the event goes down (capture)
