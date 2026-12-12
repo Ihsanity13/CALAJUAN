@@ -44,7 +44,7 @@
         Photo or scan of the permit / certificate
         @if ($verification?->document_path) <span class="optional">(optional: we still have your last upload)</span> @endif
     </label>
-    <input type="file" id="permit_document" name="permit_document" accept="image/jpeg,image/png,image/webp,application/pdf"
+    <input type="file" id="permit_document" name="permit_document" data-max-mb="5" accept="image/jpeg,image/png,image/webp,application/pdf"
            aria-describedby="permit_document-hint{{ $errors->has('permit_document') ? ' permit_document-error' : '' }}"
            @error('permit_document') aria-invalid="true" @enderror>
     <p class="field-hint" id="permit_document-hint">

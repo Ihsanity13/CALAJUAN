@@ -45,7 +45,7 @@ class DestinationImage extends Model
     protected static function booted(): void
     {
         static::deleted(function (DestinationImage $image) {
-            Media::photos()->delete($image->image_path);
+            Media::remove(Media::photos(), $image->image_path);
         });
     }
 }

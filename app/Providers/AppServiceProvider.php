@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Symfony\Component\HttpClient\HttpClient;
@@ -25,6 +26,13 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // IDs in addresses are whole numbers the database can hold (18 digits at most).
+        // Anything else (/destinations/abc) is a page that doesn't exist, not a database error.
+        Route::patterns(array_fill_keys(
+            ['destination', 'image', 'category', 'interest', 'review', 'change', 'verification', 'plan', 'id'],
+            '[0-9]{1,18}',
+        ));
+
         // MAIL_MAILER=brevo: emails go out through Brevo's web API
         Mail::extend('brevo', fn () => (new BrevoTransportFactory(null, HttpClient::create()))
             ->create(new Dsn('brevo+api', 'default', config('services.brevo.key'))));

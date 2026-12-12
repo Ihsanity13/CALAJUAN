@@ -1,8 +1,8 @@
 import 'package:flutter_map/flutter_map.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../theme.dart';
+import 'common.dart';
 
 // MAP PIECES shared by the place page, the directions and the place form.
 
@@ -35,7 +35,7 @@ class OsmCredit extends StatelessWidget {
   Widget build(BuildContext context) => SimpleAttributionLayer(
     backgroundColor: Palette.surface.withValues(alpha: 0.85),
     builder: (context) => GestureDetector(
-      onTap: () => launchUrl(Uri.parse('https://www.openstreetmap.org/copyright')),
+      onTap: () => openLink(context, 'https://www.openstreetmap.org/copyright'),
       child: Text('© OpenStreetMap contributors${extra != null ? ' | $extra' : ''}', style: TextStyle(fontSize: 11, color: Palette.ink)),
     ),
   );

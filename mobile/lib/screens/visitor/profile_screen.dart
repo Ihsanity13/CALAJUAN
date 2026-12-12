@@ -232,7 +232,8 @@ class _MyReviewCard extends StatelessWidget {
       final body = await state.api.delete('/places/${mine.place.id}/review');
       state.reviewsChanged();
       if (context.mounted) showMessage(context, body['message'] ?? 'Your review is deleted.');
-    } on ApiException catch (e) {
+    } catch (error, stack) {
+      final e = ApiException.from(error, stack);
       if (context.mounted) showMessage(context, e.message);
     }
   }

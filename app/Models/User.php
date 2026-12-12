@@ -87,7 +87,7 @@ class User extends Authenticatable implements MustVerifyEmail
 
         static::deleted(function (User $user) {
             if ($user->avatar_path) {
-                Media::photos()->deleteDirectory('avatars/' . $user->id);
+                Media::removeFolder(Media::photos(), 'avatars/' . $user->id);
             }
         });
     }

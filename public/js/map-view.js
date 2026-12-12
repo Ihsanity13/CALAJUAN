@@ -11,6 +11,7 @@
 
     // Not on this page, or Leaflet didn't load (e.g. offline): the address still shows
     if (!el || typeof L === 'undefined') {
+        if (el) el.hidden = true;
         return;
     }
 

@@ -360,7 +360,7 @@
     <label for="photos">
         {{ $photoCount > 0 ? 'Add more photos' : 'Photos' }} <span class="optional">(optional)</span>
     </label>
-    <input type="file" id="photos" name="photos[]" multiple
+    <input type="file" id="photos" name="photos[]" multiple data-max-mb="4"
            accept="image/jpeg,image/png,image/webp"
            aria-describedby="photos-hint{{ $photoErrors->isNotEmpty() ? ' photos-error' : '' }}"
            @if ($photoErrors->isNotEmpty()) aria-invalid="true" @endif>

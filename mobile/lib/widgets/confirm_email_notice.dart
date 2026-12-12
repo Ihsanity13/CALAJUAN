@@ -25,7 +25,8 @@ class _ConfirmEmailNoticeState extends State<ConfirmEmailNotice> {
     try {
       final message = await context.read<AppState>().resendConfirmation();
       if (mounted) showMessage(context, message);
-    } on ApiException catch (e) {
+    } catch (error, stack) {
+      final e = ApiException.from(error, stack);
       if (mounted) showMessage(context, e.message);
     } finally {
       if (mounted) setState(() => _sending = false);
@@ -41,7 +42,8 @@ class _ConfirmEmailNoticeState extends State<ConfirmEmailNotice> {
       if (mounted && state.user?.emailVerified == false) {
         showMessage(context, 'Not confirmed yet. Open the link in the newest email from Calajuan.');
       }
-    } on ApiException catch (e) {
+    } catch (error, stack) {
+      final e = ApiException.from(error, stack);
       if (mounted) showMessage(context, e.message);
     } finally {
       if (mounted) setState(() => _checking = false);

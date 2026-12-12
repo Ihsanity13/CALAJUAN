@@ -224,7 +224,8 @@ class _VerificationFormState extends State<_VerificationForm> {
       if (!mounted) return;
       showMessage(context, body['message'] ?? 'Sent.');
       await widget.onSent();
-    } on ApiException catch (e) {
+    } catch (error, stack) {
+      final e = ApiException.from(error, stack);
       if (!mounted) return;
       setState(() => _error = e);
       showMessage(context, e.fieldErrors.isEmpty ? e.message : 'Some details need fixing. Check the highlighted fields.');

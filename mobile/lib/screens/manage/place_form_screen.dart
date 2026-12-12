@@ -222,7 +222,8 @@ class _PlaceFormScreenState extends State<PlaceFormScreen> {
       context.read<AppState>().placesChanged();
       showMessage(context, body['message'] ?? 'Saved.');
       Navigator.pop(context, true);
-    } on ApiException catch (e) {
+    } catch (error, stack) {
+      final e = ApiException.from(error, stack);
       if (!mounted) return;
       setState(() => _error = e);
       showMessage(context, e.fieldErrors.isEmpty ? e.message : 'Some details need fixing. Check the highlighted fields.');

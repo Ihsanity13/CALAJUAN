@@ -63,7 +63,7 @@ class ApprovalController extends Controller
 
     public function approvePlace(Request $request, Destination $destination): JsonResponse
     {
-        abort_unless($destination->status === Destination::STATUS_PENDING, 404);
+        abort_unless($destination->status === Destination::STATUS_PENDING, 409, 'This one was already decided. The Approvals page has the latest list.');
         $this->moderation->approvePlace($destination, $request->user());
 
         return response()->json(['message' => '"' . $destination->name . '" is approved and now visible to everyone.']);
@@ -71,7 +71,7 @@ class ApprovalController extends Controller
 
     public function rejectPlace(Request $request, Destination $destination): JsonResponse
     {
-        abort_unless($destination->status === Destination::STATUS_PENDING, 404);
+        abort_unless($destination->status === Destination::STATUS_PENDING, 409, 'This one was already decided. The Approvals page has the latest list.');
         $this->moderation->rejectPlace($destination, $request->user(), $this->reason($request));
 
         return response()->json(['message' => '"' . $destination->name . '" was rejected. The owner can see your reason.']);
@@ -87,7 +87,7 @@ class ApprovalController extends Controller
 
     public function approveChange(Request $request, DestinationChange $change): JsonResponse
     {
-        abort_unless($change->status === DestinationChange::STATUS_PENDING, 404);
+        abort_unless($change->status === DestinationChange::STATUS_PENDING, 409, 'This one was already decided. The Approvals page has the latest list.');
         $this->moderation->approveChange($change, $request->user());
 
         return response()->json(['message' => 'The changes to "' . $change->destination->name . '" are approved and live.']);
@@ -95,7 +95,7 @@ class ApprovalController extends Controller
 
     public function rejectChange(Request $request, DestinationChange $change): JsonResponse
     {
-        abort_unless($change->status === DestinationChange::STATUS_PENDING, 404);
+        abort_unless($change->status === DestinationChange::STATUS_PENDING, 409, 'This one was already decided. The Approvals page has the latest list.');
         $this->moderation->rejectChange($change, $request->user(), $this->reason($request));
 
         return response()->json(['message' => 'The changes to "' . $change->destination->name . '" were rejected. The owner can see your reason.']);
@@ -112,14 +112,12 @@ class ApprovalController extends Controller
     // The app downloads it with its token (Authorization header).
     public function document(OwnerVerification $verification): StreamedResponse
     {
-        abort_unless($verification->document_path && Media::documents()->exists($verification->document_path), 404);
-
-        return Media::documents()->response($verification->document_path);
+        return Media::showDocument($verification->document_path);
     }
 
     public function approveOwner(Request $request, OwnerVerification $verification): JsonResponse
     {
-        abort_unless($verification->status === OwnerVerification::STATUS_PENDING, 404);
+        abort_unless($verification->status === OwnerVerification::STATUS_PENDING, 409, 'This one was already decided. The Approvals page has the latest list.');
         $this->verifications->approve($verification, $request->user());
 
         return response()->json(['message' => $verification->business_name . ' is verified. The owner can now add places.']);
@@ -127,7 +125,7 @@ class ApprovalController extends Controller
 
     public function rejectOwner(Request $request, OwnerVerification $verification): JsonResponse
     {
-        abort_unless($verification->status === OwnerVerification::STATUS_PENDING, 404);
+        abort_unless($verification->status === OwnerVerification::STATUS_PENDING, 409, 'This one was already decided. The Approvals page has the latest list.');
         $this->verifications->reject($verification, $request->user(), $this->reason($request));
 
         return response()->json(['message' => $verification->business_name . ' was not verified. The owner can see your reason.']);

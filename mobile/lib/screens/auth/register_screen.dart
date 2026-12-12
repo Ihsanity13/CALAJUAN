@@ -64,7 +64,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
       });
       // Logged in: close this screen; the app shows the right tabs underneath
       if (mounted) Navigator.of(context).popUntil((route) => route.isFirst);
-    } on ApiException catch (e) {
+    } catch (error, stack) {
+      final e = ApiException.from(error, stack);
       if (mounted) setState(() => _error = e);
     } finally {
       if (mounted) setState(() => _busy = false);

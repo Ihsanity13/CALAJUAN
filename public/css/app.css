@@ -6941,3 +6941,32 @@ form:has(input[name=account_type][value=owner]:checked) .owner-fields {
 .legal-toc li + li {
     margin-top: 0;
 }
+
+
+/* =====================================================================
+   WHEN THINGS DON'T LOAD (public/js/problems.js, forms.js)
+   ===================================================================== */
+.offline-bar {
+    margin: 0;
+    padding: var(--space-2) var(--space-4);
+    background: var(--warn-050);
+    border-bottom: 1px solid var(--line);
+    color: var(--ink);
+    text-align: center;
+    font-size: var(--text-sm);
+    font-weight: 600;
+}
+
+/* A photo that failed: a soft tint. object-position moves the browser's broken
+   icon out of the frame; the alt text still reaches screen readers. */
+.img-broken {
+    background: linear-gradient(135deg, var(--leaf-100), var(--fruit-100));
+    object-position: -9999px 0;
+    color: transparent;
+}
+
+/* Sent and waiting for the answer */
+form[aria-busy="true"] [type="submit"] {
+    opacity: 0.65;
+    cursor: progress;
+}
