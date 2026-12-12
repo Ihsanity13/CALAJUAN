@@ -21,7 +21,7 @@
     @if ($places->isEmpty())
         <div class="empty-state">
             <x-icon name="map-pin" size="32" />
-            <h3>No places yet</h3>
+            <h2 class="h3">No places yet</h2>
             <p>Add your café, restaurant, resort or other business so visitors can find it.</p>
             <a class="btn" href="{{ route('owner.places.create') }}">
                 <x-icon name="plus" size="18" /> Add your first place
