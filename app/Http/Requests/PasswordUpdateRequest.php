@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Support\FormRules;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Hash;
 
@@ -23,7 +24,7 @@ class PasswordUpdateRequest extends FormRequest
                 }
             }],
             // Same as signing up: at least 8 characters, typed twice
-            'password' => ['required', 'string', 'min:8', 'confirmed', 'different:current_password'],
+            'password' => ['required', 'string', 'min:8', 'confirmed', 'different:current_password', FormRules::newPassword()],
         ];
     }
 

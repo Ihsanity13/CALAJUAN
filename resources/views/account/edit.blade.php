@@ -63,8 +63,8 @@
         <form method="POST" action="{{ route('account.update') }}" novalidate>
             @csrf
             @method('PUT')
-            <x-input name="name" label="Name" :value="old('name', $user->name)" required autocomplete="name" />
-            <x-input name="email" label="Email" type="email" :value="old('email', $user->email)" required autocomplete="email"
+            <x-input name="name" label="Name" check="person" maxlength="100" :value="old('name', $user->name)" required autocomplete="name" />
+            <x-input name="email" label="Email" check="email" maxlength="255" type="email" :value="old('email', $user->email)" required autocomplete="email"
                      hint="You log in with this email." />
             <div class="form-actions">
                 <button type="submit" class="btn"><x-icon name="check" size="18" /> Save</button>
@@ -79,7 +79,7 @@
             @csrf
             @method('PUT')
             <x-input name="current_password" label="Current password" type="password" required autocomplete="current-password" />
-            <x-input name="password" label="New password" type="password" required minlength="8" autocomplete="new-password"
+            <x-input name="password" label="New password" check="password" type="password" required minlength="8" autocomplete="new-password"
                      hint="At least 8 characters. You'll need to log in again on the phone app." />
             <x-input name="password_confirmation" label="New password again" type="password" required autocomplete="new-password"
                      data-match="password" data-required="Type the new password again." />

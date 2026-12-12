@@ -41,7 +41,7 @@
     @enderror
 </div>
 
-<x-input name="name" label="Name" :value="old('name', $destination->name ?? '')" required />
+<x-input name="name" label="Name" check="words" maxlength="255" :value="old('name', $destination->name ?? '')" required />
 
 <x-input name="description" label="Description" type="textarea" optional rows="4"
          :value="old('description', $destination->description ?? '')" />
@@ -141,9 +141,9 @@
 
 {{-- CONTACT DETAILS --}}
 <div class="form-row">
-    <x-input name="phone" label="Phone" type="tel" optional maxlength="30" autocomplete="off"
+    <x-input name="phone" label="Phone" check="phone" type="tel" optional maxlength="30" autocomplete="off"
              :value="old('phone', $destination->phone ?? '')" hint="e.g. 0917 123 4567" />
-    <x-input name="email" label="Email" type="email" optional maxlength="255" autocomplete="off"
+    <x-input name="email" label="Email" check="email" type="email" optional maxlength="255" autocomplete="off"
              :value="old('email', $destination->email ?? '')" />
 </div>
 <div class="form-row">
@@ -267,7 +267,7 @@
 
 {{-- ADDRESS: below the map, because map-picker.js fills it in from the pin
      (it never overwrites an address you typed yourself; it offers a button instead). --}}
-<x-input name="address" label="Address" optional :value="old('address', $destination->address ?? '')"
+<x-input name="address" label="Address" check="words" optional :value="old('address', $destination->address ?? '')"
          hint="Filled in from the pin. You can edit it." maxlength="255" />
 
 {{-- Messages from the address lookup ("Looking up the address…", "Use this address") --}}

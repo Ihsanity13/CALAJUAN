@@ -7,7 +7,7 @@
     $categoryError = $errors->first('category_id');
 @endphp
 
-<x-input name="business_name" label="Business name" maxlength="255"
+<x-input name="business_name" label="Business name" check="words" maxlength="255"
          :value="old('business_name', $verification?->business_name)" />
 
 <div class="field">
@@ -27,5 +27,5 @@
     @endif
 </div>
 
-<x-input name="business_phone" label="Business phone" type="tel" maxlength="30"
+<x-input name="business_phone" label="Business phone" check="phone" type="tel" maxlength="30"
          :value="old('business_phone', $verification?->business_phone)" />

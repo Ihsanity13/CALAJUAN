@@ -13,6 +13,7 @@ import '../../theme.dart';
 import '../../widgets/common.dart';
 import '../../widgets/map_bits.dart';
 import 'location_picker_screen.dart';
+import '../../validators.dart';
 
 // Who is filling in the form: the rules differ a little.
 // Owners: new places and changes wait for the Calajuan team. Admins: live right away, plus labels.
@@ -278,7 +279,7 @@ class _PlaceFormScreenState extends State<PlaceFormScreen> {
                   controller: _name,
                   textCapitalization: TextCapitalization.words,
                   decoration: InputDecoration(labelText: 'Name of the place', errorText: _error?.field('name')),
-                  validator: (v) => (v == null || v.trim().isEmpty) ? 'Enter the name of the place.' : null,
+                  validator: (v) => checkWords(v, empty: 'Enter the name of the place.'),
                 ),
                 const SizedBox(height: Space.s4),
                 DropdownButtonFormField<int>(
@@ -315,6 +316,7 @@ class _PlaceFormScreenState extends State<PlaceFormScreen> {
               children: [
                 TextFormField(
                   controller: _address,
+                  validator: optional((v) => checkWords(v, empty: '')),
                   textCapitalization: TextCapitalization.words,
                   decoration: InputDecoration(
                     labelText: 'Address',
@@ -425,6 +427,7 @@ class _PlaceFormScreenState extends State<PlaceFormScreen> {
               children: [
                 TextFormField(
                   controller: _phone,
+                  validator: optional((v) => checkPhone(v, empty: '')),
                   keyboardType: TextInputType.phone,
                   decoration: InputDecoration(
                     labelText: 'Phone',
@@ -435,6 +438,7 @@ class _PlaceFormScreenState extends State<PlaceFormScreen> {
                 const SizedBox(height: Space.s3),
                 TextFormField(
                   controller: _email,
+                  validator: optional(checkEmail),
                   keyboardType: TextInputType.emailAddress,
                   decoration: InputDecoration(
                     labelText: 'Email',

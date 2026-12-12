@@ -8,6 +8,7 @@ import '../state/app_state.dart';
 import '../theme.dart';
 import '../widgets/avatar.dart';
 import '../widgets/common.dart';
+import '../validators.dart';
 
 // ACCOUNT SETTINGS, for every role (the website's /account): profile photo,
 // name and email, password. Visitors can also delete their account.
@@ -277,7 +278,7 @@ class _DetailsSectionState extends State<_DetailsSection> {
               textCapitalization: TextCapitalization.words,
               autofillHints: const [AutofillHints.name],
               decoration: InputDecoration(labelText: 'Name', errorText: _error?.field('name')),
-              validator: (v) => (v == null || v.trim().isEmpty) ? 'Enter your name.' : null,
+              validator: checkPerson,
             ),
             const SizedBox(height: Space.s4),
             TextFormField(
@@ -285,7 +286,7 @@ class _DetailsSectionState extends State<_DetailsSection> {
               keyboardType: TextInputType.emailAddress,
               autofillHints: const [AutofillHints.email],
               decoration: InputDecoration(labelText: 'Email', helperText: 'You log in with this email.', errorText: _error?.field('email')),
-              validator: (v) => (v == null || !v.contains('@')) ? 'Enter a valid email address.' : null,
+              validator: checkEmail,
             ),
             const SizedBox(height: Space.s5),
             FilledButton(onPressed: _busy ? null : _save, child: _busyLabel(_busy, 'Save')),
@@ -379,7 +380,7 @@ class _PasswordSectionState extends State<_PasswordSection> {
                 helperText: 'At least 8 characters.',
                 errorText: _error?.field('password'),
               ),
-              validator: (v) => (v == null || v.length < 8) ? 'Use at least 8 characters.' : null,
+              validator: checkNewPassword,
             ),
             const SizedBox(height: Space.s4),
             TextFormField(

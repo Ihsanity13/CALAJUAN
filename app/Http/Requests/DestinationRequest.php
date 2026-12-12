@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Support\FormRules;
 use App\Models\Destination;
 use App\Models\DestinationHour;
 use App\Models\DestinationImage;
@@ -62,9 +63,9 @@ class DestinationRequest extends FormRequest
         return [
             // exists: the chosen category must be a real row in the categories table
             'category_id' => ['required', 'integer', 'exists:categories,id'],
-            'name' => ['required', 'string', 'max:255'],
-            'description' => ['nullable', 'string', 'max:5000'],
-            'address' => ['nullable', 'string', 'max:255'],
+            'name' => ['bail', 'required', 'string', 'max:255', FormRules::words()],
+            'description' => ['nullable', 'string', 'max:5000', FormRules::words()],
+            'address' => ['nullable', 'string', 'max:255', FormRules::words()],
             // Valid GPS ranges: latitude -90 to 90, longitude -180 to 180.
             // Calauan is around latitude 14.14 and longitude 121.31.
             'latitude' => ['required', 'numeric', 'between:-90,90'],
@@ -89,8 +90,8 @@ class DestinationRequest extends FormRequest
             'visit_minutes' => ['nullable', 'integer', Rule::in(array_keys(Destination::VISIT_LENGTHS))],
 
             // CONTACT. The phone allows digits, spaces, +, -, ( ) and / (for two numbers).
-            'phone' => ['nullable', 'string', 'max:30', 'regex:/^[0-9+()\-\s\/]+$/'],
-            'email' => ['nullable', 'email', 'max:255'],
+            'phone' => ['nullable', 'string', 'max:30', FormRules::phone()],
+            'email' => ['nullable', 'email', 'max:255', FormRules::email()],
             'website' => ['nullable', 'url:http,https', 'max:255'],
             'facebook' => ['nullable', 'url:http,https', 'max:255'],
 
@@ -172,7 +173,6 @@ class DestinationRequest extends FormRequest
             'longitude.required' => 'Drop a pin on the map to set the location.',
             'latitude.*' => 'The pin\'s latitude is not valid. Move the pin and try again.',
             'longitude.*' => 'The pin\'s longitude is not valid. Move the pin and try again.',
-            'phone.regex' => 'Use only numbers, spaces, +, -, ( ) and /.',
             'website.url' => 'Enter a full web address, like https://example.com.',
             'facebook.url' => 'Enter the Facebook page address, like facebook.com/yourpage.',
             'price_level.in' => 'Choose one of the price levels.',

@@ -72,7 +72,7 @@
         if (v.rangeUnderflow) return 'Enter ' + field.min + ' or more.';
         if (v.rangeOverflow) return 'Enter ' + field.max + ' or less.';
         if (v.stepMismatch) return 'Enter a whole number.';
-        if (v.patternMismatch) return field.title || 'Check the format of ' + lower(label) + '.';
+        if (v.patternMismatch) return field.dataset.patternMessage || field.title || 'Check the format of ' + lower(label) + '.';
         if (v.customError) return field.validationMessage;
         return field.validationMessage;
     }
@@ -145,7 +145,8 @@
 
     function fieldsOf(form) {
         return Array.prototype.filter.call(form.elements, function (el) {
-            return el.willValidate && !el.disabled && el.type !== 'hidden' && el.type !== 'submit' && el.type !== 'button';
+            // getClientRects: skip fields that aren't on screen (the business ones, for a visitor)
+            return el.willValidate && !el.disabled && el.getClientRects().length > 0 && el.type !== 'hidden' && el.type !== 'submit' && el.type !== 'button';
         });
     }
 

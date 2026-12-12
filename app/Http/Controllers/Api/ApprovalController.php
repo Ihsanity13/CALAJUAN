@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Support\FormRules;
 use App\Support\Media;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\ChangeResource;
@@ -135,7 +136,7 @@ class ApprovalController extends Controller
     private function reason(Request $request): string
     {
         return $request->validate(
-            ['reason' => ['required', 'string', 'max:1000']],
+            ['reason' => ['required', 'string', 'max:1000', FormRules::words()]],
             ['reason.required' => 'Tell the owner why, so they know what to fix.'],
         )['reason'];
     }
