@@ -84,7 +84,7 @@ return [
             'use_path_style_endpoint' => true,
             'visibility' => 'public',
             'throw' => false,
-            'report' => false,
+            'report' => true,   // the cause goes to the log; App\Support\Media tells the visitor
         ],
 
         'supabase_documents' => [
@@ -96,7 +96,7 @@ return [
             'endpoint' => env('SUPABASE_URL') ? rtrim(env('SUPABASE_URL'), '/').'/storage/v1/s3' : null,
             'use_path_style_endpoint' => true,
             'throw' => false,
-            'report' => false,
+            'report' => true,   // the cause goes to the log; App\Support\Media tells the visitor
         ],
 
     ],

@@ -26,7 +26,8 @@ class DestinationController extends Controller
     // the dashboard's numbers link here. An unknown value just shows everything.
     public function index(Request $request)
     {
-        $filter = array_key_exists($request->query('show'), Destination::LIST_FILTERS) ? $request->query('show') : null;
+        $show = $request->query('show');
+        $filter = is_string($show) && array_key_exists($show, Destination::LIST_FILTERS) ? $show : null;
 
         // with(...) loads each destination's category and owner in one extra query each,
         // instead of one query per row. This avoids the "N+1 query problem".

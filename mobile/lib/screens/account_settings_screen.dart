@@ -156,7 +156,8 @@ class _PhotoSectionState extends State<_PhotoSection> {
       state.updateUser(User.fromJson(Json.from(body['data'])));
       state.reviewsChanged(); // the photo shows on their reviews too
       if (mounted) showMessage(context, body['message'] ?? 'Saved.');
-    } on ApiException catch (e) {
+    } catch (error, stack) {
+      final e = ApiException.from(error, stack);
       if (mounted) showMessage(context, e.field('photo') ?? e.message);
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -250,7 +251,8 @@ class _DetailsSectionState extends State<_DetailsSection> {
       final body = await state.api.put('/me', {'name': _name.text.trim(), 'email': _email.text.trim()});
       state.updateUser(User.fromJson(Json.from(body['data'])));
       if (mounted) showMessage(context, body['message'] ?? 'Saved.');
-    } on ApiException catch (e) {
+    } catch (error, stack) {
+      final e = ApiException.from(error, stack);
       if (mounted) setState(() => _error = e);
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -338,7 +340,8 @@ class _PasswordSectionState extends State<_PasswordSection> {
         c.clear();
       }
       if (mounted) showMessage(context, body['message'] ?? 'Your password is changed.');
-    } on ApiException catch (e) {
+    } catch (error, stack) {
+      final e = ApiException.from(error, stack);
       if (mounted) setState(() => _error = e);
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -467,7 +470,8 @@ class _DeleteDialogState extends State<_DeleteDialog> {
     try {
       await api.delete('/me', {'password': _password.text});
       if (mounted) Navigator.pop(context, true);
-    } on ApiException catch (e) {
+    } catch (error, stack) {
+      final e = ApiException.from(error, stack);
       if (mounted) setState(() => _error = e.field('password') ?? e.message);
     } finally {
       if (mounted) setState(() => _busy = false);

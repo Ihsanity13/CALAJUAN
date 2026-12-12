@@ -2,8 +2,12 @@
 
 namespace App\Support;
 
+use App\Exceptions\UploadFailed;
 use Illuminate\Contracts\Filesystem\Filesystem;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+use Throwable;
 
 // UPLOADED FILES: where they're kept and their web address.
 // Locally photos and avatars sit in storage/app/public and permits in storage/app/private;
@@ -31,6 +35,61 @@ class Media
     public static function documentsDisk(): string
     {
         return config('filesystems.documents_disk', 'local');
+    }
+
+    // SAVE an upload under a random, unique name and return its path.
+    // Laravel answers false when the storage refuses the file, and a false path in the
+    // database is a photo that's gone, so here it's always an exception (UploadFailed).
+    public static function store(UploadedFile $file, string $folder, string $disk): string
+    {
+        try {
+            $path = $file->store($folder, $disk);
+        } catch (Throwable $e) {
+            throw new UploadFailed("Storing a file on \"{$disk}\" failed: " . $e->getMessage(), previous: $e);
+        }
+
+        return $path ?: throw new UploadFailed("The disk \"{$disk}\" refused a file for {$folder}.");
+    }
+
+    // DELETE files that aren't needed any more. If storage is down they stay behind,
+    // which is harmless: it's logged, and what the person was doing carries on.
+    public static function remove(Filesystem $disk, array|string|null $paths): void
+    {
+        $paths = array_values(array_filter((array) $paths));
+
+        try {
+            if ($paths && ! $disk->delete($paths)) {
+                report(new \RuntimeException('Files left behind in storage: ' . implode(', ', $paths)));
+            }
+        } catch (Throwable $e) {
+            report($e);
+        }
+    }
+
+    // Delete a whole folder (a deleted place's photos, a deleted account's). Same rule.
+    public static function removeFolder(Filesystem $disk, string $folder): void
+    {
+        try {
+            if (! $disk->deleteDirectory($folder)) {
+                report(new \RuntimeException("Folder left behind in storage: {$folder}"));
+            }
+        } catch (Throwable $e) {
+            report($e);
+        }
+    }
+
+    // Show a private document (an owner's permit) in the browser or the app
+    public static function showDocument(?string $path): StreamedResponse
+    {
+        try {
+            $found = $path && self::documents()->exists($path);
+        } catch (Throwable $e) {
+            report($e);
+            abort(503, 'We can\'t open the document right now. Try again in a minute.');
+        }
+        abort_unless($found, 404, 'The document is no longer in storage.');
+
+        return self::documents()->response($path);
     }
 
     // The web address of a photo, for <img src>.

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../api/api_client.dart';
 import '../theme.dart';
@@ -41,7 +42,8 @@ class LoaderState<T> extends State<Loader<T>> {
     try {
       final data = await widget.load();
       if (mounted) setState(() => _data = data);
-    } on ApiException catch (e) {
+    } catch (error, stack) {
+      final e = ApiException.from(error, stack);
       if (mounted) setState(() => _error = e);
     } finally {
       if (mounted) setState(() => _loading = false);
@@ -65,6 +67,26 @@ Widget Function(Widget) pageFrame(String title) =>
       appBar: AppBar(title: Text(title, overflow: TextOverflow.ellipsis)),
       body: child,
     );
+
+// In place of a part of the screen that couldn't be drawn (main.dart)
+class BrokenPart extends StatelessWidget {
+  const BrokenPart({super.key});
+
+  @override
+  Widget build(BuildContext context) => Directionality(
+    textDirection: TextDirection.ltr,
+    child: Container(
+      color: Palette.surfaceAlt,
+      padding: const EdgeInsets.all(Space.s4),
+      alignment: Alignment.center,
+      child: Text(
+        'This part couldn\'t be shown. Go back and open it again.',
+        textAlign: TextAlign.center,
+        style: TextStyle(color: Palette.muted, fontSize: 14, decoration: TextDecoration.none),
+      ),
+    ),
+  );
+}
 
 class LoadingView extends StatelessWidget {
   const LoadingView({super.key});
@@ -245,6 +267,15 @@ class StatusBadge extends StatelessWidget {
       ),
     );
   }
+}
+
+// Opens a link, map or phone number in another app; says so when nothing on the phone can
+Future<void> openLink(BuildContext context, String url, {String failed = 'Couldn\'t open that on this phone.'}) async {
+  var opened = false;
+  try {
+    opened = await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+  } catch (_) {}
+  if (!opened && context.mounted) showMessage(context, failed);
 }
 
 void showMessage(BuildContext context, String message) {

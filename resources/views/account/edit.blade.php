@@ -28,7 +28,7 @@
                     @csrf
                     <div class="field">
                         <label for="photo">{{ $user->avatar_path ? 'Change photo' : 'Add a photo' }}</label>
-                        <input type="file" id="photo" name="photo" accept="image/jpeg,image/png,image/webp"
+                        <input type="file" id="photo" name="photo" data-max-mb="2" accept="image/jpeg,image/png,image/webp"
                                aria-describedby="photo-hint{{ $errors->has('photo') ? ' photo-error' : '' }}"
                                @error('photo') aria-invalid="true" @enderror>
                         <p class="field-hint" id="photo-hint">JPG, PNG or WebP, up to 2 MB. Shown on your profile and next to your reviews.</p>

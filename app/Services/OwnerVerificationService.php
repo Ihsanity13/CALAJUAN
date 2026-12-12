@@ -34,7 +34,7 @@ class OwnerVerificationService
     // $document may be null when re-sending: the earlier upload is kept.
     public function submit(User $owner, array $data, ?UploadedFile $document): OwnerVerification
     {
-        $newPath = $document?->store('owner-documents/' . $owner->id, Media::documentsDisk());
+        $newPath = $document ? Media::store($document, 'owner-documents/' . $owner->id, Media::documentsDisk()) : null;
 
         $oldPath = null;
 
@@ -58,15 +58,13 @@ class OwnerVerificationService
             });
         } catch (Throwable $e) {
             // Nothing was saved, so don't leave the new file behind
-            if ($newPath) {
-                Media::documents()->delete($newPath);
-            }
+            Media::remove(Media::documents(), $newPath);
             throw $e;
         }
 
         // A new upload replaces the old file (deleted only now that the save worked)
         if ($newPath && $oldPath) {
-            Media::documents()->delete($oldPath);
+            Media::remove(Media::documents(), $oldPath);
         }
 
         $owner->setRelation('ownerVerification', $verification);

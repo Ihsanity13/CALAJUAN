@@ -70,7 +70,8 @@ class _CatalogScreenState extends State<CatalogScreen> {
       if (!mounted) return;
       showMessage(context, body['message'] ?? 'Deleted.');
       await _changed();
-    } on ApiException catch (e) {
+    } catch (error, stack) {
+      final e = ApiException.from(error, stack);
       if (mounted) showMessage(context, e.message);
     }
   }
@@ -172,7 +173,8 @@ class _EditDialogState extends State<_EditDialog> {
       if (!mounted) return;
       showMessage(context, body['message'] ?? 'Saved.');
       Navigator.pop(context, true);
-    } on ApiException catch (e) {
+    } catch (error, stack) {
+      final e = ApiException.from(error, stack);
       if (mounted) setState(() => _error = e);
     } finally {
       if (mounted) setState(() => _busy = false);

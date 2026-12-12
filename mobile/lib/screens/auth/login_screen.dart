@@ -41,7 +41,8 @@ class _LoginScreenState extends State<LoginScreen> {
     try {
       await context.read<AppState>().login(_email.text.trim(), _password.text);
       // RootGate swaps to the right tabs by itself
-    } on ApiException catch (e) {
+    } catch (error, stack) {
+      final e = ApiException.from(error, stack);
       if (mounted) setState(() => _error = e);
     } finally {
       if (mounted) setState(() => _busy = false);

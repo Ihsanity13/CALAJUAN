@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:open_filex/open_filex.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../api/api_client.dart';
 import '../../api/models.dart';
@@ -50,7 +49,7 @@ class OwnerApprovalScreen extends StatelessWidget {
             action: v.businessPhone == null
                 ? null
                 : OutlinedButton.icon(
-                    onPressed: () => launchUrl(Uri(scheme: 'tel', path: v.businessPhone!.replaceAll(RegExp(r'[^0-9+]'), ''))),
+                    onPressed: () => openLink(context, 'tel:${v.businessPhone!.replaceAll(RegExp(r'[^0-9+]'), '')}'),
                     icon: const Icon(Icons.call_outlined, size: 18),
                     label: const Text('Call to confirm'),
                   ),
@@ -320,7 +319,8 @@ class _DocumentState extends State<_Document> {
       await file.writeAsBytes(bytes, flush: true);
       if (mounted) setState(() => _file = file);
       return file;
-    } on ApiException catch (e) {
+    } catch (error, stack) {
+      final e = ApiException.from(error, stack);
       if (mounted) setState(() => _error = e);
       return null;
     } finally {

@@ -51,7 +51,8 @@ class _ManagePlaceScreenState extends State<ManagePlaceScreen> {
         _data = data;
         _error = null;
       });
-    } on ApiException catch (e) {
+    } catch (error, stack) {
+      final e = ApiException.from(error, stack);
       if (mounted) setState(() => _error = e);
     }
     if (notify && mounted) context.read<AppState>().placesChanged();
@@ -64,7 +65,8 @@ class _ManagePlaceScreenState extends State<ManagePlaceScreen> {
       if (!mounted) return;
       showMessage(context, body['message'] ?? 'Done.');
       await _reload();
-    } on ApiException catch (e) {
+    } catch (error, stack) {
+      final e = ApiException.from(error, stack);
       if (mounted) showMessage(context, e.message);
     }
   }
@@ -109,7 +111,8 @@ class _ManagePlaceScreenState extends State<ManagePlaceScreen> {
       if (!mounted) return;
       showMessage(context, body['message'] ?? 'Deleted.');
       Navigator.pop(context);
-    } on ApiException catch (e) {
+    } catch (error, stack) {
+      final e = ApiException.from(error, stack);
       if (mounted) showMessage(context, e.message);
     }
   }

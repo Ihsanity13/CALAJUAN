@@ -303,7 +303,7 @@ class Destination extends Model
     protected static function booted(): void
     {
         static::deleted(function (Destination $destination) {
-            Media::photos()->deleteDirectory('destinations/' . $destination->id);
+            Media::removeFolder(Media::photos(), 'destinations/' . $destination->id);
         });
     }
 
